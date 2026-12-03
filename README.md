@@ -1,9 +1,3 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/mark-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/mark.svg">
-  <img alt="particleaccelerator" src="assets/mark.svg" width="112">
-</picture>
-
 # particleaccelerator
 
 Downloadable native Apple Metal and NVIDIA CUDA virtual particle ASICs (`pa`) for shared-state cooperative Bitcoin mining on `minefield` and `softspace` networks.
