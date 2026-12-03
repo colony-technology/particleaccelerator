@@ -1,0 +1,369 @@
+#!/usr/bin/env python3
+"""particleaccelerator CLI (`pa`) — spinnable virtual particle ASICs for minefield."""
+
+import argparse
+import datetime
+import hashlib
+import json
+import os
+import struct
+import subprocess
+import sys
+import urllib.error
+import urllib.request
+from typing import Any, Dict, List, Optional, Tuple
+
+SCRIPT_PATH = os.path.realpath(__file__)
+REPO_ROOT = os.path.dirname(os.path.dirname(SCRIPT_PATH))
+
+HTTPC_ENVELOPE_BYTES = 4096
+HTTPC_MAGIC = b"HTTPC01\n"
+
+
+def compute_conjugate_digest(epoch_root: str, lease_id: str, work_id: str, payout_p2mr_root: str) -> str:
+    msg = (
+        b"httpc.conjugate.v1\x00"
+        + epoch_root.encode("utf-8")
+        + b":"
+        + lease_id.encode("utf-8")
+        + b":"
+        + work_id.encode("utf-8")
+        + b":"
+        + payout_p2mr_root.encode("utf-8")
+    )
+    return hashlib.sha256(msg).hexdigest()
+
+
+def pack_httpc_envelope(payload: Dict[str, Any]) -> bytes:
+    """Pack fixed-size 4096-byte conjugate httpc admission envelope."""
+    c_digest_hex = compute_conjugate_digest(
+        str(payload["epoch_root"]),
+        str(payload["lease_id"]),
+        str(payload["work_id"]),
+        str(payload["payout_p2mr_root"]),
+    )
+    body_obj = dict(payload)
+    body_obj["schema"] = "colony.httpc.conjugate-envelope.v1"
+    body_obj["conjugate_digest"] = c_digest_hex
+    raw_json = json.dumps(body_obj, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    max_json_len = HTTPC_ENVELOPE_BYTES - 8 - 4 - 32
+    if len(raw_json) > max_json_len:
+        raise ValueError(f"httpc payload exceeds fixed envelope capacity ({len(raw_json)} > {max_json_len})")
+
+    pad_needed = max_json_len - len(raw_json)
+    pad_buf = bytearray()
+    blk_idx = 0
+    c_digest_bytes = bytes.fromhex(c_digest_hex)
+    while len(pad_buf) < pad_needed:
+        pad_buf.extend(
+            hashlib.sha256(b"httpc.pad.v1\x00" + c_digest_bytes + struct.pack(">I", blk_idx)).digest()
+        )
+        blk_idx += 1
+
+    envelope = (
+        HTTPC_MAGIC
+        + struct.pack(">I", len(raw_json))
+        + raw_json
+        + bytes(pad_buf[:pad_needed])
+        + c_digest_bytes
+    )
+    assert len(envelope) == HTTPC_ENVELOPE_BYTES
+    return envelope
+
+
+def http_json(method: str, url: str, data: Optional[bytes] = None, content_type: str = "application/json") -> Tuple[int, Dict[str, Any]]:
+    headers = {"Accept": "application/json"}
+    if data is not None:
+        headers["Content-Type"] = content_type
+    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            raw = resp.read().decode("utf-8")
+            return resp.status, json.loads(raw) if raw else {}
+    except urllib.error.HTTPError as exc:
+        raw = exc.read().decode("utf-8", errors="replace")
+        try:
+            parsed = json.loads(raw)
+        except Exception:
+            parsed = {"error": raw}
+        return exc.code, parsed
+
+
+def verify_pricklypair_admission_receipt(receipt: Dict[str, Any], expected_work_id: str, expected_world: str) -> bool:
+    if receipt.get("work_id") != expected_work_id:
+        return False
+    if receipt.get("contributor_world") != expected_world:
+        return False
+    k = int(receipt.get("quorum_threshold", 3))
+    commits = receipt.get("witness_commits", [])
+    statement = (
+        f"{receipt['epoch_height']}:{receipt['work_id']}:{receipt['contributor_world']}:"
+        f"{receipt['work_weight']}:{receipt['timestamp_ns']}"
+    ).encode("utf-8")
+    valid_count = 0
+    seen_witnesses = set()
+    for wc in commits:
+        wid = wc.get("witness_id")
+        preimage_hex = wc.get("preimage_hex")
+        commit_hex = wc.get("commit_hex")
+        if not wid or wid in seen_witnesses or not preimage_hex or not commit_hex:
+            continue
+        pre_bytes = bytes.fromhex(preimage_hex)
+        recomputed_commit = hashlib.sha256(b"pricklypair.witness.v1\x00" + pre_bytes + b"\x00" + statement).hexdigest()
+        if recomputed_commit == commit_hex:
+            seen_witnesses.add(wid)
+            valid_count += 1
+    return valid_count >= k
+
+
+def resolve_engine_binary() -> str:
+    metal_bin = os.path.join(REPO_ROOT, "bin", "pa_metal_engine")
+    cuda_bin = os.path.join(REPO_ROOT, "bin", "pa_cuda_engine")
+    if os.path.exists(metal_bin):
+        return metal_bin
+    if os.path.exists(cuda_bin):
+        return cuda_bin
+    raise FileNotFoundError(f"No compiled engine binary found in {os.path.join(REPO_ROOT, 'bin')}; run install.sh or make.")
+
+
+def cmd_bench(_args: argparse.Namespace) -> int:
+    bench_script = os.path.join(REPO_ROOT, "bench", "prove_optimal.py")
+    res = subprocess.run([sys.executable, bench_script])
+    return res.returncode
+
+
+def cmd_status(args: argparse.Namespace) -> int:
+    base_url = f"http://{args.node}" if not args.node.startswith("http") else args.node.rstrip("/")
+    code, status = http_json("GET", f"{base_url}/v1/status")
+    if code != 200:
+        print(json.dumps({"error": "failed_to_query_node", "http_status": code, "detail": status}, indent=2), file=sys.stderr)
+        return 1
+    if args.json:
+        print(json.dumps(status, indent=2))
+        return 0
+    print("=== minefield + particleaccelerator Live Status ===")
+    print(f"Node:                     {base_url}")
+    print(f"Epoch Height / ID:        {status.get('height')} ({status.get('epoch_id')})")
+    print(f"Active Virtual Engines:   {status.get('active_engines')}")
+    print(f"Admitted Share Count:     {status.get('admitted_share_count')}")
+    print(f"Authority Epoch (A_e):    {status.get('authority_epoch')}")
+    print(f"Pending Next-Block Sats:  {status.get('pending_payback_sats')} sats")
+    print(f"Parent Commitment (C_h):  {status.get('parent_commitment_hex')}")
+    return 0
+
+
+def cmd_engines_spawn(args: argparse.Namespace) -> int:
+    engine_bin = resolve_engine_binary()
+    base_url = f"http://{args.node}" if not args.node.startswith("http") else args.node.rstrip("/")
+    worlds = [w.strip() for w in args.world.split(",") if w.strip()]
+    if not worlds:
+        raise ValueError("--world must specify at least one pricklypair world_id")
+
+    n_engines = args.count
+    nonces_per_engine = args.nonces_per_engine
+    admitted_receipts: List[Dict[str, Any]] = []
+    engine_runs: List[Dict[str, Any]] = []
+    shares_by_world: Dict[str, int] = {w: 0 for w in worlds}
+
+    for rnd in range(args.rounds):
+        code, epoch = http_json("GET", f"{base_url}/v1/epoch")
+        if code != 200:
+            raise RuntimeError(f"GET /v1/epoch failed ({code}): {epoch}")
+
+        target_zeros = args.target_zeros if args.target_zeros is not None else int(epoch.get("target_zeros_share", 20))
+        header_hex = epoch["header_template_hex"]
+        epoch_id = epoch["epoch_id"]
+        epoch_root = epoch["parent_commitment_hex"]
+
+        # Request N contiguous disjoint leases on version_idx=0 so 1 Metal launch drives all N virtual particle engines
+        leases = []
+        for e_idx in range(n_engines):
+            w_id = worlds[e_idx % len(worlds)]
+            req_body = json.dumps(
+                {
+                    "world_id": w_id,
+                    "engine_id": e_idx,
+                    "version_idx": 0,
+                    "count": nonces_per_engine,
+                }
+            ).encode("utf-8")
+            l_code, lease = http_json("POST", f"{base_url}/v1/lease", data=req_body)
+            if l_code != 200:
+                raise RuntimeError(f"POST /v1/lease failed ({l_code}): {lease}")
+            leases.append(lease)
+
+        # Verify contiguous partition for single-pass fused Metal dispatch; otherwise run per-lease
+        contiguous = all(
+            leases[i]["base_nonce"] == leases[0]["base_nonce"] + i * nonces_per_engine
+            and leases[i]["count"] == nonces_per_engine
+            for i in range(n_engines)
+        )
+
+        discovered_hits: List[Tuple[Dict[str, Any], Dict[str, Any]]] = []
+        if contiguous:
+            total_nonces = n_engines * nonces_per_engine
+            cmd = [
+                engine_bin,
+                "--mode", "particle",
+                "--header-hex", header_hex,
+                "--versions", "1",
+                "--base-nonce", str(leases[0]["base_nonce"]),
+                "--count", str(total_nonces),
+                "--engines", str(n_engines),
+                "--target-zeros", str(target_zeros),
+            ]
+            proc = subprocess.run(cmd, check=True, capture_output=True, text=True)
+            gpu_out = json.loads(proc.stdout)
+            engine_runs.append(
+                {
+                    "round": rnd + 1,
+                    "device": gpu_out["device"],
+                    "engines": n_engines,
+                    "total_candidates": gpu_out["total_candidates"],
+                    "mh_per_s": gpu_out["mh_per_s"],
+                    "kernel_ms": gpu_out["kernel_ms"],
+                    "resident_mib": gpu_out["resident_mib"],
+                    "particle_phase_digest": gpu_out["particle_phase_digest"],
+                    "raw_hits": len(gpu_out["hits"]),
+                }
+            )
+            base0 = leases[0]["base_nonce"]
+            for h in gpu_out["hits"]:
+                offset = (int(h["nonce"]) - base0) & 0xFFFFFFFF
+                owner_idx = min(n_engines - 1, offset // nonces_per_engine)
+                discovered_hits.append((leases[owner_idx], h))
+        else:
+            for lease in leases:
+                cmd = [
+                    engine_bin,
+                    "--mode", "particle",
+                    "--header-hex", header_hex,
+                    "--versions", "1",
+                    "--base-nonce", str(lease["base_nonce"]),
+                    "--count", str(lease["count"]),
+                    "--engines", "1",
+                    "--target-zeros", str(target_zeros),
+                ]
+                proc = subprocess.run(cmd, check=True, capture_output=True, text=True)
+                gpu_out = json.loads(proc.stdout)
+                for h in gpu_out["hits"]:
+                    discovered_hits.append((lease, h))
+
+        for lease, hit in discovered_hits:
+            w_id = lease["world_id"]
+            work_id = hashlib.sha256(
+                f"{epoch_id}:{w_id}:{lease['lease_id']}:{hit['version_idx']}:{hit['nonce']}:{hit['header_hex']}".encode("utf-8")
+            ).hexdigest()
+            env_payload = {
+                "epoch_id": epoch_id,
+                "epoch_root": epoch_root,
+                "lease_id": lease["lease_id"],
+                "world_id": w_id,
+                "work_id": work_id,
+                "version_idx": int(hit["version_idx"]),
+                "nonce": int(hit["nonce"]),
+                "header_hex": hit["header_hex"],
+                "hash_be_hex": hit["hash_be_hex"],
+                "target_zeros": target_zeros,
+                "payout_script_hex": lease["payout_script_hex"],
+                "payout_p2mr_root": lease["payout_p2mr_root_hex"],
+            }
+            raw_env = pack_httpc_envelope(env_payload)
+            s_code, s_resp = http_json(
+                "POST",
+                f"{base_url}/v1/httpc/submit",
+                data=raw_env,
+                content_type="application/octet-stream",
+            )
+            if s_code != 200 or not s_resp.get("admitted"):
+                raise RuntimeError(f"Share submission rejected ({s_code}): {s_resp}")
+
+            receipt = s_resp["admission_receipt"]
+            if not verify_pricklypair_admission_receipt(receipt, work_id, w_id):
+                raise RuntimeError(f"Invalid pricklypair quorum admission receipt for work_id={work_id}")
+            if int(s_resp["authority_epoch_after"]) != int(s_resp["authority_epoch_before"]) + 1:
+                raise RuntimeError("Authority epoch failed monotonic step assertion")
+
+            shares_by_world[w_id] = shares_by_world.get(w_id, 0) + 1
+            admitted_receipts.append(
+                {
+                    "world_id": w_id,
+                    "lease_id": lease["lease_id"],
+                    "work_id": work_id,
+                    "nonce": int(hit["nonce"]),
+                    "hash_be_hex": hit["hash_be_hex"],
+                    "header_hex": hit["header_hex"],
+                    "work_weight": s_resp["work_weight"],
+                    "httpc_envelope_bytes": len(raw_env),
+                    "authority_epoch_before": s_resp["authority_epoch_before"],
+                    "authority_epoch_after": s_resp["authority_epoch_after"],
+                    "admission_receipt": receipt,
+                }
+            )
+
+        if args.ensure_all_worlds and all(shares_by_world[w] >= 1 for w in worlds):
+            break
+
+    summary = {
+        "schema": "colony.particleaccelerator.spawn-session.v1",
+        "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "node": base_url,
+        "engines_spawned": n_engines,
+        "worlds": worlds,
+        "rounds_executed": len(engine_runs),
+        "shares_admitted_total": len(admitted_receipts),
+        "shares_by_world": shares_by_world,
+        "engine_runs": engine_runs,
+        "admitted_shares": admitted_receipts,
+    }
+
+    log_path = args.receipts_out or os.path.join(REPO_ROOT, "receipts", "LAST-SPAWN-SESSION.json")
+    os.makedirs(os.path.dirname(os.path.abspath(log_path)), exist_ok=True)
+    with open(log_path, "w", encoding="utf-8") as f:
+        json.dump(summary, f, indent=2)
+        f.write("\n")
+
+    print(json.dumps(summary, indent=2))
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="pa",
+        description="particleaccelerator (`pa`) — virtual particle ASICs for cooperative softspace mining.",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_bench = sub.add_parser("bench", help="Run hardware proof of optimal mining and print summary table")
+    p_bench.set_defaults(func=cmd_bench)
+
+    p_status = sub.add_parser("status", help="Query live minefield node epoch, active engines, and payback sats")
+    p_status.add_argument("--node", default="127.0.0.1:18550", help="minefield node host:port")
+    p_status.add_argument("--json", action="store_true", help="Print raw JSON status")
+    p_status.set_defaults(func=cmd_status)
+
+    p_engines = sub.add_parser("engines", help="Manage spinnable virtual particle engines")
+    eng_sub = p_engines.add_subparsers(dest="engines_cmd", required=True)
+
+    p_spawn = eng_sub.add_parser("spawn", help="Spin up N virtual particle engines against a minefield node")
+    p_spawn.add_argument("--count", type=int, default=4, help="Number of virtual particle engines (1..64)")
+    p_spawn.add_argument("--node", default="127.0.0.1:18550", help="minefield node host:port")
+    p_spawn.add_argument("--world", required=True, help="pricklypair world_id (or comma-separated list across engines)")
+    p_spawn.add_argument("--rounds", type=int, default=1, help="Max mining lease rounds to execute")
+    p_spawn.add_argument("--target-zeros", type=int, default=None, help="Override leading-zero share threshold")
+    p_spawn.add_argument("--nonces-per-engine", type=int, default=8388608, help="Nonces leased per virtual engine per round")
+    p_spawn.add_argument("--ensure-all-worlds", action="store_true", help="Stop early once every listed world has >=1 share")
+    p_spawn.add_argument("--receipts-out", default=None, help="Optional output path for session receipt JSON")
+    p_spawn.set_defaults(func=cmd_engines_spawn)
+
+    return parser
+
+
+def main() -> int:
+    parser = build_parser()
+    args = parser.parse_args()
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
