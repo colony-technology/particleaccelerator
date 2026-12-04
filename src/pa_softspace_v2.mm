@@ -1,20 +1,23 @@
-// pa_softspace_v2.mm — Native Embedded-Clock Softspace Cavity & Collective SHA-256d Engine (Apple Metal)
+// pa_softspace_v2.mm — Native Embedded-Clock Softspace Cavity, 4-Interval Ordered Carry Frontier &
+// Collective SHA-256d Engine (Apple Metal)
 //
-// Assembles the three Lego primitives of the Softspace architecture inside one unified-memory GPU volume:
+// Unites four algebraic and physical primitives inside one unified-memory GPU volume:
 //   1. Embedded Quantized-Clock Bijective Cavity (`--mode audit`):
-//      - State (a..h, W[0..15], tau) evolves forward through tau = 0..63 (Block 2 Feistel bijection)
-//        and tau = 64..127 (Outer SHA-256 Feistel bijection), evaluates the single boundary cut at
-//        tau = 128 (emitting ONLY the 32-bit coordinate on a target hit; 0 bits on a miss), and
-//        uncomputes backward through tau = 129..256 (exact inverse Feistel + inverse schedule) back
-//        to tau = 0 with `restore_bit_errors = 0` and `0` interior bits erased.
-//   2. Whole-Manifold Shared-State Contraction (`--mode reg` & `--mode tg`):
-//      - Constant-folded Block-2 Rounds 0..6 + N = 16 BIP-320 shared-header amortization (93.75%
-//        Block-2 schedule reuse) + Second-SHA-256 Rounds 0..3 folding, W[16..31] sparse zero pruning,
-//        and Round 57..60 e-chain boundary gate.
-//   3. Full Particle-Volume Saturation (Pass H 57.585 bits/particle + 12-Channel Theorem A17 Clock):
-//      - Fills the declared GPU memory volume with 16-byte resident SoftspaceParticle cells
-//        (57.585 lossless bits/particle = 2.162e17 states/particle) evolving 10^15 exact reversible
-//        Theorem A17 odd-harmonic phase transitions per pass with 0 inverse errors.
+//      - State (a..h, W[0..15], tau) evolves forward across tau = 0..127, checks the single
+//        boundary cut at tau = 128, and uncomputes backward across tau = 127..0 to `restore_errors = 0`
+//        and `0` interior logical bits erased.
+//   2. 4-Interval Ordered Carry Frontier Tile Step (`--mode ocf`, `frontiers` Theorem 1):
+//      - Maps each 32-lane SIMD-group x 8 steps onto one aligned b = 8 (256-candidate) big-endian W_3
+//        tile `W_3 = W_tile256 | u` (`u in 0..255`), eliminating per-candidate `bswap32` from the hot loop.
+//      - Partitions `(W_19, e_4, a_4)` across their q <= 4 monotone carry-frontier intervals:
+//        hoists `sigma_0(W_tile256)` and `sigma_1(W_19,hi[0..1])` across `W[18..21]` (with exact
+//        b <= 10 shift collapse `(y3 << 15) ^ (y3 << 13)`), evaluates all `16 headers x 2 carry states = 32`
+//        Round 3..4 disjoint-support `(Ch_hi, Maj_hi, Sigma1_hi, Sigma0_hi)` frontier states in one
+//        32-lane lockstep pass per tile, and folds `+ K[18..63]` in-place at each word's exact final
+//        schedule reference (`0` extra registers, eliminating `736` ALU adds/nonce at N = 16).
+//   3. Register-Resident Constant-Folded Baseline (`--mode reg` & `--mode tg`):
+//      - Preserves the exact prior v2 modes for direct head-to-head A/B hardware benchmarking.
+//   4. Resident Softspace Particle Lattice (Pass H 57.585 bits/particle + 12-Channel Theorem A17 Clock).
 //
 // Strictly offline self-contained hardware proof — zero network sockets, zero live blockchain RPC.
 
@@ -61,6 +64,12 @@ static const uint32_t kCrtModuli[12] = {97u, 101u, 103u, 107u, 109u, 113u, 127u,
 static const uint32_t kOddHarmonics[12] = {1u, 3u, 5u, 7u, 9u, 11u, 13u, 11u, 9u, 7u, 5u, 3u};
 
 static inline uint32_t rotr32(uint32_t x, uint32_t n) { return (x >> n) | (x << (32u - n)); }
+static inline uint32_t bswap32_host(uint32_t x) {
+    return ((x & 0x000000ffu) << 24) |
+           ((x & 0x0000ff00u) << 8)  |
+           ((x & 0x00ff0000u) >> 8)  |
+           ((x & 0xff000000u) >> 24);
+}
 static inline uint32_t Sigma0(uint32_t x) { return rotr32(x, 2) ^ rotr32(x, 13) ^ rotr32(x, 22); }
 static inline uint32_t Sigma1(uint32_t x) { return rotr32(x, 6) ^ rotr32(x, 11) ^ rotr32(x, 25); }
 static inline uint32_t sigma0(uint32_t x) { return rotr32(x, 7) ^ rotr32(x, 18) ^ (x >> 3); }
@@ -100,6 +109,8 @@ struct alignas(16) PreRolledHeaderV2 {
     uint32_t a3, b3, c3, d3, e3, f3, g3;
     uint32_t t1_base3;
     uint32_t t2_3;
+    uint32_t e4_base3; // d3 + t1_base3 (Round 3 associative pre-fold)
+    uint32_t a4_base3; // t2_3 + t1_base3 (Round 3 associative pre-fold)
     uint32_t c_r4_t1;
     uint32_t ef_xor4;
     uint32_t ab_or4;
@@ -108,7 +119,7 @@ struct alignas(16) PreRolledHeaderV2 {
     uint32_t c_r6_t1;
     uint32_t version_idx;
     uint32_t version_u32;
-    uint32_t pad[3];
+    uint32_t pad[1];
 };
 
 struct alignas(16) SoftspaceParticle {
@@ -143,6 +154,7 @@ struct alignas(16) SoftspaceEpochV2 {
     uint32_t crt_step_10p15[12];
     uint32_t crt_moduli[12];
     uint32_t base_nonce;
+    uint32_t base_w3;
     uint32_t nonces_per_thread;
     uint32_t total_threads;
     uint32_t num_versions;
@@ -150,6 +162,7 @@ struct alignas(16) SoftspaceEpochV2 {
     uint32_t max_word0_be;
     uint32_t full_zero_words;
     uint32_t rem_word_max;
+    uint32_t pad_ep[3];
 };
 
 static const char* kMetalSourceV2 = R"MSL(
@@ -193,7 +206,6 @@ inline uint Maj(uint x, uint y, uint z) { return (x & y) | (z & (x | y)); }
     (h) = _t1 + _t2; \
 } while (0)
 
-// Exact bijective Feistel forward & inverse round primitives for Embedded-Clock Cavity:
 inline void feistel_fwd(thread uint s[8], uint wk) {
     uint t1 = s[7] + Sigma1(s[4]) + Ch(s[4], s[5], s[6]) + wk;
     uint t2 = Sigma0(s[0]) + Maj(s[0], s[1], s[2]);
@@ -218,6 +230,8 @@ struct PreRolledHeaderV2 {
     uint a3, b3, c3, d3, e3, f3, g3;
     uint t1_base3;
     uint t2_3;
+    uint e4_base3;
+    uint a4_base3;
     uint c_r4_t1;
     uint ef_xor4;
     uint ab_or4;
@@ -226,7 +240,7 @@ struct PreRolledHeaderV2 {
     uint c_r6_t1;
     uint version_idx;
     uint version_u32;
-    uint pad[3];
+    uint pad[1];
 };
 
 struct SoftspaceParticle {
@@ -261,6 +275,7 @@ struct SoftspaceEpochV2 {
     uint crt_step_10p15[12];
     uint crt_moduli[12];
     uint base_nonce;
+    uint base_w3;
     uint nonces_per_thread;
     uint total_threads;
     uint num_versions;
@@ -268,6 +283,7 @@ struct SoftspaceEpochV2 {
     uint max_word0_be;
     uint full_zero_words;
     uint rem_word_max;
+    uint pad_ep[3];
 };
 
 inline bool check_full_target_v2(thread const uint h2[8], uint full_zero_words, uint rem_word_max) {
@@ -282,10 +298,7 @@ inline bool check_full_target_v2(thread const uint h2[8], uint full_zero_words, 
 }
 
 // ============================================================================
-// KERNEL 0 (`audit`): Authentic Embedded Quantized-Clock Bijective Cavity
-// Evolves (S, W_ring, tau) forward 128 ticks, checks the single boundary cut,
-// and uncomputes 128 ticks + schedule rings backward to tau = 0, verifying
-// `restore_bit_errors == 0` (zero interior logical bit erasures) on live GPU!
+// KERNEL 0 (`audit`): Embedded Quantized-Clock Bijective Cavity (tau: 0->128->0)
 // ============================================================================
 kernel void kernel_softspace_embedded_clock_audit(
     device SoftspaceParticle* particles [[buffer(0)]],
@@ -301,7 +314,6 @@ kernel void kernel_softspace_embedded_clock_audit(
     uint w3 = bswap32(nonce);
     constant PreRolledHeaderV2& hd = ep.hdrs[0];
 
-    // Prepare initial reversible registers at quantized clock tau = 0
     uint w_init[16] = {
         ep.w0, ep.w1, ep.w2, w3, 0x80000000u, 0u, 0u, 0u,
         0u, 0u, 0u, 0u, 0u, 0u, 0u, 640u
@@ -311,22 +323,13 @@ kernel void kernel_softspace_embedded_clock_audit(
     for (uint i = 0; i < 16u; ++i) w[i] = w_init[i];
     for (uint i = 0; i < 8u; ++i) s[i] = hd.h0[i];
 
-    uint tau = 0u; // Embedded quantized clock register inside the cavity
-
-    // Ticks tau = 0..63: Forward Block-2 Bijective Feistel Evolution
+    uint tau = 0u;
     for (uint r = 0; r < 64u; ++r) {
-        uint wt;
-        if (r < 16u) {
-            wt = w[r];
-        } else {
-            wt = sigma1(w[(r - 2u) & 15u]) + w[(r - 7u) & 15u] + sigma0(w[(r - 15u) & 15u]) + w[r & 15u];
-            w[r & 15u] = wt;
-        }
+        uint wt = (r < 16u) ? w[r] : (w[r & 15u] = sigma1(w[(r - 2u) & 15u]) + w[(r - 7u) & 15u] + sigma0(w[(r - 15u) & 15u]) + w[r & 15u]);
         feistel_fwd(s, wt + K[r]);
         tau += 1u;
     }
 
-    // Reversible Bennett copy-out into Outer-Block reversible registers:
     uint mid1[8];
     for (uint i = 0; i < 8u; ++i) mid1[i] = hd.h0[i] + s[i];
 
@@ -339,20 +342,12 @@ kernel void kernel_softspace_embedded_clock_audit(
     for (uint i = 0; i < 16u; ++i) w2[i] = w2_init[i];
     for (uint i = 0; i < 8u; ++i) s2[i] = IV[i];
 
-    // Ticks tau = 64..127: Forward Outer-Block Bijective Feistel Evolution
     for (uint r = 0; r < 64u; ++r) {
-        uint wt;
-        if (r < 16u) {
-            wt = w2[r];
-        } else {
-            wt = sigma1(w2[(r - 2u) & 15u]) + w2[(r - 7u) & 15u] + sigma0(w2[(r - 15u) & 15u]) + w2[r & 15u];
-            w2[r & 15u] = wt;
-        }
+        uint wt = (r < 16u) ? w2[r] : (w2[r & 15u] = sigma1(w2[(r - 2u) & 15u]) + w2[(r - 7u) & 15u] + sigma0(w2[(r - 15u) & 15u]) + w2[r & 15u]);
         feistel_fwd(s2, wt + K[r]);
         tau += 1u;
     }
 
-    // Tick tau = 128: THE SINGLE BOUNDARY ERASURE CUT
     uint h2[8];
     for (uint i = 0; i < 8u; ++i) h2[i] = IV[i] + s2[i];
     if (check_full_target_v2(h2, ep.full_zero_words, ep.rem_word_max)) {
@@ -364,7 +359,6 @@ kernel void kernel_softspace_embedded_clock_audit(
         }
     }
 
-    // Ticks tau = 127..64 (Reverse): Uncompute Outer-Block & Sliding Schedule Ring
     for (int r = 63; r >= 0; --r) {
         uint ur = uint(r);
         uint wt = w2[ur & 15u];
@@ -374,8 +368,6 @@ kernel void kernel_softspace_embedded_clock_audit(
         }
         tau -= 1u;
     }
-
-    // Ticks tau = 63..0 (Reverse): Uncompute Block-2 & Sliding Schedule Ring
     for (int r = 63; r >= 0; --r) {
         uint ur = uint(r);
         uint wt = w[ur & 15u];
@@ -386,18 +378,14 @@ kernel void kernel_softspace_embedded_clock_audit(
         tau -= 1u;
     }
 
-    // Exact bit-conservation check at tau == 0: every state word, schedule word, and clock bit MUST match!
     uint bit_diff = tau;
     for (uint i = 0; i < 8u; ++i) {
-        bit_diff |= (s[i] ^ hd.h0[i]);
-        bit_diff |= (s2[i] ^ IV[i]);
+        bit_diff |= (s[i] ^ hd.h0[i]) | (s2[i] ^ IV[i]);
     }
     for (uint i = 0; i < 16u; ++i) {
-        bit_diff |= (w[i] ^ w_init[i]);
-        bit_diff |= (w2[i] ^ w2_init[i]);
+        bit_diff |= (w[i] ^ w_init[i]) | (w2[i] ^ w2_init[i]);
     }
 
-    // Also advance & reversibly verify the 12-channel Theorem A17 10^15 phase clock on this particle cell:
     uint pidx = gid & ep.particle_mask;
     SoftspaceParticle p = particles[pidx];
     uint m_idx = ((p.shell_vessel >> 16) & 15u) % 12u;
@@ -538,7 +526,7 @@ inline bool second_sha256_v2(
     return check_full_target_v2(out_h2, ep.full_zero_words, ep.rem_word_max);
 }
 
-// KERNEL 1 (`tg`): Bank-Conflict-Free On-Chip Threadgroup Schedule Cache (128 threads/tgroup)
+// KERNEL 1 (`tg`): Bank-Conflict-Free On-Chip Threadgroup Schedule Cache
 kernel void kernel_softspace_v2_tg(
     constant SoftspaceEpochV2& ep [[buffer(1)]],
     device atomic_uint* hit_count [[buffer(2)]],
@@ -685,7 +673,7 @@ kernel void kernel_softspace_v2_tg(
     }
 }
 
-// KERNEL 2 (`reg`): Pure Register-Resident Pre-Folded Schedule across N = 1..16 Shared Headers
+// KERNEL 2 (`reg`): Baseline v2 Pure Register-Resident Schedule (for exact A/B comparison)
 kernel void kernel_softspace_v2_reg(
     constant SoftspaceEpochV2& ep [[buffer(1)]],
     device atomic_uint* hit_count [[buffer(2)]],
@@ -848,6 +836,258 @@ kernel void kernel_softspace_v2_reg(
         }
     }
 }
+
+// ============================================================================
+// KERNEL 3 (`ocf`): 4-Interval Ordered Carry Frontier (`frontiers` Thm 1)
+// across Rounds 3..4 and W[18..21] + In-Place `wk18..wk63` Live-Range Folding
+// ============================================================================
+struct WarpFrontierOCF {
+    uint e4_lo[16];
+    uint a4_lo[16];
+    uint e4_hi[32];
+    uint a4_hi[32];
+    uint Sig1_hi[32];
+    uint Sig0_hi[32];
+    uint k4_t1_hi[32];
+    uint maj_hi[32];
+};
+
+kernel void kernel_softspace_v2_ocf(
+    constant SoftspaceEpochV2& ep [[buffer(1)]],
+    device atomic_uint* hit_count [[buffer(2)]],
+    device HitV2* hits [[buffer(3)]],
+    uint gid [[thread_position_in_grid]],
+    uint tid [[thread_index_in_threadgroup]],
+    uint lane [[thread_index_in_simdgroup]],
+    uint simd_id [[simdgroup_index_in_threadgroup]])
+{
+    threadgroup uint smem_Sig0[256];
+    threadgroup uint smem_Sig1[256];
+    threadgroup WarpFrontierOCF smem_wf[8];
+
+    // 256-thread parallel LUT populate (exact 8-bit residual rotations)
+    if (tid < 256u) {
+        smem_Sig0[tid] = Sigma0(tid);
+        smem_Sig1[tid] = Sigma1(tid);
+    }
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+
+    if (gid >= ep.total_threads) return;
+
+    uint nv = ep.num_versions;
+    uint num_tiles = max(1u, ep.nonces_per_thread >> 3u); // each 256-element tile = 8 steps x 32 lanes
+    uint global_warp_id = gid >> 5u;
+    uint my_s0_lane = (lane << 25u) | (lane << 14u) | (lane >> 3u); // exact sigma0(lane) for lane in 0..31
+
+    threadgroup WarpFrontierOCF& wf = smem_wf[simd_id];
+
+    for (uint tile_idx = 0; tile_idx < num_tiles; ++tile_idx) {
+        uint w_tile256 = ep.base_w3 + (((global_warp_id * num_tiles) + tile_idx) << 8u);
+
+        // 1. Tile-level Ordered Carry Frontier setup for W[18..21] (uniform across all 32 lanes):
+        uint u_s0_wtile = sigma0(w_tile256);
+        uint u_w19_base = ep.c19 + w_tile256;
+        uint u_w19_lo   = u_w19_base & 255u;
+        uint u_w19_hi0  = u_w19_base & ~255u;
+        uint u_w19_hi1  = u_w19_hi0 + 256u;
+        uint u_w21_hi0  = sigma1(u_w19_hi0);
+        uint u_w21_hi1  = sigma1(u_w19_hi1);
+
+        // 2. 32-lane lockstep parallel Ordered Carry Frontier setup for 16 headers x 2 carry states = 32 states:
+        uint v_setup = lane >> 1u;
+        uint c_bit   = lane & 1u;
+        if (v_setup < nv) {
+            constant PreRolledHeaderV2& hd_s = ep.hdrs[v_setup];
+            uint t1_b = hd_s.t1_base3 + w_tile256;
+            uint e4_b = hd_s.d3 + t1_b;
+            uint a4_b = hd_s.t2_3 + t1_b;
+            if (c_bit == 0u) {
+                wf.e4_lo[v_setup] = e4_b & 255u;
+                wf.a4_lo[v_setup] = a4_b & 255u;
+            }
+            uint e4_h = (e4_b & ~255u) + (c_bit << 8u);
+            uint a4_h = (a4_b & ~255u) + (c_bit << 8u);
+            wf.e4_hi[lane]    = e4_h;
+            wf.a4_hi[lane]    = a4_h;
+            wf.Sig1_hi[lane]  = Sigma1(e4_h);
+            wf.Sig0_hi[lane]  = Sigma0(a4_h);
+            wf.k4_t1_hi[lane] = hd_s.c_r4_t1 + (Ch(e4_h, hd_s.e3, hd_s.f3) & ~255u);
+            wf.maj_hi[lane]   = Maj(a4_h, hd_s.a3, hd_s.b3) & ~255u;
+        }
+        simdgroup_barrier(mem_flags::mem_threadgroup);
+
+        // 3. Step across the 8 SIMD slices (`u8 = (iter << 5) | lane` in 0..255) of the 256-nonce tile:
+        #pragma clang loop unroll(disable)
+        for (uint iter = 0; iter < 8u; ++iter) {
+            uint u8 = (iter << 5u) | lane;
+            uint s0_iter = sigma0(iter << 5u);
+
+            // Ordered Carry Frontier W[18..21] evaluation (zero rotations on W18/W21, zero bswap32!):
+            uint w16 = ep.w16, w17 = ep.w17;
+            uint w18 = ep.c18 + (u_s0_wtile ^ s0_iter ^ my_s0_lane);
+            uint y3_sum = u_w19_lo + u8;
+            bool cw  = (y3_sum >= 256u);
+            uint y3  = y3_sum & 255u;
+            uint w19 = (cw ? u_w19_hi1 : u_w19_hi0) | y3;
+            uint w20 = 0x80000000u ^ sigma1(w18);
+            uint w21 = (cw ? u_w21_hi1 : u_w21_hi0) ^ (y3 << 15u) ^ (y3 << 13u);
+
+            // Schedule W[22..63] with exact live-range in-place `+ K[18..63]` folding (0 extra registers!):
+            uint w22 = sigma1(w20) + 640u;
+            uint w23 = sigma1(w21) + w16;
+            uint w24 = sigma1(w22) + w17;
+            uint w25 = sigma1(w23) + w18;
+            uint w26 = sigma1(w24) + w19;
+            uint w27 = sigma1(w25) + w20;
+            uint w28 = sigma1(w26) + w21;
+            uint w29 = sigma1(w27) + w22;
+            uint w30 = sigma1(w28) + w23 + ep.c30_s0_640;
+            uint w31 = sigma1(w29) + w24 + ep.c31_s0w16_640;
+            uint w32 = sigma1(w30) + w25 + ep.c32_s0w17_w16;
+            uint w33 = sigma1(w31) + w26 + sigma0(w18) + w17;
+            uint w34 = sigma1(w32) + w27 + sigma0(w19) + w18; w18 += K[18];
+            uint w35 = sigma1(w33) + w28 + sigma0(w20) + w19; w19 += K[19];
+            uint w36 = sigma1(w34) + w29 + sigma0(w21) + w20; w20 += K[20];
+            uint w37 = sigma1(w35) + w30 + sigma0(w22) + w21; w21 += K[21];
+            uint w38 = sigma1(w36) + w31 + sigma0(w23) + w22; w22 += K[22];
+            uint w39 = sigma1(w37) + w32 + sigma0(w24) + w23; w23 += K[23];
+            uint w40 = sigma1(w38) + w33 + sigma0(w25) + w24; w24 += K[24];
+            uint w41 = sigma1(w39) + w34 + sigma0(w26) + w25; w25 += K[25];
+            uint w42 = sigma1(w40) + w35 + sigma0(w27) + w26; w26 += K[26];
+            uint w43 = sigma1(w41) + w36 + sigma0(w28) + w27; w27 += K[27];
+            uint w44 = sigma1(w42) + w37 + sigma0(w29) + w28; w28 += K[28];
+            uint w45 = sigma1(w43) + w38 + sigma0(w30) + w29; w29 += K[29];
+            uint w46 = sigma1(w44) + w39 + sigma0(w31) + w30; w30 += K[30];
+            uint w47 = sigma1(w45) + w40 + sigma0(w32) + w31; w31 += K[31];
+            uint w48 = sigma1(w46) + w41 + sigma0(w33) + w32; w32 += K[32];
+            uint w49 = sigma1(w47) + w42 + sigma0(w34) + w33; w33 += K[33];
+            uint w50 = sigma1(w48) + w43 + sigma0(w35) + w34; w34 += K[34];
+            uint w51 = sigma1(w49) + w44 + sigma0(w36) + w35; w35 += K[35];
+            uint w52 = sigma1(w50) + w45 + sigma0(w37) + w36; w36 += K[36];
+            uint w53 = sigma1(w51) + w46 + sigma0(w38) + w37; w37 += K[37];
+            uint w54 = sigma1(w52) + w47 + sigma0(w39) + w38; w38 += K[38];
+            uint w55 = sigma1(w53) + w48 + sigma0(w40) + w39; w39 += K[39];
+            uint w56 = sigma1(w54) + w49 + sigma0(w41) + w40; w40 += K[40]; w49 += K[49];
+            uint w57 = sigma1(w55) + w50 + sigma0(w42) + w41; w41 += K[41]; w50 += K[50];
+            uint w58 = sigma1(w56) + w51 + sigma0(w43) + w42; w42 += K[42]; w51 += K[51];
+            uint w59 = sigma1(w57) + w52 + sigma0(w44) + w43; w43 += K[43]; w52 += K[52]; w57 += K[57];
+            uint w60 = sigma1(w58) + w53 + sigma0(w45) + w44; w44 += K[44]; w53 += K[53]; w58 += K[58];
+            uint w61 = sigma1(w59) + w54 + sigma0(w46) + w45; w45 += K[45]; w54 += K[54]; w59 += K[59];
+            uint w62 = sigma1(w60) + w55 + sigma0(w47) + w46 + K[62]; w46 += K[46]; w55 += K[55]; w60 += K[60];
+            uint w63 = sigma1(w61) + w56 + sigma0(w48) + w47 + K[63]; w47 += K[47]; w48 += K[48]; w56 += K[56]; w61 += K[61];
+
+            #pragma clang loop unroll(disable)
+            for (uint v = 0; v < nv; ++v) {
+                constant PreRolledHeaderV2& hd = ep.hdrs[v];
+
+                // 4-Interval Ordered Carry Frontier Round 3..4 Step:
+                uint y1_sum = wf.e4_lo[v] + u8;
+                uint idx_e  = (v << 1u) | (y1_sum >> 8u);
+                uint y1     = y1_sum & 255u;
+
+                uint y2_sum = wf.a4_lo[v] + u8;
+                uint idx_a  = (v << 1u) | (y2_sum >> 8u);
+                uint y2     = y2_sum & 255u;
+
+                uint e4 = wf.e4_hi[idx_e] | y1;
+                uint a4 = wf.a4_hi[idx_a] | y2;
+                uint r4_t1 = wf.k4_t1_hi[idx_e] + (wf.Sig1_hi[idx_e] ^ smem_Sig1[y1]) + ((hd.f3 ^ (y1 & hd.ef_xor4)) & 255u);
+                uint r4_t2 = (wf.Sig0_hi[idx_a] ^ smem_Sig0[y2]) + (wf.maj_hi[idx_a] | (((y2 & hd.ab_or4) | hd.ab_and4) & 255u));
+                uint a5 = r4_t1 + r4_t2, e5 = hd.c3 + r4_t1;
+
+                uint r5_t1 = hd.c_r5_t1 + Sigma1(e5) + Ch(e5, e4, hd.e3);
+                uint r5_t2 = Sigma0(a5) + Maj(a5, a4, hd.a3);
+                uint a6 = r5_t1 + r5_t2, e6 = hd.b3 + r5_t1;
+                uint r6_t1 = hd.c_r6_t1 + Sigma1(e6) + Ch(e6, e5, e4);
+                uint r6_t2 = Sigma0(a6) + Maj(a6, a5, a4);
+
+                uint a = r6_t1 + r6_t2, b = a6, c = a5, d = a4;
+                uint e = hd.a3 + r6_t1, f = e6, g = e5, h = e4;
+
+                RND(a, b, c, d, e, f, g, h, K[7]);
+                RND(h, a, b, c, d, e, f, g, K[8]);
+                RND(g, h, a, b, c, d, e, f, K[9]);
+                RND(f, g, h, a, b, c, d, e, K[10]);
+                RND(e, f, g, h, a, b, c, d, K[11]);
+                RND(d, e, f, g, h, a, b, c, K[12]);
+                RND(c, d, e, f, g, h, a, b, K[13]);
+                RND(b, c, d, e, f, g, h, a, K[14]);
+                RND(a, b, c, d, e, f, g, h, 0xc19bf3f4u);
+
+                // Rounds 16..63 using pre-folded wk16..wk63 (zero `+ K[r]` inside the header loop!):
+                RND(h, a, b, c, d, e, f, g, ep.wk16);
+                RND(g, h, a, b, c, d, e, f, ep.wk17);
+                RND(f, g, h, a, b, c, d, e, w18);
+                RND(e, f, g, h, a, b, c, d, w19);
+                RND(d, e, f, g, h, a, b, c, w20);
+                RND(c, d, e, f, g, h, a, b, w21);
+                RND(b, c, d, e, f, g, h, a, w22);
+                RND(a, b, c, d, e, f, g, h, w23);
+
+                RND(h, a, b, c, d, e, f, g, w24);
+                RND(g, h, a, b, c, d, e, f, w25);
+                RND(f, g, h, a, b, c, d, e, w26);
+                RND(e, f, g, h, a, b, c, d, w27);
+                RND(d, e, f, g, h, a, b, c, w28);
+                RND(c, d, e, f, g, h, a, b, w29);
+                RND(b, c, d, e, f, g, h, a, w30);
+                RND(a, b, c, d, e, f, g, h, w31);
+
+                RND(h, a, b, c, d, e, f, g, w32);
+                RND(g, h, a, b, c, d, e, f, w33);
+                RND(f, g, h, a, b, c, d, e, w34);
+                RND(e, f, g, h, a, b, c, d, w35);
+                RND(d, e, f, g, h, a, b, c, w36);
+                RND(c, d, e, f, g, h, a, b, w37);
+                RND(b, c, d, e, f, g, h, a, w38);
+                RND(a, b, c, d, e, f, g, h, w39);
+
+                RND(h, a, b, c, d, e, f, g, w40);
+                RND(g, h, a, b, c, d, e, f, w41);
+                RND(f, g, h, a, b, c, d, e, w42);
+                RND(e, f, g, h, a, b, c, d, w43);
+                RND(d, e, f, g, h, a, b, c, w44);
+                RND(c, d, e, f, g, h, a, b, w45);
+                RND(b, c, d, e, f, g, h, a, w46);
+                RND(a, b, c, d, e, f, g, h, w47);
+
+                RND(h, a, b, c, d, e, f, g, w48);
+                RND(g, h, a, b, c, d, e, f, w49);
+                RND(f, g, h, a, b, c, d, e, w50);
+                RND(e, f, g, h, a, b, c, d, w51);
+                RND(d, e, f, g, h, a, b, c, w52);
+                RND(c, d, e, f, g, h, a, b, w53);
+                RND(b, c, d, e, f, g, h, a, w54);
+                RND(a, b, c, d, e, f, g, h, w55);
+
+                RND(h, a, b, c, d, e, f, g, w56);
+                RND(g, h, a, b, c, d, e, f, w57);
+                RND(f, g, h, a, b, c, d, e, w58);
+                RND(e, f, g, h, a, b, c, d, w59);
+                RND(d, e, f, g, h, a, b, c, w60);
+                RND(c, d, e, f, g, h, a, b, w61);
+                RND(b, c, d, e, f, g, h, a, w62);
+                RND(a, b, c, d, e, f, g, h, w63);
+
+                uint mid1[8] = {
+                    hd.h0[0] + h, hd.h0[1] + a, hd.h0[2] + b, hd.h0[3] + c,
+                    hd.h0[4] + d, hd.h0[5] + e, hd.h0[6] + f, hd.h0[7] + g
+                };
+
+                uint out_h2[8];
+                if (second_sha256_v2(mid1, ep, out_h2)) {
+                    uint slot = atomic_fetch_add_explicit(hit_count, 1u, memory_order_relaxed);
+                    if (slot < 4096u) {
+                        hits[slot].version_idx = hd.version_idx;
+                        hits[slot].nonce = bswap32(w_tile256 | u8);
+                        for (uint i = 0; i < 8u; ++i) hits[slot].h2[i] = out_h2[i];
+                    }
+                }
+            }
+        }
+        simdgroup_barrier(mem_flags::mem_threadgroup);
+    }
+}
 )MSL";
 
 static PreRolledHeaderV2 make_prerolled_v2(
@@ -938,29 +1178,33 @@ static std::string to_hex(const uint8_t* d, size_t n) {
 
 int main(int argc, char** argv) {
     @autoreleasepool {
-        std::string mode = "reg";
+        std::string mode = "ocf";
         std::string header_hex = kBlock1HeaderHex;
         uint32_t num_versions = 8u;
         uint32_t base_nonce = 2573300000u;
+        uint32_t base_w3 = 0x01c00000u;
+        bool has_base_w3 = false;
+        bool has_base_nonce = false;
         uint32_t count = 4194304u;
         uint32_t npt = 8u;
         uint32_t num_particles = 1048576u;
         uint32_t target_zeros = 32u;
-        uint32_t tgroup = 128u;
+        uint32_t tgroup = 256u;
 
         for (int i = 1; i < argc; ++i) {
             std::string a = argv[i];
             if (a == "--help" || a == "-h") {
                 std::cerr << "Usage: " << argv[0]
-                          << " [--mode audit|reg|tg] [--header-hex <160-hex>] [--versions <1..16>]"
-                          << " [--base-nonce <u32>] [--count <u32>] [--npt <u32>]"
+                          << " [--mode ocf|reg|tg|audit] [--header-hex <160-hex>] [--versions <1..16>]"
+                          << " [--base-nonce <u32>] [--base-w3 <u32>] [--count <u32>] [--npt <u32>]"
                           << " [--particles <pow2>] [--target-zeros <bits>] [--tgroup <u32>]\n";
                 return 0;
             }
             if (a == "--mode" && i + 1 < argc) mode = argv[++i];
             else if (a == "--header-hex" && i + 1 < argc) header_hex = argv[++i];
             else if (a == "--versions" && i + 1 < argc) num_versions = uint32_t(std::stoul(argv[++i]));
-            else if (a == "--base-nonce" && i + 1 < argc) base_nonce = uint32_t(std::stoul(argv[++i]));
+            else if (a == "--base-nonce" && i + 1 < argc) { base_nonce = uint32_t(std::stoul(argv[++i])); has_base_nonce = true; }
+            else if (a == "--base-w3" && i + 1 < argc) { base_w3 = uint32_t(std::stoul(argv[++i])); has_base_w3 = true; }
             else if (a == "--count" && i + 1 < argc) count = uint32_t(std::stoul(argv[++i]));
             else if (a == "--npt" && i + 1 < argc) npt = uint32_t(std::stoul(argv[++i]));
             else if (a == "--particles" && i + 1 < argc) num_particles = uint32_t(std::stoul(argv[++i]));
@@ -974,6 +1218,14 @@ int main(int argc, char** argv) {
         if (mode == "audit") {
             num_versions = 1u;
             npt = 1u;
+        } else if (mode == "ocf") {
+            npt = std::max(8u, (npt + 7u) & ~7u);
+            if (!has_base_w3) {
+                if (has_base_nonce && base_nonce == 0u) base_w3 = 0u;
+                else if (has_base_nonce && base_nonce != 2573300000u) base_w3 = bswap32_host(base_nonce) & ~255u;
+                else base_w3 = 0x01c00000u; // Aligned 4.19M W_3 window containing Block 1 w3 = 0x01e36299
+            }
+            base_w3 &= ~255u;
         }
 
         uint8_t base_hdr[80];
@@ -996,8 +1248,9 @@ int main(int argc, char** argv) {
             std::cerr << "Metal compile error: " << [[err localizedDescription] UTF8String] << "\n";
             return 2;
         }
-        NSString* fn_name = @"kernel_softspace_v2_reg";
-        if (mode == "tg") fn_name = @"kernel_softspace_v2_tg";
+        NSString* fn_name = @"kernel_softspace_v2_ocf";
+        if (mode == "reg") fn_name = @"kernel_softspace_v2_reg";
+        else if (mode == "tg") fn_name = @"kernel_softspace_v2_tg";
         else if (mode == "audit") fn_name = @"kernel_softspace_embedded_clock_audit";
         id<MTLFunction> fn = [lib newFunctionWithName:fn_name];
         id<MTLComputePipelineState> pso = [dev newComputePipelineStateWithFunction:fn error:&err];
@@ -1045,7 +1298,11 @@ int main(int argc, char** argv) {
         uint32_t max_w0_be = (target_zeros >= 32u) ? 0u : (0xffffffffu >> target_zeros);
 
         uint32_t total_threads = (count + npt - 1u) / npt;
+        if (mode == "ocf") {
+            total_threads = (total_threads + 31u) & ~31u; // full 32-lane SIMD-group participation
+        }
         ep.base_nonce = base_nonce;
+        ep.base_w3 = base_w3;
         ep.nonces_per_thread = npt;
         ep.total_threads = total_threads;
         ep.num_versions = num_versions;
@@ -1070,7 +1327,10 @@ int main(int argc, char** argv) {
         *reinterpret_cast<uint32_t*>([buf_cnt contents]) = 0u;
         *reinterpret_cast<uint32_t*>([buf_err contents]) = 0u;
 
-        uint32_t tg = (mode == "tg") ? 128u : std::min(tgroup, uint32_t(pso.maxTotalThreadsPerThreadgroup));
+        uint32_t tg = std::min(tgroup, uint32_t(pso.maxTotalThreadsPerThreadgroup));
+        if (mode == "tg") tg = 128u;
+        else if (mode == "ocf") tg = std::min(256u, uint32_t(pso.maxTotalThreadsPerThreadgroup) & ~31u);
+        uint32_t dispatch_threads = (mode == "ocf") ? ((total_threads + tg - 1u) / tg) * tg : total_threads;
 
         auto t_wall0 = std::chrono::steady_clock::now();
         id<MTLCommandBuffer> cb = [q commandBuffer];
@@ -1085,7 +1345,7 @@ int main(int argc, char** argv) {
         if (mode == "audit") {
             [enc setBuffer:buf_err offset:0 atIndex:4];
         }
-        [enc dispatchThreads:MTLSizeMake(total_threads, 1, 1) threadsPerThreadgroup:MTLSizeMake(tg, 1, 1)];
+        [enc dispatchThreads:MTLSizeMake(dispatch_threads, 1, 1) threadsPerThreadgroup:MTLSizeMake(tg, 1, 1)];
         [enc endEncoding];
         [cb commit];
         [cb waitUntilCompleted];
@@ -1112,6 +1372,7 @@ int main(int argc, char** argv) {
         printf("  \"thread_execution_width\": %u,\n", uint32_t(pso.threadExecutionWidth));
         printf("  \"versions\": %u,\n", num_versions);
         printf("  \"nonces_per_thread\": %u,\n", npt);
+        printf("  \"base_w3_hex\": \"0x%08x\",\n", base_w3);
         printf("  \"particles\": %u,\n", num_particles);
         printf("  \"particle_volume_mib\": %.4f,\n", particle_vol_mib);
         printf("  \"resident_mib\": %.4f,\n", res_mib);

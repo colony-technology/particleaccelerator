@@ -10,7 +10,7 @@ else ifneq ($(NVCC),)
 	$(MAKE) cuda
 endif
 
-metal: bin/pa_metal_engine bin/pa_softspace_v2
+metal: bin/pa_metal_engine bin/pa_softspace_v2 bin/pa_unified_cavity
 
 bin/pa_metal_engine: src/pa_metal_engine.mm
 	@mkdir -p bin
@@ -20,7 +20,11 @@ bin/pa_softspace_v2: src/pa_softspace_v2.mm
 	@mkdir -p bin
 	clang++ -std=c++17 -O3 -Wall -Wextra -Werror -ObjC++ -fobjc-arc -framework Metal -framework Foundation src/pa_softspace_v2.mm -o bin/pa_softspace_v2
 
-cuda: bin/pa_cuda_engine bin/pa_softspace_v2_cuda
+bin/pa_unified_cavity: src/pa_unified_cavity.mm src/pa_pass_h_tables.h
+	@mkdir -p bin
+	clang++ -std=c++17 -O3 -Wall -Wextra -Werror -ObjC++ -fobjc-arc -framework Metal -framework Foundation src/pa_unified_cavity.mm -o bin/pa_unified_cavity
+
+cuda: bin/pa_cuda_engine bin/pa_softspace_v2_cuda bin/pa_unified_cavity_cuda
 
 bin/pa_cuda_engine: src/pa_cuda_engine.cu
 	@mkdir -p bin
@@ -29,6 +33,10 @@ bin/pa_cuda_engine: src/pa_cuda_engine.cu
 bin/pa_softspace_v2_cuda: src/pa_softspace_v2.cu
 	@mkdir -p bin
 	nvcc -std=c++17 -O3 -arch=native src/pa_softspace_v2.cu -o bin/pa_softspace_v2_cuda
+
+bin/pa_unified_cavity_cuda: src/pa_unified_cavity.cu src/pa_pass_h_tables.h
+	@mkdir -p bin
+	nvcc -std=c++17 -O3 -arch=native src/pa_unified_cavity.cu -o bin/pa_unified_cavity_cuda
 
 verify: all
 	python3 src/pa_cpu_ref.py --self-test

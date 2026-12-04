@@ -1,0 +1,177 @@
+{
+  "schema": "colony.particleaccelerator.arx-coupled-algebra-audit.v1",
+  "timestamp_utc": "2026-12-04T19:26:46Z",
+  "block1_universal_delta3_hex": "0x31c1968e",
+  "affine_fibers_bound_F33": 3524578,
+  "block1_exact_delta3_carry_signatures": 278477,
+  "cascaded_addition_exact_state_bits": {
+    "two_stage_3_operands_5B_minus_4_bits": 35,
+    "three_stage_4_operands_16B_minus_15_bits": 36,
+    "four_stage_5_operands_65B_minus_64_bits": 39
+  },
+  "compiled_ocf_b8_tile_verification": {
+    "tile_w3_base_hex": "0x01e36200",
+    "pairs_verified": 4096,
+    "max_frontier_intervals_observed": 4,
+    "schedule_w18_w21_mismatches": 0,
+    "rounds_3_4_mismatches": 0,
+    "block1_hit_verified": true
+  },
+  "anf_degree_growth_tile_256": {
+    "compression_rounds_3_to_8": {
+      "round_3": {
+        "a_out": {
+          "max_degree": 6,
+          "min_bit_degree": 0,
+          "avg_bit_degree": 0.94,
+          "active_monomials_union": 14,
+          "max_possible_monomials": 256
+        },
+        "e_out": {
+          "max_degree": 7,
+          "min_bit_degree": 0,
+          "avg_bit_degree": 0.94,
+          "active_monomials_union": 69,
+          "max_possible_monomials": 256
+        }
+      },
+      "round_4": {
+        "a_out": {
+          "max_degree": 8,
+          "min_bit_degree": 5,
+          "avg_bit_degree": 7.03,
+          "active_monomials_union": 255,
+          "max_possible_monomials": 256
+        },
+        "e_out": {
+          "max_degree": 8,
+          "min_bit_degree": 0,
+          "avg_bit_degree": 5.12,
+          "active_monomials_union": 238,
+          "max_possible_monomials": 256
+        }
+      },
+      "round_5": {
+        "a_out": {
+          "max_degree": 8,
+          "min_bit_degree": 7,
+          "avg_bit_degree": 7.56,
+          "active_monomials_union": 256,
+          "max_possible_monomials": 256
+        },
+        "e_out": {
+          "max_degree": 8,
+          "min_bit_degree": 7,
+          "avg_bit_degree": 7.53,
+          "active_monomials_union": 256,
+          "max_possible_monomials": 256
+        }
+      },
+      "round_6": {
+        "a_out": {
+          "max_degree": 8,
+          "min_bit_degree": 7,
+          "avg_bit_degree": 7.47,
+          "active_monomials_union": 256,
+          "max_possible_monomials": 256
+        },
+        "e_out": {
+          "max_degree": 8,
+          "min_bit_degree": 7,
+          "avg_bit_degree": 7.59,
+          "active_monomials_union": 256,
+          "max_possible_monomials": 256
+        }
+      },
+      "round_7": {
+        "a_out": {
+          "max_degree": 8,
+          "min_bit_degree": 7,
+          "avg_bit_degree": 7.56,
+          "active_monomials_union": 256,
+          "max_possible_monomials": 256
+        },
+        "e_out": {
+          "max_degree": 8,
+          "min_bit_degree": 7,
+          "avg_bit_degree": 7.41,
+          "active_monomials_union": 256,
+          "max_possible_monomials": 256
+        }
+      },
+      "round_8": {
+        "a_out": {
+          "max_degree": 8,
+          "min_bit_degree": 6,
+          "avg_bit_degree": 7.38,
+          "active_monomials_union": 256,
+          "max_possible_monomials": 256
+        },
+        "e_out": {
+          "max_degree": 8,
+          "min_bit_degree": 7,
+          "avg_bit_degree": 7.62,
+          "active_monomials_union": 256,
+          "max_possible_monomials": 256
+        }
+      }
+    },
+    "schedule_words": {
+      "W_18": {
+        "max_degree": 4,
+        "min_bit_degree": 0,
+        "avg_bit_degree": 1.78,
+        "active_monomials_union": 27,
+        "max_possible_monomials": 256
+      },
+      "W_19": {
+        "max_degree": 8,
+        "min_bit_degree": 0,
+        "avg_bit_degree": 1.41,
+        "active_monomials_union": 18,
+        "max_possible_monomials": 256
+      },
+      "W_20": {
+        "max_degree": 4,
+        "min_bit_degree": 0,
+        "avg_bit_degree": 2.19,
+        "active_monomials_union": 27,
+        "max_possible_monomials": 256
+      },
+      "W_21": {
+        "max_degree": 8,
+        "min_bit_degree": 0,
+        "avg_bit_degree": 1.91,
+        "active_monomials_union": 18,
+        "max_possible_monomials": 256
+      },
+      "W_22": {
+        "max_degree": 8,
+        "min_bit_degree": 2,
+        "avg_bit_degree": 4.75,
+        "active_monomials_union": 232,
+        "max_possible_monomials": 256
+      },
+      "W_24": {
+        "max_degree": 8,
+        "min_bit_degree": 4,
+        "avg_bit_degree": 7.09,
+        "active_monomials_union": 256,
+        "max_possible_monomials": 256
+      }
+    }
+  },
+  "binop_sigma0_sigma1_matrix_algebra_span_of_1024": {
+    "len_0": 1,
+    "len_1": 3,
+    "len_2": 7,
+    "len_3": 15,
+    "len_4": 31,
+    "len_5": 63,
+    "len_6": 127,
+    "len_7": 255,
+    "len_8": 510,
+    "len_9": 991,
+    "len_10": 1024
+  }
+}

@@ -83,6 +83,20 @@ Measured on `Macmini9,1` (`Apple M1` GPU, `8 GiB` unified memory, `83,886,080` d
 - **Reuse law verification:** Across $N \in \{1, 2, 4, 5, 8\}$ shared version-rolled headers, `particle_engine_fused` fits $S(N) = \rho(1 - 1/N)$ with $\rho = 0.167365$ and $R^2 = 0.981627$.
 - **Unified-memory particle bag check:** `16,777,216` `SoftspaceParticle` cells (`256.00 MiB` unified RAM, `9.66e8` lossless state bits) execute embedded-clock Block-1 verification with `0` restore errors.
 
+
+## Unified 14-Particle-Per-Cavity Reversible Softspace Engine (`pa_unified_cavity`)
+
+`src/pa_unified_cavity.mm` (Apple Metal) and `src/pa_unified_cavity.cu` (NVIDIA CUDA) house all `776` logical bits of each reversible SHA-256d machine — `state[8]` (`256` b), `sched[16]` (`512` b), and quantized interior clock `tau` (`8` b), plus `8`-bit header/version metadata (`784` binary bits total) and `14` ternary Theorem A17 odd-harmonic ring channels — strictly inside `14` continuous `16`-byte Pass H (`57.585` b/p) vessel-local `SoftspaceParticle` coordinates `(xv, yv, zv, xr_h, yr_h)` across three separate materialized GPU dispatches (`prepare_tau0`, `forward_cut_tau128`, `uncompute_verify_tau0`) with zero raw integer fields in VRAM.
+
+| Surface & Receipt | Simultaneous Cavities | Continuous Pass H Particles | Particle Bag Memory | Forward SHA-256d Rate (`tau: 0->128`) | Total 3-Dispatch GPU Time | Decode / Uncompute / IEEE-754 / CPU Errors |
+|---|---:|---:|---:|---:|---:|---|
+| Apple M1 Metal (`UNIFIED-CAVITY-14P-M1-METAL.json`) | `4,194,304` | `58,720,256` | `896.00 MiB` | `16.78 MH/s` (`250.01 ms`) | `500.81 ms` | `0 / 0 / 0 / 0` (Block 1 verified) |
+| NVIDIA L4 CUDA matched (`UNIFIED-CAVITY-14P-COLAB-CUDA.json`) | `4,194,304` | `58,720,256` | `0.875 GiB` | `337.09 MH/s` (`12.44 ms`) | `28.72 ms` (`0.40 J`) | `0 / 0 / 0 / 0` (Block 1 verified) |
+| NVIDIA L4 CUDA `88%` VRAM (`UNIFIED-CAVITY-14P-COLAB-CUDA.json`) | **`88,969,984`** | **`1,245,579,776`** | **`18.56 GiB`** (`19.22 / 22.03 GiB`) | **`281.62 MH/s`** (`315.92 ms`) | **`707.16 ms`** (`25.27 J`, `35.74 W`) | **`0 / 0 / 0 / 0`** (Block 1 verified) |
+
+- **Exact coupled ARX algebra audit (`bench/probe_arx_coupled_algebra.py`, `receipts/ARX-COUPLED-ALGEBRA-AUDIT.json`):** Measures Bitcoin Block 1's universal Round-3 invariant $\Delta_3 = \text{0x31c1968e}$ (`278,477` exact `affinefibers` cells inside $F_{33} = 3,524,578$), `4` ordered carry-frontier intervals (`frontiers` Theorem 1), exact $\mathbb{F}_2^8$ ANF degree saturation at Round `5` and `W[24]`, and full `1,024`-dimensional $\mathrm{M}_{32}(\mathbb{F}_2)$ generation at word length `10` (`binop`).
+- **Distinction between phase-clock steps and SHA-256d evaluations:** Across the `1.246B` L4 particle bag, `1.2456e24` counts the Theorem A17 modular harmonic phase transitions (`10^15` mod-3 steps per particle), while `88,969,984` (`281.62 MH/s`) is the measured distinct SHA-256d candidate evaluation rate per forward cavity pass.
+
 ## License
 
 MIT (`LICENSE`).
