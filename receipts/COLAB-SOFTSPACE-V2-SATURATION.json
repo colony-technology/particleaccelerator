@@ -1,0 +1,184 @@
+{
+  "schema": "colony.particleaccelerator.colab-softspace-v2-saturation.v1",
+  "timestamp_utc": "2026-12-04T18:40:15Z",
+  "gpu_smi": "Tesla T4, 15360 MiB, 7.5, 70.00 W",
+  "idle_watts": 10.56,
+  "gate1_embedded_clock_reversible_audit": {
+    "engine": "pa_softspace_v2_cuda",
+    "mode": "audit",
+    "device": "Tesla T4",
+    "sm_count": 40,
+    "versions": 1,
+    "nonces_per_thread": 1,
+    "embedded_clock_restore_errors": 0,
+    "interior_bits_erased": 0,
+    "total_candidates": 16777216,
+    "kernel_ms": 60.7142,
+    "mh_per_s": 276.3308,
+    "gh_per_s": 0.2763,
+    "hits": [
+      {
+        "version_idx": 0,
+        "nonce": 2573394689,
+        "hash_be_hex": "00000000839a8e6886ab5951d76f411475428afc90947ee320161bbf18eb6048",
+        "header_hex": "010000006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001d01e36299"
+      }
+    ],
+    "nvml_samples": 8,
+    "nvml_avg_watts": 29.72,
+    "nvml_kernel_joules": 1.8045,
+    "cpu_mismatches": 0
+  },
+  "gate2_full_vram_particle_bag_saturation": {
+    "engine": "pa_softspace_v2_cuda",
+    "mode": "saturate",
+    "device": "Tesla T4",
+    "sm_count": 40,
+    "vram_total_gib": 14.5632,
+    "vram_bag_allocated_gib": 12.7237,
+    "resident_particles": 853876080,
+    "lossless_state_bits_57p585": 49170000000.0,
+    "reversible_crt_transitions_single_pass": 8.5388e+23,
+    "pass_ms": 122.331,
+    "effective_rw_bandwidth_gb_s": 223.36,
+    "crt_and_torus_inverse_errors": 0,
+    "interior_bits_erased": 0,
+    "digest64_hex": "1db89c60697b4df0",
+    "nvml_samples": 12,
+    "nvml_avg_watts": 45.79,
+    "nvml_kernel_joules": 5.6014
+  },
+  "gate3_golden_block1_verified": true,
+  "gate3_naive_baseline": {
+    "engine": "pa_softspace_v2_cuda",
+    "mode": "naive",
+    "device": "Tesla T4",
+    "sm_count": 40,
+    "versions": 5,
+    "nonces_per_thread": 4,
+    "embedded_clock_restore_errors": 0,
+    "interior_bits_erased": 0,
+    "total_candidates": 671088640,
+    "kernel_ms": 2335.6006,
+    "mh_per_s": 287.3302,
+    "gh_per_s": 0.2873,
+    "hits": [],
+    "nvml_samples": 47,
+    "nvml_avg_watts": 67.85,
+    "nvml_kernel_joules": 158.4616
+  },
+  "gate3_shared_header_manifold_sweep": [
+    {
+      "engine": "pa_softspace_v2_cuda",
+      "mode": "reg",
+      "device": "Tesla T4",
+      "sm_count": 40,
+      "versions": 1,
+      "nonces_per_thread": 8,
+      "embedded_clock_restore_errors": 0,
+      "interior_bits_erased": 0,
+      "total_candidates": 1342177280,
+      "kernel_ms": 961.069,
+      "mh_per_s": 1396.5462,
+      "gh_per_s": 1.3965,
+      "hits": [
+        {
+          "version_idx": 0,
+          "nonce": 162638583,
+          "hash_be_hex": "0000000054e8bfe2caee717a46be7d51c107bd9b73bffe7e867c4d9dcd9059a6",
+          "header_hex": "010000006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001df7aab109"
+        }
+      ],
+      "nvml_samples": 22,
+      "nvml_avg_watts": 61.39,
+      "nvml_kernel_joules": 58.9965,
+      "speedup_vs_naive": 4.8604,
+      "gross_joules_per_gh": 43.9558,
+      "net_joules_per_gh": 36.3969
+    },
+    {
+      "engine": "pa_softspace_v2_cuda",
+      "mode": "reg",
+      "device": "Tesla T4",
+      "sm_count": 40,
+      "versions": 5,
+      "nonces_per_thread": 8,
+      "embedded_clock_restore_errors": 0,
+      "interior_bits_erased": 0,
+      "total_candidates": 1342177280,
+      "kernel_ms": 861.8982,
+      "mh_per_s": 1557.2341,
+      "gh_per_s": 1.5572,
+      "hits": [
+        {
+          "version_idx": 0,
+          "nonce": 162638583,
+          "hash_be_hex": "0000000054e8bfe2caee717a46be7d51c107bd9b73bffe7e867c4d9dcd9059a6",
+          "header_hex": "010000006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001df7aab109"
+        }
+      ],
+      "nvml_samples": 22,
+      "nvml_avg_watts": 61.95,
+      "nvml_kernel_joules": 53.3946,
+      "speedup_vs_naive": 5.4197,
+      "gross_joules_per_gh": 39.7821,
+      "net_joules_per_gh": 33.0008
+    },
+    {
+      "engine": "pa_softspace_v2_cuda",
+      "mode": "reg",
+      "device": "Tesla T4",
+      "sm_count": 40,
+      "versions": 8,
+      "nonces_per_thread": 8,
+      "embedded_clock_restore_errors": 0,
+      "interior_bits_erased": 0,
+      "total_candidates": 1342177280,
+      "kernel_ms": 854.483,
+      "mh_per_s": 1570.7478,
+      "gh_per_s": 1.5707,
+      "hits": [
+        {
+          "version_idx": 0,
+          "nonce": 162638583,
+          "hash_be_hex": "0000000054e8bfe2caee717a46be7d51c107bd9b73bffe7e867c4d9dcd9059a6",
+          "header_hex": "010000006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001df7aab109"
+        }
+      ],
+      "nvml_samples": 21,
+      "nvml_avg_watts": 66.28,
+      "nvml_kernel_joules": 56.6364,
+      "speedup_vs_naive": 5.4667,
+      "gross_joules_per_gh": 42.1974,
+      "net_joules_per_gh": 35.4735
+    },
+    {
+      "engine": "pa_softspace_v2_cuda",
+      "mode": "reg",
+      "device": "Tesla T4",
+      "sm_count": 40,
+      "versions": 16,
+      "nonces_per_thread": 8,
+      "embedded_clock_restore_errors": 0,
+      "interior_bits_erased": 0,
+      "total_candidates": 1342177280,
+      "kernel_ms": 840.6896,
+      "mh_per_s": 1596.5194,
+      "gh_per_s": 1.5965,
+      "hits": [],
+      "nvml_samples": 18,
+      "nvml_avg_watts": 60.09,
+      "nvml_kernel_joules": 50.5198,
+      "speedup_vs_naive": 5.5564,
+      "gross_joules_per_gh": 37.6402,
+      "net_joules_per_gh": 31.0237
+    }
+  ],
+  "resonator_quotient_spine_projection": {
+    "clean_reversible_sha256d_toffoli_gates": 131832,
+    "clean_reversible_sha256d_logical_wires": 833,
+    "garbage_bits_interior": 0,
+    "prototype_1p5_sapphire_1L_gate_tops_per_w": 11700000.0,
+    "projected_sapphire_1L_reversible_sha256d_gh_per_j": 88749.32
+  }
+}

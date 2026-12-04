@@ -5,4 +5,6 @@ __pycache__/
 *.dSYM/
 bin/pa_metal_engine
 bin/pa_cuda_engine
+bin/pa_softspace_v2
+bin/pa_softspace_v2_cuda
 receipts/LAST-SPAWN-SESSION.json

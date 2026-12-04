@@ -1,0 +1,152 @@
+{
+  "schema": "colony.particleaccelerator.phrase-thermodynamic-microcosm.v1",
+  "timestamp_utc": "2026-12-04T15:48:48Z",
+  "device": "Apple M1",
+  "phrase": "softspace: thermodynamics no longer secures the longest chain",
+  "phrase_merkle_root_hex": "2b88f79217e4c6ae242269d7a3b57e1a730bfd61497a1e702db859bb8a388d88",
+  "header_template_hex": "00000020268e29c0d641aeb2232b025fca8aae72cc89f576d997bf7a5929b154d227e8bd2b88f79217e4c6ae242269d7a3b57e1a730bfd61497a1e702db859bb8a388d8838e0126bffff001d00000000",
+  "target_zeros_bits": 24,
+  "four_kernel_ladder": [
+    {
+      "mode": "naive",
+      "label": "naive_sha256d",
+      "engines": 1,
+      "versions": 5,
+      "total_candidates": 83886080,
+      "kernel_ms": 1049.0117,
+      "wall_ms": 1051.0213,
+      "mh_per_s": 79.9668,
+      "resident_mib": 12.3125,
+      "hits_found": 2,
+      "cpu_mismatches": 0,
+      "particle_phase_digest": "129ed30d4928f97937915ade6d4ae5e889efdd5d540a4d28cf626c99710bc8b8",
+      "speedup_vs_naive": 1.0
+    },
+    {
+      "mode": "retained1h",
+      "label": "retained_midstate_1h",
+      "engines": 1,
+      "versions": 5,
+      "total_candidates": 83886080,
+      "kernel_ms": 451.0544,
+      "wall_ms": 453.7656,
+      "mh_per_s": 185.9778,
+      "resident_mib": 12.2812,
+      "hits_found": 2,
+      "cpu_mismatches": 0,
+      "particle_phase_digest": "129ed30d4928f97937915ade6d4ae5e889efdd5d540a4d28cf626c99710bc8b8",
+      "speedup_vs_naive": 2.3257
+    },
+    {
+      "mode": "retainednh",
+      "label": "retained_multiheader_5h",
+      "engines": 1,
+      "versions": 5,
+      "total_candidates": 83886080,
+      "kernel_ms": 410.3953,
+      "wall_ms": 412.1701,
+      "mh_per_s": 204.4031,
+      "resident_mib": 12.2344,
+      "hits_found": 2,
+      "cpu_mismatches": 0,
+      "particle_phase_digest": "129ed30d4928f97937915ade6d4ae5e889efdd5d540a4d28cf626c99710bc8b8",
+      "speedup_vs_naive": 2.5561
+    },
+    {
+      "mode": "particle",
+      "label": "particle_engine_fused_8e",
+      "engines": 8,
+      "versions": 5,
+      "total_candidates": 83886080,
+      "kernel_ms": 369.6326,
+      "wall_ms": 371.1852,
+      "mh_per_s": 226.9445,
+      "resident_mib": 12.3594,
+      "hits_found": 2,
+      "cpu_mismatches": 0,
+      "particle_phase_digest": "d5511a800ef542a4b4b15c1de7cd6d197815caac7fd66372dbebb9fbd5a8dbdf",
+      "speedup_vs_naive": 2.838
+    }
+  ],
+  "best_winning_hit": {
+    "version_idx": 2,
+    "version_hex": "20004000",
+    "nonce": 3299693,
+    "leading_zero_bits": 24,
+    "hash_be_hex": "0000009e7d13bedc44b6d219d8b0519aa8ce2de8e6e877233be1226880b5c4dd",
+    "header_hex": "00400020268e29c0d641aeb2232b025fca8aae72cc89f576d997bf7a5929b154d227e8bd2b88f79217e4c6ae242269d7a3b57e1a730bfd61497a1e702db859bb8a388d8838e0126bffff001d6d593200"
+  },
+  "fixed_memory_scaling": [
+    {
+      "engines": 1,
+      "total_candidates": 20971520,
+      "kernel_ms": 96.7922,
+      "mh_per_s": 216.6655,
+      "resident_mib": 12.2812,
+      "hits_28z": 0
+    },
+    {
+      "engines": 8,
+      "total_candidates": 83886080,
+      "kernel_ms": 374.2207,
+      "mh_per_s": 224.1621,
+      "resident_mib": 12.3125,
+      "hits_28z": 0
+    },
+    {
+      "engines": 32,
+      "total_candidates": 167772160,
+      "kernel_ms": 738.2677,
+      "mh_per_s": 227.2511,
+      "resident_mib": 12.5938,
+      "hits_28z": 0
+    }
+  ],
+  "reversible_sha256d_uncompute_proof": {
+    "hash_be_hex": "0000009e7d13bedc44b6d219d8b0519aa8ce2de8e6e877233be1226880b5c4dd",
+    "total_bijective_rounds_forward": 192,
+    "total_bijective_rounds_uncomputed": 192,
+    "total_restore_bit_errors": 0,
+    "interior_bits_erased": 0,
+    "boundary_output_bits": 32,
+    "matches_hashlib_sha256d": true
+  },
+  "thermodynamic_decoupling_ledger_300K": [
+    {
+      "candidates_K": "10^6",
+      "irreversible_erased_bits": 12288000000,
+      "irreversible_landauer_floor_J": "3.528e-11",
+      "softspace_interior_erased_bits": 0,
+      "softspace_boundary_erased_bits": 32,
+      "softspace_boundary_landauer_floor_J": "9.187e-20",
+      "s21_asic_wall_energy_at_15J_per_TH_J": "1.500e-05"
+    },
+    {
+      "candidates_K": "10^9",
+      "irreversible_erased_bits": 12288000000000,
+      "irreversible_landauer_floor_J": "3.528e-08",
+      "softspace_interior_erased_bits": 0,
+      "softspace_boundary_erased_bits": 32,
+      "softspace_boundary_landauer_floor_J": "9.187e-20",
+      "s21_asic_wall_energy_at_15J_per_TH_J": "1.500e-02"
+    },
+    {
+      "candidates_K": "10^12",
+      "irreversible_erased_bits": 12288000000000000,
+      "irreversible_landauer_floor_J": "3.528e-05",
+      "softspace_interior_erased_bits": 0,
+      "softspace_boundary_erased_bits": 32,
+      "softspace_boundary_landauer_floor_J": "9.187e-20",
+      "s21_asic_wall_energy_at_15J_per_TH_J": "1.500e+01"
+    },
+    {
+      "candidates_K": "10^15",
+      "irreversible_erased_bits": 12288000000000000000,
+      "irreversible_landauer_floor_J": "3.528e-02",
+      "softspace_interior_erased_bits": 0,
+      "softspace_boundary_erased_bits": 32,
+      "softspace_boundary_landauer_floor_J": "9.187e-20",
+      "s21_asic_wall_energy_at_15J_per_TH_J": "1.500e+04"
+    }
+  ]
+}
