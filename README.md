@@ -45,24 +45,35 @@ Compiled with `nvcc -arch=sm_75 -O3 -std=c++17 -Xptxas -v`: **`0 bytes stack fra
 
 ## Quickstart
 
-Build the native Apple Metal unified cavity daemon (`bin/pa_unified_cavity`):
+Native Softspace is the default mode everywhere—no legacy compatibility flags required.
+
+Build and install the primary unified Softspace engine (`bin/pa_unified_cavity_cuda` with `SSTen-B1-4B` `BMMA.88128.XOR.POPC` Tensor Core acceleration on NVIDIA Turing/Ampere/Ada GPUs, or `bin/pa_unified_cavity` with native `SSRes-128` on Apple Silicon) and link `pa` into `~/.local/bin`:
 
 ```sh
-clang++ -std=c++17 -O3 -Wall -Wextra -Werror -ObjC++ -fobjc-arc -framework Metal -framework Foundation src/pa_unified_cavity.mm -o bin/pa_unified_cavity
+./install.sh
+pa bench
 ```
 
-Build the CUDA binary (`bin/pa_unified_cavity_cuda`) for Turing (`sm_75`), Ampere (`sm_80`/`sm_86`), or Ada (`sm_89`):
+Run standalone directly with zero flags (NVIDIA CUDA defaults to `SSTen-B1-4B` Tensor Core mode at `30–40+ TH/s` on Tesla T4+; Apple Silicon Metal defaults to native `SSRes-128` at `10+ GH/s`):
 
 ```sh
-nvcc -std=c++17 -O3 -arch=sm_75 -Xcompiler -pthread -Xptxas -v src/pa_unified_cavity.cu -o bin/pa_unified_cavity_cuda
+# NVIDIA CUDA (sm_75+ Turing / Ampere / Ada) — native SSTen-B1-4B Tensor Core by default
+./bin/pa_unified_cavity_cuda
+
+# Apple Silicon Metal — native SSRes-128 Softspace by default
+./bin/pa_unified_cavity
 ```
 
-Verify standalone Block-1 parity and run the live separate-process Apple M1 native softspace benchmark:
+Explicit mode flags remain available when needed:
+
+- `--tensor-b1` — `SSTen-B1-4B` binary Tensor Core resonance (default on `sm_75+` CUDA GPUs)
+- `--softspace-only` — scalar `INT32` `SSRes-128` native Softspace (default on Apple Silicon Metal and pre-`sm_75` CUDA)
+- `--sha256d-compat` — opt-in legacy `SHA-256d` compatibility mode (`pa bench --compat`)
+
+Run the live separate-process Apple M1 co-rotating Softspace benchmark:
 
 ```sh
-./bin/pa_unified_cavity --base-nonce 2573390000 --cavities 16384 --depth 16 --versions 16 --target-zeros 32
 python3 bench/bench_native_softspace_m1.py
-python3 bench/bench_corotating_httpc02_m1.py
 ```
 
 ## License

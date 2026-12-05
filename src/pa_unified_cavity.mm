@@ -2057,7 +2057,7 @@ int main(int argc, char** argv) {
 
         bool daemon_mode = false;
         bool corotate_mode = false;
-        bool softspace_only = false;
+        bool softspace_only = true;
         std::string junction_addr;
         std::string node_addr = "127.0.0.1:18550";
         std::string world_id = "world-m1-cavity-01";
@@ -2082,6 +2082,7 @@ int main(int argc, char** argv) {
             else if (a == "--daemon") daemon_mode = true;
             else if (a == "--corotate") corotate_mode = true;
             else if (a == "--softspace-only") softspace_only = true;
+            else if (a == "--sha256d-compat") softspace_only = false;
             else if (a == "--junction" && i + 1 < argc) junction_addr = argv[++i];
             else if (a == "--node" && i + 1 < argc) node_addr = argv[++i];
             else if (a == "--world" && i + 1 < argc) world_id = argv[++i];
@@ -2092,6 +2093,8 @@ int main(int argc, char** argv) {
         if (daemon_mode) {
             if (!cavities_overridden) num_cavities = 32768u;
             if (!depth_overridden) depth_D = 8u;
+        } else if (softspace_only && !target_overridden) {
+            target_zeros = 28u;
         }
         num_versions = std::max(1u, std::min(16u, num_versions));
         depth_D = std::max(1u, depth_D);

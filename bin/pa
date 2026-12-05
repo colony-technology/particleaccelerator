@@ -116,6 +116,18 @@ def verify_pricklypair_admission_receipt(receipt: Dict[str, Any], expected_work_
     return valid_count >= k
 
 
+def resolve_unified_binary() -> Tuple[str, str]:
+    cuda_unified = os.path.join(REPO_ROOT, "bin", "pa_unified_cavity_cuda")
+    metal_unified = os.path.join(REPO_ROOT, "bin", "pa_unified_cavity")
+    if os.path.exists(cuda_unified):
+        return cuda_unified, "cuda"
+    if os.path.exists(metal_unified):
+        return metal_unified, "metal"
+    raise FileNotFoundError(
+        f"No compiled unified Softspace binary found in {os.path.join(REPO_ROOT, 'bin')}; run ./install.sh first."
+    )
+
+
 def resolve_engine_binary() -> str:
     metal_bin = os.path.join(REPO_ROOT, "bin", "pa_metal_engine")
     cuda_bin = os.path.join(REPO_ROOT, "bin", "pa_cuda_engine")
@@ -126,10 +138,47 @@ def resolve_engine_binary() -> str:
     raise FileNotFoundError(f"No compiled engine binary found in {os.path.join(REPO_ROOT, 'bin')}; run install.sh or make.")
 
 
-def cmd_bench(_args: argparse.Namespace) -> int:
-    bench_script = os.path.join(REPO_ROOT, "bench", "prove_optimal.py")
-    res = subprocess.run([sys.executable, bench_script])
-    return res.returncode
+def cmd_bench(args: argparse.Namespace) -> int:
+    if getattr(args, "compat", False):
+        bench_script = os.path.join(REPO_ROOT, "bench", "prove_optimal.py")
+        res = subprocess.run([sys.executable, bench_script])
+        return res.returncode
+
+    bin_path, backend = resolve_unified_binary()
+    cmd = [bin_path]
+    if getattr(args, "cavities", None) is not None:
+        cmd += ["--cavities", str(args.cavities)]
+    if getattr(args, "tensor_reps", None) is not None and backend == "cuda":
+        cmd += ["--tensor-reps", str(args.tensor_reps)]
+    if getattr(args, "depth", None) is not None:
+        cmd += ["--depth", str(args.depth)]
+    if getattr(args, "softspace_only", False):
+        cmd += ["--softspace-only"]
+    if getattr(args, "sha256d_compat", False):
+        cmd += ["--sha256d-compat"]
+
+    proc = subprocess.run(cmd, capture_output=True, text=True)
+    if proc.returncode != 0:
+        sys.stderr.write(proc.stderr or proc.stdout)
+        return proc.returncode
+    if getattr(args, "json", False):
+        print(proc.stdout.strip())
+        return 0
+
+    data = json.loads(proc.stdout)
+    engine = data.get("engine", "pa_unified_cavity")
+    device = data.get("device", backend)
+    print(f"=== particleaccelerator Native Softspace Benchmark ({engine}) ===")
+    print(f"Device:                {device}")
+    print(f"Resident Cavities:     {int(data.get('cavities', 0)):,} ({int(data.get('total_particles', 0)):,} Pass H particles)")
+    print(f"Candidates Swept:      {int(data.get('total_reversible_candidates', 0)):,} in {float(data.get('fused_onchip_pass_ms', 0.0)):.2f} ms")
+    if float(data.get("factored_256b_softspace_th_per_s", 0.0)) > 0.0 and "tensor_b1" in engine:
+        print(f"Softspace Throughput:  {float(data['factored_256b_softspace_th_per_s']):.4f} TH/s ({float(data.get('raw_b1_128b_projections_gh_per_s', 0.0)):.2f} GProj/s, {float(data.get('raw_b1_tensor_tops', 0.0)):.2f} b1 TOPS)")
+    else:
+        print(f"Softspace Throughput:  {float(data.get('forward_equiv_gh_per_s', 0.0)):.4f} GH/s fwd-equiv ({float(data.get('reversible_cavity_gh_per_s', 0.0)):.4f} GH/s full-reversible)")
+    print(f"Pass H Audit Errors:   decode={data.get('pass_h_decode_errors')} / uncompute={data.get('state_uncompute_errors')} / ieee754={data.get('coord_ieee754_restore_errors')} / interior_erased={data.get('interior_bits_erased')}")
+    print(f"Verified Hits:         {len(data.get('hits', []))}")
+    return 0
 
 
 def cmd_status(args: argparse.Namespace) -> int:
@@ -334,7 +383,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_bench = sub.add_parser("bench", help="Run hardware proof of optimal mining and print summary table")
+    p_bench = sub.add_parser("bench", help="Run native Softspace GPU engine benchmark (SSTen-B1-4B CUDA / SSRes-128 Metal)")
+    p_bench.add_argument("--compat", action="store_true", help="Run legacy SHA-256d compatibility benchmark")
+    p_bench.add_argument("--softspace-only", action="store_true", help="Force scalar SSRes-128 mode on CUDA")
+    p_bench.add_argument("--sha256d-compat", action="store_true", help="Force legacy SHA-256d compatibility inside pa_unified_cavity")
+    p_bench.add_argument("--cavities", type=int, default=None, help="Override resident cavity count")
+    p_bench.add_argument("--tensor-reps", type=int, default=None, help="Override CUDA SSTen-B1-4B tensor cell repetitions")
+    p_bench.add_argument("--depth", type=int, default=None, help="Override stacked cavity depth D")
+    p_bench.add_argument("--json", action="store_true", help="Output raw JSON from pa_unified_cavity")
     p_bench.set_defaults(func=cmd_bench)
 
     p_status = sub.add_parser("status", help="Query live minefield node epoch, active engines, and payback sats")

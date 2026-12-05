@@ -81,6 +81,7 @@ def main() -> int:
         # =====================================================================
         cmd_g1 = [
             str(bin_cavity),
+            "--sha256d-compat",
             "--daemon",
             "--junction", junc_addr,
             "--world", "world-m1-cavity-01",
@@ -108,6 +109,7 @@ def main() -> int:
         # =====================================================================
         cmd_g2 = [
             str(bin_cavity),
+            "--sha256d-compat",
             "--daemon",
             "--junction", junc_addr,
             "--world", "world-m1-cavity-02",

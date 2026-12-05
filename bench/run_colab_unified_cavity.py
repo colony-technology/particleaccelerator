@@ -91,7 +91,7 @@ print(f"Idle watts: {idle_w} W", flush=True)
 
 print("=== GATE 1: 4,194,304 CAVITIES (58.72M PASS H PARTICLES) x D=32 x N=16 (2.147B REVERSIBLE CANDIDATES) ===", flush=True)
 g1 = sample_power_run([
-    BIN, "--base-nonce", "2570000000", "--cavities", "4194304",
+    BIN, "--sha256d-compat", "--base-nonce", "2570000000", "--cavities", "4194304",
     "--depth", "32", "--versions", "16", "--target-zeros", "32"
 ])
 g1["cpu_mismatches"] = verify_hits_cpu(g1["hits"])
@@ -115,7 +115,7 @@ print(f"Selected full-VRAM stacked depth D_sat = {d_sat} (from Gate 1 Pass H rat
 
 print(f"=== GATE 2: 88% FULL-VRAM SATURATION x D={d_sat} x N=16 ===", flush=True)
 g2 = sample_power_run([
-    BIN, "--base-nonce", "2570000000", "--vram-frac", "0.88",
+    BIN, "--sha256d-compat", "--base-nonce", "2570000000", "--vram-frac", "0.88",
     "--depth", str(d_sat), "--versions", "16", "--target-zeros", "32"
 ])
 g2["cpu_mismatches"] = verify_hits_cpu(g2["hits"])

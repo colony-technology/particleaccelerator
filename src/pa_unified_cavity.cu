@@ -2520,9 +2520,11 @@ int main(int argc, char** argv) {
     bool daemon_mode = false;
     bool corotate_mode = false;
     bool softspace_only = false;
-    bool tensor_b1 = false;
-    uint32_t tensor_reps = 512u;
+    bool tensor_b1 = true;
+    bool mode_explicit = false;
+    uint32_t tensor_reps = 4096u;
     bool tensor_reps_overridden = false;
+    bool vram_overridden = false;
     std::string junction_addr;
     std::string node_addr = "127.0.0.1:18550";
     std::string world_id = "world-cuda-cavity-01";
@@ -2539,7 +2541,7 @@ int main(int argc, char** argv) {
         if (a == "--header-hex" && i + 1 < argc) header_hex = argv[++i];
         else if (a == "--base-nonce" && i + 1 < argc) base_nonce = uint32_t(std::stoul(argv[++i]));
         else if (a == "--cavities" && i + 1 < argc) { num_cavities = std::stoull(argv[++i]); cavities_overridden = true; }
-        else if (a == "--vram-frac" && i + 1 < argc) vram_frac = std::stod(argv[++i]);
+        else if (a == "--vram-frac" && i + 1 < argc) { vram_frac = std::stod(argv[++i]); vram_overridden = true; }
         else if (a == "--versions" && i + 1 < argc) num_versions = uint32_t(std::stoul(argv[++i]));
         else if (a == "--depth" && i + 1 < argc) { depth_D = uint32_t(std::stoul(argv[++i])); depth_overridden = true; }
         else if (a == "--advance" && i + 1 < argc) advance_cursor = uint32_t(std::stoul(argv[++i]));
@@ -2547,8 +2549,9 @@ int main(int argc, char** argv) {
         else if (a == "--target-zeros-net" && i + 1 < argc) { target_zeros_net = uint32_t(std::stoul(argv[++i])); target_net_overridden = true; }
         else if (a == "--daemon") daemon_mode = true;
         else if (a == "--corotate") corotate_mode = true;
-        else if (a == "--softspace-only") softspace_only = true;
-        else if (a == "--tensor-b1") tensor_b1 = true;
+        else if (a == "--softspace-only") { softspace_only = true; tensor_b1 = false; mode_explicit = true; }
+        else if (a == "--tensor-b1") { tensor_b1 = true; softspace_only = false; mode_explicit = true; }
+        else if (a == "--sha256d-compat") { tensor_b1 = false; softspace_only = false; mode_explicit = true; }
         else if (a == "--tensor-reps" && i + 1 < argc) { tensor_reps = uint32_t(std::stoul(argv[++i])); tensor_reps_overridden = true; }
         else if (a == "--junction" && i + 1 < argc) junction_addr = argv[++i];
         else if (a == "--node" && i + 1 < argc) node_addr = argv[++i];
@@ -2557,19 +2560,25 @@ int main(int argc, char** argv) {
         else if (a == "--strobe-ms" && i + 1 < argc) strobe_ms_req = std::stod(argv[++i]);
     }
 
+    cudaDeviceProp prop{};
+    CUDA_OK(cudaGetDeviceProperties(&prop, 0));
+    if (!mode_explicit && tensor_b1 && (prop.major < 7 || (prop.major == 7 && prop.minor < 5))) {
+        tensor_b1 = false;
+        softspace_only = true;
+    }
+
     if (daemon_mode) {
         if (!cavities_overridden) num_cavities = 262144ull;
         if (!depth_overridden) depth_D = tensor_b1 ? 1u : 16u;
-        if (tensor_b1 && !tensor_reps_overridden) tensor_reps = 512u;
-    } else if (tensor_b1 && !depth_overridden) {
-        depth_D = 1u;
+        if (tensor_b1 && !tensor_reps_overridden) tensor_reps = 2048u;
+    } else if (tensor_b1) {
+        if (!cavities_overridden && !vram_overridden) num_cavities = 4194304ull;
+        if (!depth_overridden) depth_D = 1u;
+        if (!target_overridden) target_zeros = 42u;
     }
     num_versions = std::max(1u, std::min(16u, num_versions));
     depth_D = std::max(1u, depth_D);
     tensor_reps = std::max(1u, tensor_reps);
-
-    cudaDeviceProp prop{};
-    CUDA_OK(cudaGetDeviceProperties(&prop, 0));
 
     size_t free_b = 0, total_b = 0;
     CUDA_OK(cudaMemGetInfo(&free_b, &total_b));

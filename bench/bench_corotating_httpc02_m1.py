@@ -145,7 +145,7 @@ def main() -> int:
         g1_w1 = run_daemon(
             bin_cavity,
             [
-                "--daemon", "--corotate",
+                "--sha256d-compat", "--daemon", "--corotate",
                 "--junction", cl1.junc_addr,
                 "--world", "world-corot-m1-01",
                 "--cavities", "32768",
@@ -159,7 +159,7 @@ def main() -> int:
         g1_w2 = run_daemon(
             bin_cavity,
             [
-                "--daemon", "--corotate",
+                "--sha256d-compat", "--daemon", "--corotate",
                 "--junction", cl1.junc_addr,
                 "--world", "world-corot-m1-02",
                 "--cavities", "32768",
@@ -255,7 +255,7 @@ def main() -> int:
         g2_block_only = run_daemon(
             bin_cavity,
             [
-                "--daemon", "--corotate",
+                "--sha256d-compat", "--daemon", "--corotate",
                 "--junction", cl2.junc_addr,
                 "--world", "world-corot-blockonly",
                 "--cavities", "32768",
@@ -281,7 +281,7 @@ def main() -> int:
         g3_full_m1 = run_daemon(
             bin_cavity,
             [
-                "--daemon", "--corotate",
+                "--sha256d-compat", "--daemon", "--corotate",
                 "--junction", cl3.junc_addr,
                 "--world", "world-corot-full-917k",
                 "--cavities", "917504",
