@@ -1,0 +1,3223 @@
+{
+  "schema": "colony.particleaccelerator.dual-basis-spiderweb-probe.v1",
+  "timestamp_utc": "2026-12-04T21:19:11Z",
+  "elapsed_s": 0.248,
+  "reference": {
+    "block": "Bitcoin Block 1",
+    "nonce": 2573394689,
+    "w3_be_hex": "0x01e36299",
+    "tile_base_w3_hex": "0x01e36000",
+    "tile_size_N": 4096,
+    "tile_bits_b": 12,
+    "u_win_index": 665,
+    "e61_exact_seam_hex": "0xa41f32e7",
+    "cpu_hashlib_verified": true
+  },
+  "exp1_forward_dual_basis_sparsity": {
+    "block2_a_by_round": {
+      "after_r0": {
+        "constant_dc_only": true,
+        "m_eff": 1.0,
+        "nonzero_modes": 1
+      },
+      "after_r1": {
+        "constant_dc_only": true,
+        "m_eff": 1.0,
+        "nonzero_modes": 1
+      },
+      "after_r2": {
+        "constant_dc_only": true,
+        "m_eff": 1.0,
+        "nonzero_modes": 1
+      },
+      "after_r3": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1.0,
+          "mean_bit_m_eff": 1.0,
+          "max_bit_m_eff": 1.0,
+          "min_bit_nonzero_modes": 1,
+          "mean_bit_nonzero_modes": 1.0,
+          "max_bit_peak_amp": 1.0,
+          "joint_k_90_modes": 1,
+          "joint_m_eff": 1.0,
+          "joint_entropy_bits": -0.0
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 1,
+          "m_eff_participation": 1.0,
+          "m_eff_fraction_of_N": 0.0002,
+          "k_50_modes": 1,
+          "k_90_modes": 1,
+          "peak_amp": 1.0,
+          "spectral_entropy_bits": -0.0
+        }
+      },
+      "after_r4": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1.0,
+          "mean_bit_m_eff": 1.39,
+          "max_bit_m_eff": 4.24,
+          "min_bit_nonzero_modes": 1,
+          "mean_bit_nonzero_modes": 96.6,
+          "max_bit_peak_amp": 1.0,
+          "joint_k_90_modes": 13,
+          "joint_m_eff": 3.03,
+          "joint_entropy_bits": 3.004
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 2139,
+          "m_eff_participation": 1.0,
+          "m_eff_fraction_of_N": 0.0002,
+          "k_50_modes": 1,
+          "k_90_modes": 1,
+          "peak_amp": 1.0,
+          "spectral_entropy_bits": 0.0
+        }
+      },
+      "after_r5": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 8.95,
+          "mean_bit_m_eff": 32.32,
+          "max_bit_m_eff": 106.01,
+          "min_bit_nonzero_modes": 1712,
+          "mean_bit_nonzero_modes": 3798.7,
+          "max_bit_peak_amp": 0.50537,
+          "joint_k_90_modes": 1913,
+          "joint_m_eff": 573.12,
+          "joint_entropy_bits": 10.425
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 90.94,
+          "m_eff_fraction_of_N": 0.0222,
+          "k_50_modes": 37,
+          "k_90_modes": 462,
+          "peak_amp": 0.18969,
+          "spectral_entropy_bits": 8.123
+        }
+      },
+      "after_r6": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 859.38,
+          "mean_bit_m_eff": 1246.1,
+          "max_bit_m_eff": 1414.9,
+          "min_bit_nonzero_modes": 3973,
+          "mean_bit_nonzero_modes": 4043.1,
+          "max_bit_peak_amp": 0.09131,
+          "joint_k_90_modes": 3444,
+          "joint_m_eff": 3814.43,
+          "joint_entropy_bits": 11.948
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 1707.69,
+          "m_eff_fraction_of_N": 0.4169,
+          "k_50_modes": 663,
+          "k_90_modes": 2314,
+          "peak_amp": 0.05799,
+          "spectral_entropy_bits": 11.266
+        }
+      },
+      "after_r7": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1243.02,
+          "mean_bit_m_eff": 1364.65,
+          "max_bit_m_eff": 1413.7,
+          "min_bit_nonzero_modes": 3960,
+          "mean_bit_nonzero_modes": 4057.8,
+          "max_bit_peak_amp": 0.07422,
+          "joint_k_90_modes": 3464,
+          "joint_m_eff": 3852.12,
+          "joint_entropy_bits": 11.955
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 2073.29,
+          "m_eff_fraction_of_N": 0.5062,
+          "k_50_modes": 769,
+          "k_90_modes": 2408,
+          "peak_amp": 0.04505,
+          "spectral_entropy_bits": 11.396
+        }
+      },
+      "after_r8": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1270.76,
+          "mean_bit_m_eff": 1362.35,
+          "max_bit_m_eff": 1434.41,
+          "min_bit_nonzero_modes": 3972,
+          "mean_bit_nonzero_modes": 4053.3,
+          "max_bit_peak_amp": 0.07275,
+          "joint_k_90_modes": 3467,
+          "joint_m_eff": 3857.15,
+          "joint_entropy_bits": 11.956
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 2079.87,
+          "m_eff_fraction_of_N": 0.5078,
+          "k_50_modes": 778,
+          "k_90_modes": 2399,
+          "peak_amp": 0.04246,
+          "spectral_entropy_bits": 11.396
+        }
+      },
+      "after_r10": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1288.69,
+          "mean_bit_m_eff": 1360.86,
+          "max_bit_m_eff": 1443.75,
+          "min_bit_nonzero_modes": 3980,
+          "mean_bit_nonzero_modes": 4054.2,
+          "max_bit_peak_amp": 0.06982,
+          "joint_k_90_modes": 3469,
+          "joint_m_eff": 3855.33,
+          "joint_entropy_bits": 11.956
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 2104.04,
+          "m_eff_fraction_of_N": 0.5137,
+          "k_50_modes": 788,
+          "k_90_modes": 2438,
+          "peak_amp": 0.04809,
+          "spectral_entropy_bits": 11.414
+        }
+      },
+      "after_r12": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1307.77,
+          "mean_bit_m_eff": 1357.78,
+          "max_bit_m_eff": 1484.94,
+          "min_bit_nonzero_modes": 3984,
+          "mean_bit_nonzero_modes": 4052.9,
+          "max_bit_peak_amp": 0.0752,
+          "joint_k_90_modes": 3458,
+          "joint_m_eff": 3853.6,
+          "joint_entropy_bits": 11.955
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 2057.9,
+          "m_eff_fraction_of_N": 0.5024,
+          "k_50_modes": 770,
+          "k_90_modes": 2405,
+          "peak_amp": 0.04673,
+          "spectral_entropy_bits": 11.392
+        }
+      },
+      "after_r16": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1311.33,
+          "mean_bit_m_eff": 1377.72,
+          "max_bit_m_eff": 1452.06,
+          "min_bit_nonzero_modes": 3963,
+          "mean_bit_nonzero_modes": 4041.2,
+          "max_bit_peak_amp": 0.07031,
+          "joint_k_90_modes": 3466,
+          "joint_m_eff": 3857.72,
+          "joint_entropy_bits": 11.956
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 1968.37,
+          "m_eff_fraction_of_N": 0.4806,
+          "k_50_modes": 738,
+          "k_90_modes": 2370,
+          "peak_amp": 0.04987,
+          "spectral_entropy_bits": 11.358
+        }
+      },
+      "after_r32": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1314.91,
+          "mean_bit_m_eff": 1374.35,
+          "max_bit_m_eff": 1444.81,
+          "min_bit_nonzero_modes": 3970,
+          "mean_bit_nonzero_modes": 4057.1,
+          "max_bit_peak_amp": 0.07373,
+          "joint_k_90_modes": 3468,
+          "joint_m_eff": 3861.33,
+          "joint_entropy_bits": 11.957
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 2025.32,
+          "m_eff_fraction_of_N": 0.4945,
+          "k_50_modes": 766,
+          "k_90_modes": 2397,
+          "peak_amp": 0.04663,
+          "spectral_entropy_bits": 11.383
+        }
+      },
+      "after_r48": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1283.29,
+          "mean_bit_m_eff": 1362.58,
+          "max_bit_m_eff": 1430.92,
+          "min_bit_nonzero_modes": 3979,
+          "mean_bit_nonzero_modes": 4044.7,
+          "max_bit_peak_amp": 0.07031,
+          "joint_k_90_modes": 3467,
+          "joint_m_eff": 3858.81,
+          "joint_entropy_bits": 11.956
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 2067.83,
+          "m_eff_fraction_of_N": 0.5048,
+          "k_50_modes": 773,
+          "k_90_modes": 2407,
+          "peak_amp": 0.04299,
+          "spectral_entropy_bits": 11.397
+        }
+      },
+      "after_r64": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1240.43,
+          "mean_bit_m_eff": 1374.23,
+          "max_bit_m_eff": 1430.07,
+          "min_bit_nonzero_modes": 3974,
+          "mean_bit_nonzero_modes": 4042.9,
+          "max_bit_peak_amp": 0.06738,
+          "joint_k_90_modes": 3470,
+          "joint_m_eff": 3855.57,
+          "joint_entropy_bits": 11.956
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 2105.02,
+          "m_eff_fraction_of_N": 0.5139,
+          "k_50_modes": 780,
+          "k_90_modes": 2416,
+          "peak_amp": 0.04348,
+          "spectral_entropy_bits": 11.406
+        }
+      }
+    },
+    "block2_e_by_round": {
+      "after_r0": {
+        "constant_dc_only": true,
+        "m_eff": 1.0,
+        "nonzero_modes": 1
+      },
+      "after_r1": {
+        "constant_dc_only": true,
+        "m_eff": 1.0,
+        "nonzero_modes": 1
+      },
+      "after_r2": {
+        "constant_dc_only": true,
+        "m_eff": 1.0,
+        "nonzero_modes": 1
+      },
+      "after_r3": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1.0,
+          "mean_bit_m_eff": 1.0,
+          "max_bit_m_eff": 1.0,
+          "min_bit_nonzero_modes": 1,
+          "mean_bit_nonzero_modes": 1.0,
+          "max_bit_peak_amp": 1.0,
+          "joint_k_90_modes": 1,
+          "joint_m_eff": 1.0,
+          "joint_entropy_bits": -0.0
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 1,
+          "m_eff_participation": 1.0,
+          "m_eff_fraction_of_N": 0.0002,
+          "k_50_modes": 1,
+          "k_90_modes": 1,
+          "peak_amp": 1.0,
+          "spectral_entropy_bits": -0.0
+        }
+      },
+      "after_r4": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1.0,
+          "mean_bit_m_eff": 1.59,
+          "max_bit_m_eff": 4.65,
+          "min_bit_nonzero_modes": 1,
+          "mean_bit_nonzero_modes": 128.6,
+          "max_bit_peak_amp": 1.0,
+          "joint_k_90_modes": 17,
+          "joint_m_eff": 2.57,
+          "joint_entropy_bits": 2.959
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 2139,
+          "m_eff_participation": 1.0,
+          "m_eff_fraction_of_N": 0.0002,
+          "k_50_modes": 1,
+          "k_90_modes": 1,
+          "peak_amp": 1.0,
+          "spectral_entropy_bits": 0.0
+        }
+      },
+      "after_r5": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1.0,
+          "mean_bit_m_eff": 7.77,
+          "max_bit_m_eff": 27.54,
+          "min_bit_nonzero_modes": 1,
+          "mean_bit_nonzero_modes": 1736.1,
+          "max_bit_peak_amp": 1.0,
+          "joint_k_90_modes": 487,
+          "joint_m_eff": 67.67,
+          "joint_entropy_bits": 7.994
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 13.22,
+          "m_eff_fraction_of_N": 0.0032,
+          "k_50_modes": 4,
+          "k_90_modes": 94,
+          "peak_amp": 0.3707,
+          "spectral_entropy_bits": 5.353
+        }
+      },
+      "after_r6": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 24.62,
+          "mean_bit_m_eff": 219.58,
+          "max_bit_m_eff": 811.92,
+          "min_bit_nonzero_modes": 3779,
+          "mean_bit_nonzero_modes": 4020.5,
+          "max_bit_peak_amp": 0.41602,
+          "joint_k_90_modes": 2971,
+          "joint_m_eff": 1678.94,
+          "joint_entropy_bits": 11.469
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 87.67,
+          "m_eff_fraction_of_N": 0.0214,
+          "k_50_modes": 61,
+          "k_90_modes": 785,
+          "peak_amp": 0.23526,
+          "spectral_entropy_bits": 8.652
+        }
+      },
+      "after_r7": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 974.87,
+          "mean_bit_m_eff": 1307.41,
+          "max_bit_m_eff": 1412.65,
+          "min_bit_nonzero_modes": 3980,
+          "mean_bit_nonzero_modes": 4051.8,
+          "max_bit_peak_amp": 0.08301,
+          "joint_k_90_modes": 3469,
+          "joint_m_eff": 3842.79,
+          "joint_entropy_bits": 11.954
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 1987.89,
+          "m_eff_fraction_of_N": 0.4853,
+          "k_50_modes": 758,
+          "k_90_modes": 2429,
+          "peak_amp": 0.05022,
+          "spectral_entropy_bits": 11.382
+        }
+      },
+      "after_r8": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1281.53,
+          "mean_bit_m_eff": 1355.23,
+          "max_bit_m_eff": 1416.49,
+          "min_bit_nonzero_modes": 3978,
+          "mean_bit_nonzero_modes": 4046.8,
+          "max_bit_peak_amp": 0.07031,
+          "joint_k_90_modes": 3469,
+          "joint_m_eff": 3861.96,
+          "joint_entropy_bits": 11.957
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 2024.4,
+          "m_eff_fraction_of_N": 0.4942,
+          "k_50_modes": 748,
+          "k_90_modes": 2384,
+          "peak_amp": 0.0498,
+          "spectral_entropy_bits": 11.375
+        }
+      },
+      "after_r10": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1318.51,
+          "mean_bit_m_eff": 1374.25,
+          "max_bit_m_eff": 1444.06,
+          "min_bit_nonzero_modes": 3983,
+          "mean_bit_nonzero_modes": 4050.3,
+          "max_bit_peak_amp": 0.07568,
+          "joint_k_90_modes": 3466,
+          "joint_m_eff": 3860.02,
+          "joint_entropy_bits": 11.956
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 2052.6,
+          "m_eff_fraction_of_N": 0.5011,
+          "k_50_modes": 762,
+          "k_90_modes": 2403,
+          "peak_amp": 0.04339,
+          "spectral_entropy_bits": 11.39
+        }
+      },
+      "after_r12": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1278.75,
+          "mean_bit_m_eff": 1361.96,
+          "max_bit_m_eff": 1437.79,
+          "min_bit_nonzero_modes": 3970,
+          "mean_bit_nonzero_modes": 4043.2,
+          "max_bit_peak_amp": 0.07715,
+          "joint_k_90_modes": 3464,
+          "joint_m_eff": 3851.22,
+          "joint_entropy_bits": 11.955
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 2020.1,
+          "m_eff_fraction_of_N": 0.4932,
+          "k_50_modes": 756,
+          "k_90_modes": 2413,
+          "peak_amp": 0.05207,
+          "spectral_entropy_bits": 11.381
+        }
+      },
+      "after_r16": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1298.28,
+          "mean_bit_m_eff": 1364.53,
+          "max_bit_m_eff": 1456.57,
+          "min_bit_nonzero_modes": 3962,
+          "mean_bit_nonzero_modes": 4039.8,
+          "max_bit_peak_amp": 0.07373,
+          "joint_k_90_modes": 3458,
+          "joint_m_eff": 3846.85,
+          "joint_entropy_bits": 11.954
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 2021.6,
+          "m_eff_fraction_of_N": 0.4936,
+          "k_50_modes": 747,
+          "k_90_modes": 2390,
+          "peak_amp": 0.04817,
+          "spectral_entropy_bits": 11.376
+        }
+      },
+      "after_r32": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1318.31,
+          "mean_bit_m_eff": 1373.68,
+          "max_bit_m_eff": 1479.41,
+          "min_bit_nonzero_modes": 3978,
+          "mean_bit_nonzero_modes": 4047.9,
+          "max_bit_peak_amp": 0.06641,
+          "joint_k_90_modes": 3469,
+          "joint_m_eff": 3852.5,
+          "joint_entropy_bits": 11.955
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 2062.62,
+          "m_eff_fraction_of_N": 0.5036,
+          "k_50_modes": 773,
+          "k_90_modes": 2443,
+          "peak_amp": 0.04782,
+          "spectral_entropy_bits": 11.404
+        }
+      },
+      "after_r48": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1319.04,
+          "mean_bit_m_eff": 1373.83,
+          "max_bit_m_eff": 1468.71,
+          "min_bit_nonzero_modes": 3972,
+          "mean_bit_nonzero_modes": 4037.8,
+          "max_bit_peak_amp": 0.07422,
+          "joint_k_90_modes": 3471,
+          "joint_m_eff": 3867.29,
+          "joint_entropy_bits": 11.958
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 2081.49,
+          "m_eff_fraction_of_N": 0.5082,
+          "k_50_modes": 779,
+          "k_90_modes": 2419,
+          "peak_amp": 0.04429,
+          "spectral_entropy_bits": 11.405
+        }
+      },
+      "after_r64": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1309.73,
+          "mean_bit_m_eff": 1365.9,
+          "max_bit_m_eff": 1420.03,
+          "min_bit_nonzero_modes": 3975,
+          "mean_bit_nonzero_modes": 4044.7,
+          "max_bit_peak_amp": 0.0752,
+          "joint_k_90_modes": 3466,
+          "joint_m_eff": 3851.16,
+          "joint_entropy_bits": 11.955
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 2034.66,
+          "m_eff_fraction_of_N": 0.4967,
+          "k_50_modes": 758,
+          "k_90_modes": 2398,
+          "peak_amp": 0.04772,
+          "spectral_entropy_bits": 11.382
+        }
+      }
+    },
+    "block2_schedule_W_by_index": {
+      "W_18": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1.0,
+          "mean_bit_m_eff": 1.91,
+          "max_bit_m_eff": 4.65,
+          "min_bit_nonzero_modes": 1,
+          "mean_bit_nonzero_modes": 160.2,
+          "max_bit_peak_amp": 1.0,
+          "joint_k_90_modes": 39,
+          "joint_m_eff": 24.88,
+          "joint_entropy_bits": 5.489
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 3.06,
+          "m_eff_fraction_of_N": 0.0007,
+          "k_50_modes": 2,
+          "k_90_modes": 4,
+          "peak_amp": 0.70334,
+          "spectral_entropy_bits": 2.118
+        }
+      },
+      "W_19": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1.0,
+          "mean_bit_m_eff": 1.55,
+          "max_bit_m_eff": 4.64,
+          "min_bit_nonzero_modes": 1,
+          "mean_bit_nonzero_modes": 512.5,
+          "max_bit_peak_amp": 1.0,
+          "joint_k_90_modes": 17,
+          "joint_m_eff": 2.65,
+          "joint_entropy_bits": 2.999
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 2139,
+          "m_eff_participation": 1.0,
+          "m_eff_fraction_of_N": 0.0002,
+          "k_50_modes": 1,
+          "k_90_modes": 1,
+          "peak_amp": 1.0,
+          "spectral_entropy_bits": 0.0
+        }
+      },
+      "W_20": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1.0,
+          "mean_bit_m_eff": 5.27,
+          "max_bit_m_eff": 34.86,
+          "min_bit_nonzero_modes": 1,
+          "mean_bit_nonzero_modes": 504.5,
+          "max_bit_peak_amp": 1.0,
+          "joint_k_90_modes": 183,
+          "joint_m_eff": 53.18,
+          "joint_entropy_bits": 7.075
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 9.14,
+          "m_eff_fraction_of_N": 0.0022,
+          "k_50_modes": 4,
+          "k_90_modes": 13,
+          "peak_amp": 0.41881,
+          "spectral_entropy_bits": 3.54
+        }
+      },
+      "W_21": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1.0,
+          "mean_bit_m_eff": 2.23,
+          "max_bit_m_eff": 8.43,
+          "min_bit_nonzero_modes": 1,
+          "mean_bit_nonzero_modes": 1120.3,
+          "max_bit_peak_amp": 1.0,
+          "joint_k_90_modes": 33,
+          "joint_m_eff": 4.29,
+          "joint_entropy_bits": 4.001
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 1.11,
+          "m_eff_fraction_of_N": 0.0003,
+          "k_50_modes": 1,
+          "k_90_modes": 1,
+          "peak_amp": 0.97435,
+          "spectral_entropy_bits": 0.57
+        }
+      },
+      "W_22": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1.34,
+          "mean_bit_m_eff": 15.01,
+          "max_bit_m_eff": 113.79,
+          "min_bit_nonzero_modes": 64,
+          "mean_bit_nonzero_modes": 2030.2,
+          "max_bit_peak_amp": 0.9292,
+          "joint_k_90_modes": 940,
+          "joint_m_eff": 133.36,
+          "joint_entropy_bits": 8.937
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 136.01,
+          "m_eff_fraction_of_N": 0.0332,
+          "k_50_modes": 84,
+          "k_90_modes": 1157,
+          "peak_amp": 0.19844,
+          "spectral_entropy_bits": 9.197
+        }
+      },
+      "W_23": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1.0,
+          "mean_bit_m_eff": 9.52,
+          "max_bit_m_eff": 52.67,
+          "min_bit_nonzero_modes": 1,
+          "mean_bit_nonzero_modes": 1316.7,
+          "max_bit_peak_amp": 1.0,
+          "joint_k_90_modes": 400,
+          "joint_m_eff": 8.93,
+          "joint_entropy_bits": 6.439
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 3921,
+          "m_eff_participation": 7.51,
+          "m_eff_fraction_of_N": 0.0018,
+          "k_50_modes": 3,
+          "k_90_modes": 10,
+          "peak_amp": 0.46194,
+          "spectral_entropy_bits": 3.323
+        }
+      },
+      "W_24": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 5.7,
+          "mean_bit_m_eff": 92.33,
+          "max_bit_m_eff": 364.22,
+          "min_bit_nonzero_modes": 2892,
+          "mean_bit_nonzero_modes": 3984.3,
+          "max_bit_peak_amp": 0.6333,
+          "joint_k_90_modes": 2604,
+          "joint_m_eff": 661.34,
+          "joint_entropy_bits": 10.877
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 93.87,
+          "m_eff_fraction_of_N": 0.0229,
+          "k_50_modes": 37,
+          "k_90_modes": 640,
+          "peak_amp": 0.1913,
+          "spectral_entropy_bits": 8.285
+        }
+      },
+      "W_26": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 22.56,
+          "mean_bit_m_eff": 520.32,
+          "max_bit_m_eff": 1296.9,
+          "min_bit_nonzero_modes": 3804,
+          "mean_bit_nonzero_modes": 4010.2,
+          "max_bit_peak_amp": 0.43848,
+          "joint_k_90_modes": 3240,
+          "joint_m_eff": 2135.39,
+          "joint_entropy_bits": 11.685
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 495.63,
+          "m_eff_fraction_of_N": 0.121,
+          "k_50_modes": 219,
+          "k_90_modes": 1288,
+          "peak_amp": 0.10103,
+          "spectral_entropy_bits": 10.105
+        }
+      },
+      "W_28": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 621.8,
+          "mean_bit_m_eff": 1327.79,
+          "max_bit_m_eff": 1447.39,
+          "min_bit_nonzero_modes": 3967,
+          "mean_bit_nonzero_modes": 4046.8,
+          "max_bit_peak_amp": 0.14258,
+          "joint_k_90_modes": 3470,
+          "joint_m_eff": 3841.41,
+          "joint_entropy_bits": 11.954
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 2004.96,
+          "m_eff_fraction_of_N": 0.4895,
+          "k_50_modes": 751,
+          "k_90_modes": 2409,
+          "peak_amp": 0.0519,
+          "spectral_entropy_bits": 11.379
+        }
+      },
+      "W_32": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1305.53,
+          "mean_bit_m_eff": 1356.32,
+          "max_bit_m_eff": 1412.24,
+          "min_bit_nonzero_modes": 3974,
+          "mean_bit_nonzero_modes": 4019.3,
+          "max_bit_peak_amp": 0.07324,
+          "joint_k_90_modes": 3465,
+          "joint_m_eff": 3854.78,
+          "joint_entropy_bits": 11.955
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 2051.37,
+          "m_eff_fraction_of_N": 0.5008,
+          "k_50_modes": 765,
+          "k_90_modes": 2393,
+          "peak_amp": 0.04103,
+          "spectral_entropy_bits": 11.385
+        }
+      },
+      "W_48": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1311.78,
+          "mean_bit_m_eff": 1365.52,
+          "max_bit_m_eff": 1432.79,
+          "min_bit_nonzero_modes": 3980,
+          "mean_bit_nonzero_modes": 4050.8,
+          "max_bit_peak_amp": 0.06738,
+          "joint_k_90_modes": 3467,
+          "joint_m_eff": 3855.5,
+          "joint_entropy_bits": 11.956
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 2071.85,
+          "m_eff_fraction_of_N": 0.5058,
+          "k_50_modes": 778,
+          "k_90_modes": 2412,
+          "peak_amp": 0.04613,
+          "spectral_entropy_bits": 11.398
+        }
+      },
+      "W_63": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1283.71,
+          "mean_bit_m_eff": 1364.91,
+          "max_bit_m_eff": 1429.55,
+          "min_bit_nonzero_modes": 3982,
+          "mean_bit_nonzero_modes": 4049.4,
+          "max_bit_peak_amp": 0.07178,
+          "joint_k_90_modes": 3465,
+          "joint_m_eff": 3854.15,
+          "joint_entropy_bits": 11.955
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 2031.21,
+          "m_eff_fraction_of_N": 0.4959,
+          "k_50_modes": 761,
+          "k_90_modes": 2407,
+          "peak_amp": 0.04703,
+          "spectral_entropy_bits": 11.388
+        }
+      }
+    },
+    "outer_e_by_round": {
+      "outer_after_r1": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1297.27,
+          "mean_bit_m_eff": 1373.17,
+          "max_bit_m_eff": 1423.93,
+          "min_bit_nonzero_modes": 3974,
+          "mean_bit_nonzero_modes": 4040.3,
+          "max_bit_peak_amp": 0.07373,
+          "joint_k_90_modes": 3468,
+          "joint_m_eff": 3857.96,
+          "joint_entropy_bits": 11.956
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 2105.02,
+          "m_eff_fraction_of_N": 0.5139,
+          "k_50_modes": 780,
+          "k_90_modes": 2416,
+          "peak_amp": 0.04348,
+          "spectral_entropy_bits": 11.406
+        }
+      },
+      "outer_after_r4": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1303.95,
+          "mean_bit_m_eff": 1361.1,
+          "max_bit_m_eff": 1433.06,
+          "min_bit_nonzero_modes": 3978,
+          "mean_bit_nonzero_modes": 4051.7,
+          "max_bit_peak_amp": 0.0708,
+          "joint_k_90_modes": 3464,
+          "joint_m_eff": 3851.7,
+          "joint_entropy_bits": 11.955
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 2023.57,
+          "m_eff_fraction_of_N": 0.494,
+          "k_50_modes": 753,
+          "k_90_modes": 2418,
+          "peak_amp": 0.04547,
+          "spectral_entropy_bits": 11.385
+        }
+      },
+      "outer_after_r16": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1294.4,
+          "mean_bit_m_eff": 1378.0,
+          "max_bit_m_eff": 1425.96,
+          "min_bit_nonzero_modes": 3983,
+          "mean_bit_nonzero_modes": 4033.5,
+          "max_bit_peak_amp": 0.07373,
+          "joint_k_90_modes": 3468,
+          "joint_m_eff": 3861.63,
+          "joint_entropy_bits": 11.957
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 2019.93,
+          "m_eff_fraction_of_N": 0.4931,
+          "k_50_modes": 754,
+          "k_90_modes": 2405,
+          "peak_amp": 0.04537,
+          "spectral_entropy_bits": 11.381
+        }
+      },
+      "outer_after_r32": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1291.09,
+          "mean_bit_m_eff": 1359.32,
+          "max_bit_m_eff": 1418.47,
+          "min_bit_nonzero_modes": 3975,
+          "mean_bit_nonzero_modes": 4053.2,
+          "max_bit_peak_amp": 0.07129,
+          "joint_k_90_modes": 3466,
+          "joint_m_eff": 3852.27,
+          "joint_entropy_bits": 11.955
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 2066.01,
+          "m_eff_fraction_of_N": 0.5044,
+          "k_50_modes": 772,
+          "k_90_modes": 2405,
+          "peak_amp": 0.05332,
+          "spectral_entropy_bits": 11.397
+        }
+      },
+      "outer_after_r56": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1297.16,
+          "mean_bit_m_eff": 1364.95,
+          "max_bit_m_eff": 1421.85,
+          "min_bit_nonzero_modes": 3985,
+          "mean_bit_nonzero_modes": 4046.0,
+          "max_bit_peak_amp": 0.07129,
+          "joint_k_90_modes": 3465,
+          "joint_m_eff": 3854.49,
+          "joint_entropy_bits": 11.955
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 2017.33,
+          "m_eff_fraction_of_N": 0.4925,
+          "k_50_modes": 762,
+          "k_90_modes": 2410,
+          "peak_amp": 0.044,
+          "spectral_entropy_bits": 11.382
+        }
+      },
+      "outer_after_r60": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1286.67,
+          "mean_bit_m_eff": 1362.21,
+          "max_bit_m_eff": 1445.72,
+          "min_bit_nonzero_modes": 3976,
+          "mean_bit_nonzero_modes": 4020.9,
+          "max_bit_peak_amp": 0.06787,
+          "joint_k_90_modes": 3463,
+          "joint_m_eff": 3858.46,
+          "joint_entropy_bits": 11.956
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 2081.1,
+          "m_eff_fraction_of_N": 0.5081,
+          "k_50_modes": 779,
+          "k_90_modes": 2420,
+          "peak_amp": 0.04354,
+          "spectral_entropy_bits": 11.401
+        }
+      },
+      "outer_after_r61": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1309.19,
+          "mean_bit_m_eff": 1363.27,
+          "max_bit_m_eff": 1431.36,
+          "min_bit_nonzero_modes": 3974,
+          "mean_bit_nonzero_modes": 4032.2,
+          "max_bit_peak_amp": 0.06689,
+          "joint_k_90_modes": 3468,
+          "joint_m_eff": 3849.42,
+          "joint_entropy_bits": 11.955
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 2051.04,
+          "m_eff_fraction_of_N": 0.5007,
+          "k_50_modes": 761,
+          "k_90_modes": 2407,
+          "peak_amp": 0.04083,
+          "spectral_entropy_bits": 11.388
+        }
+      },
+      "outer_after_r64": {
+        "walsh_hadamard": {
+          "min_bit_m_eff": 1303.02,
+          "mean_bit_m_eff": 1367.62,
+          "max_bit_m_eff": 1428.46,
+          "min_bit_nonzero_modes": 3964,
+          "mean_bit_nonzero_modes": 4049.1,
+          "max_bit_peak_amp": 0.07178,
+          "joint_k_90_modes": 3468,
+          "joint_m_eff": 3860.87,
+          "joint_entropy_bits": 11.956
+        },
+        "cyclic_dft_a16e": {
+          "nonzero_modes": 4096,
+          "m_eff_participation": 2080.81,
+          "m_eff_fraction_of_N": 0.508,
+          "k_50_modes": 778,
+          "k_90_modes": 2426,
+          "peak_amp": 0.04933,
+          "spectral_entropy_bits": 11.405
+        }
+      }
+    }
+  },
+  "exp2_reduced_round_spiderweb_catch_horizon": {
+    "block2_after_r4_step_1": {
+      "steps_after_nonce_injection": 1,
+      "phi_wave_fwht_metrics": {
+        "nonzero_modes": 2049,
+        "m_eff_participation": 1.06,
+        "m_eff_fraction_of_N": 0.0003,
+        "k_50_modes": 1,
+        "k_90_modes": 1,
+        "peak_amp": 0.98489,
+        "spectral_entropy_bits": 0.345
+      },
+      "optical_wave_dft_metrics": {
+        "nonzero_modes": 4096,
+        "m_eff_participation": 4.49,
+        "m_eff_fraction_of_N": 0.0011,
+        "k_50_modes": 2,
+        "k_90_modes": 10,
+        "peak_amp": 0.56932,
+        "spectral_entropy_bits": 3.169
+      },
+      "oracle_min_K_of_4096_fwht": 4,
+      "oracle_min_K_of_4096_dft": null,
+      "blind_min_K_of_4096_fwht": 4,
+      "blind_min_K_of_4096_dft": null,
+      "fwht_sparse_curve_sample": [
+        {
+          "top_K_modes": 8,
+          "mode_fraction_of_N": 0.002,
+          "energy_captured_pct": 98.66,
+          "u_win_value": 0.83511,
+          "u_win_rank_of_N": 1,
+          "u_win_z_score": 2.64,
+          "caught_rank1": true,
+          "caught_top16": true
+        },
+        {
+          "top_K_modes": 32,
+          "mode_fraction_of_N": 0.0078,
+          "energy_captured_pct": 99.73,
+          "u_win_value": 0.99112,
+          "u_win_rank_of_N": 1,
+          "u_win_z_score": 3.55,
+          "caught_rank1": true,
+          "caught_top16": true
+        },
+        {
+          "top_K_modes": 128,
+          "mode_fraction_of_N": 0.0312,
+          "energy_captured_pct": 99.95,
+          "u_win_value": 0.99722,
+          "u_win_rank_of_N": 1,
+          "u_win_z_score": 3.47,
+          "caught_rank1": true,
+          "caught_top16": true
+        },
+        {
+          "top_K_modes": 512,
+          "mode_fraction_of_N": 0.125,
+          "energy_captured_pct": 100.0,
+          "u_win_value": 0.99942,
+          "u_win_rank_of_N": 1,
+          "u_win_z_score": 3.47,
+          "caught_rank1": true,
+          "caught_top16": true
+        },
+        {
+          "top_K_modes": 2048,
+          "mode_fraction_of_N": 0.5,
+          "energy_captured_pct": 100.0,
+          "u_win_value": 1.00003,
+          "u_win_rank_of_N": 1,
+          "u_win_z_score": 3.47,
+          "caught_rank1": true,
+          "caught_top16": true
+        },
+        {
+          "top_K_modes": 4096,
+          "mode_fraction_of_N": 1.0,
+          "energy_captured_pct": 100.0,
+          "u_win_value": 1.0,
+          "u_win_rank_of_N": 1,
+          "u_win_z_score": 3.47,
+          "caught_rank1": true,
+          "caught_top16": true
+        }
+      ],
+      "dft_sparse_curve_sample": [
+        {
+          "top_K_modes": 8,
+          "mode_fraction_of_N": 0.002,
+          "energy_captured_pct": 100.0,
+          "u_win_value": 1.0,
+          "u_win_rank_of_N": 239,
+          "u_win_z_score": 1.21,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 32,
+          "mode_fraction_of_N": 0.0078,
+          "energy_captured_pct": 100.0,
+          "u_win_value": 1.0,
+          "u_win_rank_of_N": 199,
+          "u_win_z_score": 1.01,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 128,
+          "mode_fraction_of_N": 0.0312,
+          "energy_captured_pct": 100.0,
+          "u_win_value": 1.0,
+          "u_win_rank_of_N": 65,
+          "u_win_z_score": 0.96,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 512,
+          "mode_fraction_of_N": 0.125,
+          "energy_captured_pct": 100.0,
+          "u_win_value": 1.0,
+          "u_win_rank_of_N": 17,
+          "u_win_z_score": 0.95,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 2048,
+          "mode_fraction_of_N": 0.5,
+          "energy_captured_pct": 100.0,
+          "u_win_value": 1.0,
+          "u_win_rank_of_N": 66,
+          "u_win_z_score": 0.95,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 4096,
+          "mode_fraction_of_N": 1.0,
+          "energy_captured_pct": 100.0,
+          "u_win_value": 1.0,
+          "u_win_rank_of_N": 5,
+          "u_win_z_score": 0.95,
+          "caught_rank1": false,
+          "caught_top16": true
+        }
+      ]
+    },
+    "block2_after_r5_step_2": {
+      "steps_after_nonce_injection": 2,
+      "phi_wave_fwht_metrics": {
+        "nonzero_modes": 4096,
+        "m_eff_participation": 95.23,
+        "m_eff_fraction_of_N": 0.0232,
+        "k_50_modes": 42,
+        "k_90_modes": 445,
+        "peak_amp": 0.20734,
+        "spectral_entropy_bits": 8.183
+      },
+      "optical_wave_dft_metrics": {
+        "nonzero_modes": 4095,
+        "m_eff_participation": 7.25,
+        "m_eff_fraction_of_N": 0.0018,
+        "k_50_modes": 2,
+        "k_90_modes": 70,
+        "peak_amp": 0.50611,
+        "spectral_entropy_bits": 4.711
+      },
+      "oracle_min_K_of_4096_fwht": 32,
+      "oracle_min_K_of_4096_dft": 2048,
+      "blind_min_K_of_4096_fwht": 4,
+      "blind_min_K_of_4096_dft": 2048,
+      "fwht_sparse_curve_sample": [
+        {
+          "top_K_modes": 8,
+          "mode_fraction_of_N": 0.002,
+          "energy_captured_pct": 23.08,
+          "u_win_value": 0.15805,
+          "u_win_rank_of_N": 193,
+          "u_win_z_score": 1.79,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 32,
+          "mode_fraction_of_N": 0.0078,
+          "energy_captured_pct": 45.21,
+          "u_win_value": 0.35654,
+          "u_win_rank_of_N": 1,
+          "u_win_z_score": 3.13,
+          "caught_rank1": true,
+          "caught_top16": true
+        },
+        {
+          "top_K_modes": 128,
+          "mode_fraction_of_N": 0.0312,
+          "energy_captured_pct": 70.65,
+          "u_win_value": 0.69522,
+          "u_win_rank_of_N": 1,
+          "u_win_z_score": 5.02,
+          "caught_rank1": true,
+          "caught_top16": true
+        },
+        {
+          "top_K_modes": 512,
+          "mode_fraction_of_N": 0.125,
+          "energy_captured_pct": 91.62,
+          "u_win_value": 0.91492,
+          "u_win_rank_of_N": 1,
+          "u_win_z_score": 5.83,
+          "caught_rank1": true,
+          "caught_top16": true
+        },
+        {
+          "top_K_modes": 2048,
+          "mode_fraction_of_N": 0.5,
+          "energy_captured_pct": 99.56,
+          "u_win_value": 1.0065,
+          "u_win_rank_of_N": 1,
+          "u_win_z_score": 6.17,
+          "caught_rank1": true,
+          "caught_top16": true
+        },
+        {
+          "top_K_modes": 4096,
+          "mode_fraction_of_N": 1.0,
+          "energy_captured_pct": 100.0,
+          "u_win_value": 1.0,
+          "u_win_rank_of_N": 1,
+          "u_win_z_score": 6.11,
+          "caught_rank1": true,
+          "caught_top16": true
+        }
+      ],
+      "dft_sparse_curve_sample": [
+        {
+          "top_K_modes": 8,
+          "mode_fraction_of_N": 0.002,
+          "energy_captured_pct": 88.84,
+          "u_win_value": 0.69319,
+          "u_win_rank_of_N": 971,
+          "u_win_z_score": 0.67,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 32,
+          "mode_fraction_of_N": 0.0078,
+          "energy_captured_pct": 94.41,
+          "u_win_value": 0.82265,
+          "u_win_rank_of_N": 889,
+          "u_win_z_score": 1.0,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 128,
+          "mode_fraction_of_N": 0.0312,
+          "energy_captured_pct": 98.1,
+          "u_win_value": 0.94992,
+          "u_win_rank_of_N": 449,
+          "u_win_z_score": 1.31,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 512,
+          "mode_fraction_of_N": 0.125,
+          "energy_captured_pct": 99.88,
+          "u_win_value": 1.00602,
+          "u_win_rank_of_N": 83,
+          "u_win_z_score": 1.43,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 2048,
+          "mode_fraction_of_N": 0.5,
+          "energy_captured_pct": 100.0,
+          "u_win_value": 1.00002,
+          "u_win_rank_of_N": 1,
+          "u_win_z_score": 1.41,
+          "caught_rank1": true,
+          "caught_top16": true
+        },
+        {
+          "top_K_modes": 4096,
+          "mode_fraction_of_N": 1.0,
+          "energy_captured_pct": 100.0,
+          "u_win_value": 1.0,
+          "u_win_rank_of_N": 1,
+          "u_win_z_score": 1.41,
+          "caught_rank1": true,
+          "caught_top16": true
+        }
+      ]
+    },
+    "block2_after_r6_step_3": {
+      "steps_after_nonce_injection": 3,
+      "phi_wave_fwht_metrics": {
+        "nonzero_modes": 4096,
+        "m_eff_participation": 803.26,
+        "m_eff_fraction_of_N": 0.1961,
+        "k_50_modes": 367,
+        "k_90_modes": 1650,
+        "peak_amp": 0.09876,
+        "spectral_entropy_bits": 10.613
+      },
+      "optical_wave_dft_metrics": {
+        "nonzero_modes": 4095,
+        "m_eff_participation": 126.71,
+        "m_eff_fraction_of_N": 0.0309,
+        "k_50_modes": 64,
+        "k_90_modes": 795,
+        "peak_amp": 0.18394,
+        "spectral_entropy_bits": 8.808
+      },
+      "oracle_min_K_of_4096_fwht": 256,
+      "oracle_min_K_of_4096_dft": 4096,
+      "blind_min_K_of_4096_fwht": 4,
+      "blind_min_K_of_4096_dft": 4096,
+      "fwht_sparse_curve_sample": [
+        {
+          "top_K_modes": 8,
+          "mode_fraction_of_N": 0.002,
+          "energy_captured_pct": 5.23,
+          "u_win_value": -0.05374,
+          "u_win_rank_of_N": 3617,
+          "u_win_z_score": -1.29,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 32,
+          "mode_fraction_of_N": 0.0078,
+          "energy_captured_pct": 12.89,
+          "u_win_value": -0.02365,
+          "u_win_rank_of_N": 2885,
+          "u_win_z_score": -0.55,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 128,
+          "mode_fraction_of_N": 0.0312,
+          "energy_captured_pct": 28.74,
+          "u_win_value": 0.23236,
+          "u_win_rank_of_N": 38,
+          "u_win_z_score": 2.28,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 512,
+          "mode_fraction_of_N": 0.125,
+          "energy_captured_pct": 58.42,
+          "u_win_value": 0.54425,
+          "u_win_rank_of_N": 2,
+          "u_win_z_score": 3.85,
+          "caught_rank1": false,
+          "caught_top16": true
+        },
+        {
+          "top_K_modes": 2048,
+          "mode_fraction_of_N": 0.5,
+          "energy_captured_pct": 94.39,
+          "u_win_value": 0.91827,
+          "u_win_rank_of_N": 1,
+          "u_win_z_score": 5.14,
+          "caught_rank1": true,
+          "caught_top16": true
+        },
+        {
+          "top_K_modes": 4096,
+          "mode_fraction_of_N": 1.0,
+          "energy_captured_pct": 100.0,
+          "u_win_value": 1.0,
+          "u_win_rank_of_N": 1,
+          "u_win_z_score": 5.45,
+          "caught_rank1": true,
+          "caught_top16": true
+        }
+      ],
+      "dft_sparse_curve_sample": [
+        {
+          "top_K_modes": 8,
+          "mode_fraction_of_N": 0.002,
+          "energy_captured_pct": 72.41,
+          "u_win_value": 0.57425,
+          "u_win_rank_of_N": 1306,
+          "u_win_z_score": 0.49,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 32,
+          "mode_fraction_of_N": 0.0078,
+          "energy_captured_pct": 79.11,
+          "u_win_value": 0.44494,
+          "u_win_rank_of_N": 2362,
+          "u_win_z_score": -0.26,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 128,
+          "mode_fraction_of_N": 0.0312,
+          "energy_captured_pct": 87.17,
+          "u_win_value": 0.61934,
+          "u_win_rank_of_N": 1465,
+          "u_win_z_score": 0.42,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 512,
+          "mode_fraction_of_N": 0.125,
+          "energy_captured_pct": 94.5,
+          "u_win_value": 0.91345,
+          "u_win_rank_of_N": 519,
+          "u_win_z_score": 1.26,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 2048,
+          "mode_fraction_of_N": 0.5,
+          "energy_captured_pct": 99.54,
+          "u_win_value": 1.06566,
+          "u_win_rank_of_N": 8,
+          "u_win_z_score": 1.58,
+          "caught_rank1": false,
+          "caught_top16": true
+        },
+        {
+          "top_K_modes": 4096,
+          "mode_fraction_of_N": 1.0,
+          "energy_captured_pct": 100.0,
+          "u_win_value": 1.0,
+          "u_win_rank_of_N": 1,
+          "u_win_z_score": 1.39,
+          "caught_rank1": true,
+          "caught_top16": true
+        }
+      ]
+    },
+    "block2_after_r7_step_4": {
+      "steps_after_nonce_injection": 4,
+      "phi_wave_fwht_metrics": {
+        "nonzero_modes": 4081,
+        "m_eff_participation": 1394.58,
+        "m_eff_fraction_of_N": 0.3405,
+        "k_50_modes": 516,
+        "k_90_modes": 1848,
+        "peak_amp": 0.06053,
+        "spectral_entropy_bits": 10.97
+      },
+      "optical_wave_dft_metrics": {
+        "nonzero_modes": 4095,
+        "m_eff_participation": 2061.12,
+        "m_eff_fraction_of_N": 0.5032,
+        "k_50_modes": 768,
+        "k_90_modes": 2400,
+        "peak_amp": 0.04448,
+        "spectral_entropy_bits": 11.393
+      },
+      "oracle_min_K_of_4096_fwht": 512,
+      "oracle_min_K_of_4096_dft": 4096,
+      "blind_min_K_of_4096_fwht": 1024,
+      "blind_min_K_of_4096_dft": 4096,
+      "fwht_sparse_curve_sample": [
+        {
+          "top_K_modes": 8,
+          "mode_fraction_of_N": 0.002,
+          "energy_captured_pct": 2.15,
+          "u_win_value": 0.03708,
+          "u_win_rank_of_N": 337,
+          "u_win_z_score": 1.43,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 32,
+          "mode_fraction_of_N": 0.0078,
+          "energy_captured_pct": 6.83,
+          "u_win_value": 0.11597,
+          "u_win_rank_of_N": 31,
+          "u_win_z_score": 2.51,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 128,
+          "mode_fraction_of_N": 0.0312,
+          "energy_captured_pct": 19.49,
+          "u_win_value": 0.17758,
+          "u_win_rank_of_N": 49,
+          "u_win_z_score": 2.28,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 512,
+          "mode_fraction_of_N": 0.125,
+          "energy_captured_pct": 49.78,
+          "u_win_value": 0.4686,
+          "u_win_rank_of_N": 1,
+          "u_win_z_score": 3.76,
+          "caught_rank1": true,
+          "caught_top16": true
+        },
+        {
+          "top_K_modes": 2048,
+          "mode_fraction_of_N": 0.5,
+          "energy_captured_pct": 92.54,
+          "u_win_value": 0.86758,
+          "u_win_rank_of_N": 1,
+          "u_win_z_score": 5.11,
+          "caught_rank1": true,
+          "caught_top16": true
+        },
+        {
+          "top_K_modes": 4096,
+          "mode_fraction_of_N": 1.0,
+          "energy_captured_pct": 100.0,
+          "u_win_value": 1.0,
+          "u_win_rank_of_N": 1,
+          "u_win_z_score": 5.67,
+          "caught_rank1": true,
+          "caught_top16": true
+        }
+      ],
+      "dft_sparse_curve_sample": [
+        {
+          "top_K_modes": 8,
+          "mode_fraction_of_N": 0.002,
+          "energy_captured_pct": 66.18,
+          "u_win_value": 0.52346,
+          "u_win_rank_of_N": 941,
+          "u_win_z_score": 0.77,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 32,
+          "mode_fraction_of_N": 0.0078,
+          "energy_captured_pct": 67.3,
+          "u_win_value": 0.54898,
+          "u_win_rank_of_N": 965,
+          "u_win_z_score": 0.73,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 128,
+          "mode_fraction_of_N": 0.0312,
+          "energy_captured_pct": 70.4,
+          "u_win_value": 0.4288,
+          "u_win_rank_of_N": 2831,
+          "u_win_z_score": -0.5,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 512,
+          "mode_fraction_of_N": 0.125,
+          "energy_captured_pct": 78.84,
+          "u_win_value": 0.54191,
+          "u_win_rank_of_N": 1708,
+          "u_win_z_score": 0.22,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 2048,
+          "mode_fraction_of_N": 0.5,
+          "energy_captured_pct": 94.75,
+          "u_win_value": 1.05952,
+          "u_win_rank_of_N": 92,
+          "u_win_z_score": 1.73,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 4096,
+          "mode_fraction_of_N": 1.0,
+          "energy_captured_pct": 100.0,
+          "u_win_value": 1.0,
+          "u_win_rank_of_N": 1,
+          "u_win_z_score": 1.42,
+          "caught_rank1": true,
+          "caught_top16": true
+        }
+      ]
+    },
+    "block2_after_r8_step_5": {
+      "steps_after_nonce_injection": 5,
+      "phi_wave_fwht_metrics": {
+        "nonzero_modes": 4096,
+        "m_eff_participation": 1475.98,
+        "m_eff_fraction_of_N": 0.3603,
+        "k_50_modes": 545,
+        "k_90_modes": 1851,
+        "peak_amp": 0.05358,
+        "spectral_entropy_bits": 11.004
+      },
+      "optical_wave_dft_metrics": {
+        "nonzero_modes": 4095,
+        "m_eff_participation": 1985.08,
+        "m_eff_fraction_of_N": 0.4846,
+        "k_50_modes": 740,
+        "k_90_modes": 2384,
+        "peak_amp": 0.04655,
+        "spectral_entropy_bits": 11.366
+      },
+      "oracle_min_K_of_4096_fwht": 4,
+      "oracle_min_K_of_4096_dft": 4096,
+      "blind_min_K_of_4096_fwht": 2048,
+      "blind_min_K_of_4096_dft": 2048,
+      "fwht_sparse_curve_sample": [
+        {
+          "top_K_modes": 8,
+          "mode_fraction_of_N": 0.002,
+          "energy_captured_pct": 1.95,
+          "u_win_value": 0.05328,
+          "u_win_rank_of_N": 33,
+          "u_win_z_score": 2.16,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 32,
+          "mode_fraction_of_N": 0.0078,
+          "energy_captured_pct": 6.2,
+          "u_win_value": 0.08398,
+          "u_win_rank_of_N": 100,
+          "u_win_z_score": 1.91,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 128,
+          "mode_fraction_of_N": 0.0312,
+          "energy_captured_pct": 18.37,
+          "u_win_value": 0.20847,
+          "u_win_rank_of_N": 14,
+          "u_win_z_score": 2.68,
+          "caught_rank1": false,
+          "caught_top16": true
+        },
+        {
+          "top_K_modes": 512,
+          "mode_fraction_of_N": 0.125,
+          "energy_captured_pct": 48.18,
+          "u_win_value": 0.57785,
+          "u_win_rank_of_N": 1,
+          "u_win_z_score": 4.66,
+          "caught_rank1": true,
+          "caught_top16": true
+        },
+        {
+          "top_K_modes": 2048,
+          "mode_fraction_of_N": 0.5,
+          "energy_captured_pct": 92.54,
+          "u_win_value": 0.9697,
+          "u_win_rank_of_N": 1,
+          "u_win_z_score": 5.67,
+          "caught_rank1": true,
+          "caught_top16": true
+        },
+        {
+          "top_K_modes": 4096,
+          "mode_fraction_of_N": 1.0,
+          "energy_captured_pct": 100.0,
+          "u_win_value": 1.0,
+          "u_win_rank_of_N": 1,
+          "u_win_z_score": 5.62,
+          "caught_rank1": true,
+          "caught_top16": true
+        }
+      ],
+      "dft_sparse_curve_sample": [
+        {
+          "top_K_modes": 8,
+          "mode_fraction_of_N": 0.002,
+          "energy_captured_pct": 66.68,
+          "u_win_value": 0.49056,
+          "u_win_rank_of_N": 2406,
+          "u_win_z_score": -0.24,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 32,
+          "mode_fraction_of_N": 0.0078,
+          "energy_captured_pct": 67.83,
+          "u_win_value": 0.59527,
+          "u_win_rank_of_N": 454,
+          "u_win_z_score": 1.24,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 128,
+          "mode_fraction_of_N": 0.0312,
+          "energy_captured_pct": 71.14,
+          "u_win_value": 0.67356,
+          "u_win_rank_of_N": 436,
+          "u_win_z_score": 1.28,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 512,
+          "mode_fraction_of_N": 0.125,
+          "energy_captured_pct": 79.49,
+          "u_win_value": 0.71067,
+          "u_win_rank_of_N": 763,
+          "u_win_z_score": 0.94,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 2048,
+          "mode_fraction_of_N": 0.5,
+          "energy_captured_pct": 94.91,
+          "u_win_value": 1.05032,
+          "u_win_rank_of_N": 111,
+          "u_win_z_score": 1.67,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 4096,
+          "mode_fraction_of_N": 1.0,
+          "energy_captured_pct": 100.0,
+          "u_win_value": 1.0,
+          "u_win_rank_of_N": 1,
+          "u_win_z_score": 1.4,
+          "caught_rank1": true,
+          "caught_top16": true
+        }
+      ]
+    },
+    "block2_after_r10_step_7": {
+      "steps_after_nonce_injection": 7,
+      "phi_wave_fwht_metrics": {
+        "nonzero_modes": 4096,
+        "m_eff_participation": 1413.55,
+        "m_eff_fraction_of_N": 0.3451,
+        "k_50_modes": 525,
+        "k_90_modes": 1830,
+        "peak_amp": 0.05789,
+        "spectral_entropy_bits": 10.97
+      },
+      "optical_wave_dft_metrics": {
+        "nonzero_modes": 4095,
+        "m_eff_participation": 1988.14,
+        "m_eff_fraction_of_N": 0.4854,
+        "k_50_modes": 745,
+        "k_90_modes": 2371,
+        "peak_amp": 0.04481,
+        "spectral_entropy_bits": 11.365
+      },
+      "oracle_min_K_of_4096_fwht": 512,
+      "oracle_min_K_of_4096_dft": 4096,
+      "blind_min_K_of_4096_fwht": 4,
+      "blind_min_K_of_4096_dft": 2048,
+      "fwht_sparse_curve_sample": [
+        {
+          "top_K_modes": 8,
+          "mode_fraction_of_N": 0.002,
+          "energy_captured_pct": 2.13,
+          "u_win_value": 0.01517,
+          "u_win_rank_of_N": 1409,
+          "u_win_z_score": 0.58,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 32,
+          "mode_fraction_of_N": 0.0078,
+          "energy_captured_pct": 6.7,
+          "u_win_value": 0.0296,
+          "u_win_rank_of_N": 1135,
+          "u_win_z_score": 0.63,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 128,
+          "mode_fraction_of_N": 0.0312,
+          "energy_captured_pct": 19.09,
+          "u_win_value": 0.1684,
+          "u_win_rank_of_N": 58,
+          "u_win_z_score": 2.13,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 512,
+          "mode_fraction_of_N": 0.125,
+          "energy_captured_pct": 49.29,
+          "u_win_value": 0.54556,
+          "u_win_rank_of_N": 1,
+          "u_win_z_score": 4.3,
+          "caught_rank1": true,
+          "caught_top16": true
+        },
+        {
+          "top_K_modes": 2048,
+          "mode_fraction_of_N": 0.5,
+          "energy_captured_pct": 92.78,
+          "u_win_value": 0.95035,
+          "u_win_rank_of_N": 1,
+          "u_win_z_score": 5.45,
+          "caught_rank1": true,
+          "caught_top16": true
+        },
+        {
+          "top_K_modes": 4096,
+          "mode_fraction_of_N": 1.0,
+          "energy_captured_pct": 100.0,
+          "u_win_value": 1.0,
+          "u_win_rank_of_N": 1,
+          "u_win_z_score": 5.53,
+          "caught_rank1": true,
+          "caught_top16": true
+        }
+      ],
+      "dft_sparse_curve_sample": [
+        {
+          "top_K_modes": 8,
+          "mode_fraction_of_N": 0.002,
+          "energy_captured_pct": 67.79,
+          "u_win_value": 0.55641,
+          "u_win_rank_of_N": 492,
+          "u_win_z_score": 1.21,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 32,
+          "mode_fraction_of_N": 0.0078,
+          "energy_captured_pct": 68.84,
+          "u_win_value": 0.56567,
+          "u_win_rank_of_N": 908,
+          "u_win_z_score": 0.75,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 128,
+          "mode_fraction_of_N": 0.0312,
+          "energy_captured_pct": 72.11,
+          "u_win_value": 0.71025,
+          "u_win_rank_of_N": 269,
+          "u_win_z_score": 1.49,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 512,
+          "mode_fraction_of_N": 0.125,
+          "energy_captured_pct": 80.21,
+          "u_win_value": 0.75443,
+          "u_win_rank_of_N": 573,
+          "u_win_z_score": 1.1,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 2048,
+          "mode_fraction_of_N": 0.5,
+          "energy_captured_pct": 95.19,
+          "u_win_value": 1.02766,
+          "u_win_rank_of_N": 164,
+          "u_win_z_score": 1.58,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 4096,
+          "mode_fraction_of_N": 1.0,
+          "energy_captured_pct": 100.0,
+          "u_win_value": 1.0,
+          "u_win_rank_of_N": 1,
+          "u_win_z_score": 1.38,
+          "caught_rank1": true,
+          "caught_top16": true
+        }
+      ]
+    },
+    "block2_after_r16_step_13": {
+      "steps_after_nonce_injection": 13,
+      "phi_wave_fwht_metrics": {
+        "nonzero_modes": 4096,
+        "m_eff_participation": 1411.46,
+        "m_eff_fraction_of_N": 0.3446,
+        "k_50_modes": 520,
+        "k_90_modes": 1827,
+        "peak_amp": 0.05555,
+        "spectral_entropy_bits": 10.969
+      },
+      "optical_wave_dft_metrics": {
+        "nonzero_modes": 4095,
+        "m_eff_participation": 2047.18,
+        "m_eff_fraction_of_N": 0.4998,
+        "k_50_modes": 754,
+        "k_90_modes": 2371,
+        "peak_amp": 0.04201,
+        "spectral_entropy_bits": 11.377
+      },
+      "oracle_min_K_of_4096_fwht": 64,
+      "oracle_min_K_of_4096_dft": 4096,
+      "blind_min_K_of_4096_fwht": 2048,
+      "blind_min_K_of_4096_dft": 2048,
+      "fwht_sparse_curve_sample": [
+        {
+          "top_K_modes": 8,
+          "mode_fraction_of_N": 0.002,
+          "energy_captured_pct": 1.99,
+          "u_win_value": -0.0015,
+          "u_win_rank_of_N": 2481,
+          "u_win_z_score": -0.06,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 32,
+          "mode_fraction_of_N": 0.0078,
+          "energy_captured_pct": 6.6,
+          "u_win_value": 0.04599,
+          "u_win_rank_of_N": 643,
+          "u_win_z_score": 1.03,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 128,
+          "mode_fraction_of_N": 0.0312,
+          "energy_captured_pct": 19.4,
+          "u_win_value": 0.23019,
+          "u_win_rank_of_N": 11,
+          "u_win_z_score": 3.02,
+          "caught_rank1": false,
+          "caught_top16": true
+        },
+        {
+          "top_K_modes": 512,
+          "mode_fraction_of_N": 0.125,
+          "energy_captured_pct": 49.56,
+          "u_win_value": 0.47797,
+          "u_win_rank_of_N": 2,
+          "u_win_z_score": 3.92,
+          "caught_rank1": false,
+          "caught_top16": true
+        },
+        {
+          "top_K_modes": 2048,
+          "mode_fraction_of_N": 0.5,
+          "energy_captured_pct": 92.83,
+          "u_win_value": 0.89929,
+          "u_win_rank_of_N": 1,
+          "u_win_z_score": 5.4,
+          "caught_rank1": true,
+          "caught_top16": true
+        },
+        {
+          "top_K_modes": 4096,
+          "mode_fraction_of_N": 1.0,
+          "energy_captured_pct": 100.0,
+          "u_win_value": 1.0,
+          "u_win_rank_of_N": 1,
+          "u_win_z_score": 5.78,
+          "caught_rank1": true,
+          "caught_top16": true
+        }
+      ],
+      "dft_sparse_curve_sample": [
+        {
+          "top_K_modes": 8,
+          "mode_fraction_of_N": 0.002,
+          "energy_captured_pct": 67.57,
+          "u_win_value": 0.51712,
+          "u_win_rank_of_N": 1524,
+          "u_win_z_score": 0.35,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 32,
+          "mode_fraction_of_N": 0.0078,
+          "energy_captured_pct": 68.58,
+          "u_win_value": 0.53292,
+          "u_win_rank_of_N": 1429,
+          "u_win_z_score": 0.39,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 128,
+          "mode_fraction_of_N": 0.0312,
+          "energy_captured_pct": 71.69,
+          "u_win_value": 0.58549,
+          "u_win_rank_of_N": 1144,
+          "u_win_z_score": 0.62,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 512,
+          "mode_fraction_of_N": 0.125,
+          "energy_captured_pct": 79.86,
+          "u_win_value": 0.84931,
+          "u_win_rank_of_N": 228,
+          "u_win_z_score": 1.57,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 2048,
+          "mode_fraction_of_N": 0.5,
+          "energy_captured_pct": 95.13,
+          "u_win_value": 0.9004,
+          "u_win_rank_of_N": 544,
+          "u_win_z_score": 1.22,
+          "caught_rank1": false,
+          "caught_top16": false
+        },
+        {
+          "top_K_modes": 4096,
+          "mode_fraction_of_N": 1.0,
+          "energy_captured_pct": 100.0,
+          "u_win_value": 1.0,
+          "u_win_rank_of_N": 1,
+          "u_win_z_score": 1.41,
+          "caught_rank1": true,
+          "caught_top16": true
+        }
+      ]
+    }
+  },
+  "exp3_full_128round_target_seam_web": {
+    "block1_exact_e61_hit_count_in_4096": 1,
+    "direct_dark_seam_orthogonal_readout": {
+      "a16e_dft_harmonics_used": 2,
+      "a16e_dft_A0_hit_presence": 1.0,
+      "a16e_dft_A1_phase_rad": 1.020097,
+      "a16e_dft_recovered_u": 665,
+      "a16e_dft_recovered_nonce": 2573394689,
+      "walsh_rademacher_modes_used": 13,
+      "walsh_s0_hit_presence": 1.0,
+      "walsh_recovered_u": 665,
+      "walsh_recovered_nonce": 2573394689,
+      "exact_block1_match": true
+    },
+    "seam_bipolar_32bit_fwht_metrics": {
+      "nonzero_modes": 4076,
+      "m_eff_participation": 1374.77,
+      "m_eff_fraction_of_N": 0.3356,
+      "k_50_modes": 505,
+      "k_90_modes": 1802,
+      "peak_amp": 0.0563,
+      "spectral_entropy_bits": 10.943
+    },
+    "seam_optical_a18a_dft_metrics": {
+      "nonzero_modes": 4095,
+      "m_eff_participation": 2071.88,
+      "m_eff_fraction_of_N": 0.5058,
+      "k_50_modes": 792,
+      "k_90_modes": 2433,
+      "peak_amp": 0.04909,
+      "spectral_entropy_bits": 11.409
+    },
+    "seam_bipolar_fwht_sparse_catch": [
+      {
+        "top_K_modes": 4,
+        "mode_fraction_of_N": 0.001,
+        "energy_captured_pct": 1.16,
+        "u_win_value": 0.0202,
+        "u_win_rank_of_N": 257,
+        "u_win_z_score": 1.05,
+        "caught_rank1": false,
+        "caught_top16": false
+      },
+      {
+        "top_K_modes": 8,
+        "mode_fraction_of_N": 0.002,
+        "energy_captured_pct": 2.06,
+        "u_win_value": 0.02042,
+        "u_win_rank_of_N": 689,
+        "u_win_z_score": 0.79,
+        "caught_rank1": false,
+        "caught_top16": false
+      },
+      {
+        "top_K_modes": 16,
+        "mode_fraction_of_N": 0.0039,
+        "energy_captured_pct": 3.73,
+        "u_win_value": 0.08585,
+        "u_win_rank_of_N": 39,
+        "u_win_z_score": 2.48,
+        "caught_rank1": false,
+        "caught_top16": false
+      },
+      {
+        "top_K_modes": 32,
+        "mode_fraction_of_N": 0.0078,
+        "energy_captured_pct": 6.72,
+        "u_win_value": 0.14764,
+        "u_win_rank_of_N": 4,
+        "u_win_z_score": 3.18,
+        "caught_rank1": false,
+        "caught_top16": true
+      },
+      {
+        "top_K_modes": 64,
+        "mode_fraction_of_N": 0.0156,
+        "energy_captured_pct": 11.79,
+        "u_win_value": 0.23227,
+        "u_win_rank_of_N": 1,
+        "u_win_z_score": 3.78,
+        "caught_rank1": true,
+        "caught_top16": true
+      },
+      {
+        "top_K_modes": 128,
+        "mode_fraction_of_N": 0.0312,
+        "energy_captured_pct": 19.87,
+        "u_win_value": 0.34784,
+        "u_win_rank_of_N": 1,
+        "u_win_z_score": 4.36,
+        "caught_rank1": true,
+        "caught_top16": true
+      },
+      {
+        "top_K_modes": 256,
+        "mode_fraction_of_N": 0.0625,
+        "energy_captured_pct": 32.3,
+        "u_win_value": 0.52377,
+        "u_win_rank_of_N": 1,
+        "u_win_z_score": 5.15,
+        "caught_rank1": true,
+        "caught_top16": true
+      },
+      {
+        "top_K_modes": 512,
+        "mode_fraction_of_N": 0.125,
+        "energy_captured_pct": 50.45,
+        "u_win_value": 0.63916,
+        "u_win_rank_of_N": 1,
+        "u_win_z_score": 5.03,
+        "caught_rank1": true,
+        "caught_top16": true
+      },
+      {
+        "top_K_modes": 1024,
+        "mode_fraction_of_N": 0.25,
+        "energy_captured_pct": 72.63,
+        "u_win_value": 0.61819,
+        "u_win_rank_of_N": 1,
+        "u_win_z_score": 4.05,
+        "caught_rank1": true,
+        "caught_top16": true
+      },
+      {
+        "top_K_modes": 2048,
+        "mode_fraction_of_N": 0.5,
+        "energy_captured_pct": 93.08,
+        "u_win_value": 0.82513,
+        "u_win_rank_of_N": 1,
+        "u_win_z_score": 4.78,
+        "caught_rank1": true,
+        "caught_top16": true
+      },
+      {
+        "top_K_modes": 4096,
+        "mode_fraction_of_N": 1.0,
+        "energy_captured_pct": 100.0,
+        "u_win_value": 1.0,
+        "u_win_rank_of_N": 1,
+        "u_win_z_score": 5.6,
+        "caught_rank1": true,
+        "caught_top16": true
+      }
+    ],
+    "seam_bipolar_fwht_blind_catch": [
+      {
+        "blind_K_modes": 4,
+        "u_win_rank_of_N": 1,
+        "u_win_z_score": 1.56,
+        "caught_rank1": true
+      },
+      {
+        "blind_K_modes": 8,
+        "u_win_rank_of_N": 1,
+        "u_win_z_score": 1.66,
+        "caught_rank1": true
+      },
+      {
+        "blind_K_modes": 16,
+        "u_win_rank_of_N": 1025,
+        "u_win_z_score": 0.42,
+        "caught_rank1": false
+      },
+      {
+        "blind_K_modes": 32,
+        "u_win_rank_of_N": 1665,
+        "u_win_z_score": 0.32,
+        "caught_rank1": false
+      },
+      {
+        "blind_K_modes": 64,
+        "u_win_rank_of_N": 1409,
+        "u_win_z_score": 0.4,
+        "caught_rank1": false
+      },
+      {
+        "blind_K_modes": 128,
+        "u_win_rank_of_N": 2465,
+        "u_win_z_score": -0.27,
+        "caught_rank1": false
+      },
+      {
+        "blind_K_modes": 256,
+        "u_win_rank_of_N": 1505,
+        "u_win_z_score": 0.28,
+        "caught_rank1": false
+      },
+      {
+        "blind_K_modes": 512,
+        "u_win_rank_of_N": 481,
+        "u_win_z_score": 1.13,
+        "caught_rank1": false
+      },
+      {
+        "blind_K_modes": 1024,
+        "u_win_rank_of_N": 373,
+        "u_win_z_score": 1.25,
+        "caught_rank1": false
+      },
+      {
+        "blind_K_modes": 2048,
+        "u_win_rank_of_N": 1,
+        "u_win_z_score": 3.48,
+        "caught_rank1": true
+      },
+      {
+        "blind_K_modes": 4096,
+        "u_win_rank_of_N": 1,
+        "u_win_z_score": 5.6,
+        "caught_rank1": true
+      }
+    ],
+    "seam_optical_a18a_dft_sparse_catch": [
+      {
+        "top_K_modes": 4,
+        "mode_fraction_of_N": 0.001,
+        "energy_captured_pct": 66.8,
+        "u_win_value": 0.51442,
+        "u_win_rank_of_N": 1409,
+        "u_win_z_score": 0.55,
+        "caught_rank1": false,
+        "caught_top16": false
+      },
+      {
+        "top_K_modes": 8,
+        "mode_fraction_of_N": 0.002,
+        "energy_captured_pct": 67.05,
+        "u_win_value": 0.52113,
+        "u_win_rank_of_N": 1267,
+        "u_win_z_score": 0.52,
+        "caught_rank1": false,
+        "caught_top16": false
+      },
+      {
+        "top_K_modes": 16,
+        "mode_fraction_of_N": 0.0039,
+        "energy_captured_pct": 67.45,
+        "u_win_value": 0.51826,
+        "u_win_rank_of_N": 1545,
+        "u_win_z_score": 0.33,
+        "caught_rank1": false,
+        "caught_top16": false
+      },
+      {
+        "top_K_modes": 32,
+        "mode_fraction_of_N": 0.0078,
+        "energy_captured_pct": 68.15,
+        "u_win_value": 0.53553,
+        "u_win_rank_of_N": 1346,
+        "u_win_z_score": 0.47,
+        "caught_rank1": false,
+        "caught_top16": false
+      },
+      {
+        "top_K_modes": 64,
+        "mode_fraction_of_N": 0.0156,
+        "energy_captured_pct": 69.27,
+        "u_win_value": 0.60811,
+        "u_win_rank_of_N": 570,
+        "u_win_z_score": 1.08,
+        "caught_rank1": false,
+        "caught_top16": false
+      },
+      {
+        "top_K_modes": 128,
+        "mode_fraction_of_N": 0.0312,
+        "energy_captured_pct": 71.16,
+        "u_win_value": 0.69569,
+        "u_win_rank_of_N": 276,
+        "u_win_z_score": 1.5,
+        "caught_rank1": false,
+        "caught_top16": false
+      },
+      {
+        "top_K_modes": 256,
+        "mode_fraction_of_N": 0.0625,
+        "energy_captured_pct": 74.26,
+        "u_win_value": 0.68454,
+        "u_win_rank_of_N": 567,
+        "u_win_z_score": 1.09,
+        "caught_rank1": false,
+        "caught_top16": false
+      },
+      {
+        "top_K_modes": 512,
+        "mode_fraction_of_N": 0.125,
+        "energy_captured_pct": 79.08,
+        "u_win_value": 0.58436,
+        "u_win_rank_of_N": 1475,
+        "u_win_z_score": 0.39,
+        "caught_rank1": false,
+        "caught_top16": false
+      },
+      {
+        "top_K_modes": 1024,
+        "mode_fraction_of_N": 0.25,
+        "energy_captured_pct": 86.15,
+        "u_win_value": 0.73198,
+        "u_win_rank_of_N": 901,
+        "u_win_z_score": 0.86,
+        "caught_rank1": false,
+        "caught_top16": false
+      },
+      {
+        "top_K_modes": 2048,
+        "mode_fraction_of_N": 0.5,
+        "energy_captured_pct": 94.68,
+        "u_win_value": 1.06546,
+        "u_win_rank_of_N": 75,
+        "u_win_z_score": 1.74,
+        "caught_rank1": false,
+        "caught_top16": false
+      },
+      {
+        "top_K_modes": 4096,
+        "mode_fraction_of_N": 1.0,
+        "energy_captured_pct": 100.0,
+        "u_win_value": 1.0,
+        "u_win_rank_of_N": 1,
+        "u_win_z_score": 1.41,
+        "caught_rank1": true,
+        "caught_top16": true
+      }
+    ],
+    "seam_optical_a18a_dft_blind_catch": [
+      {
+        "blind_K_modes": 4,
+        "u_win_rank_of_N": 2001,
+        "u_win_z_score": -0.03,
+        "caught_rank1": false
+      },
+      {
+        "blind_K_modes": 8,
+        "u_win_rank_of_N": 3832,
+        "u_win_z_score": -1.44,
+        "caught_rank1": false
+      },
+      {
+        "blind_K_modes": 16,
+        "u_win_rank_of_N": 2762,
+        "u_win_z_score": -0.5,
+        "caught_rank1": false
+      },
+      {
+        "blind_K_modes": 32,
+        "u_win_rank_of_N": 1665,
+        "u_win_z_score": 0.33,
+        "caught_rank1": false
+      },
+      {
+        "blind_K_modes": 64,
+        "u_win_rank_of_N": 1884,
+        "u_win_z_score": 0.13,
+        "caught_rank1": false
+      },
+      {
+        "blind_K_modes": 128,
+        "u_win_rank_of_N": 2204,
+        "u_win_z_score": -0.08,
+        "caught_rank1": false
+      },
+      {
+        "blind_K_modes": 256,
+        "u_win_rank_of_N": 1909,
+        "u_win_z_score": 0.05,
+        "caught_rank1": false
+      },
+      {
+        "blind_K_modes": 512,
+        "u_win_rank_of_N": 3219,
+        "u_win_z_score": -0.78,
+        "caught_rank1": false
+      },
+      {
+        "blind_K_modes": 1024,
+        "u_win_rank_of_N": 862,
+        "u_win_z_score": 0.87,
+        "caught_rank1": false
+      },
+      {
+        "blind_K_modes": 2048,
+        "u_win_rank_of_N": 1,
+        "u_win_z_score": 1.43,
+        "caught_rank1": true
+      },
+      {
+        "blind_K_modes": 4096,
+        "u_win_rank_of_N": 1,
+        "u_win_z_score": 1.41,
+        "caught_rank1": true
+      }
+    ],
+    "seam_exact_delta_dft_sparse_catch": [
+      {
+        "top_K_modes": 4,
+        "mode_fraction_of_N": 0.001,
+        "energy_captured_pct": 0.1,
+        "u_win_value": 0.00098,
+        "u_win_rank_of_N": 1,
+        "u_win_z_score": 2.83,
+        "caught_rank1": true,
+        "caught_top16": true
+      },
+      {
+        "top_K_modes": 8,
+        "mode_fraction_of_N": 0.002,
+        "energy_captured_pct": 0.2,
+        "u_win_value": 0.00195,
+        "u_win_rank_of_N": 1,
+        "u_win_z_score": 4.0,
+        "caught_rank1": true,
+        "caught_top16": true
+      },
+      {
+        "top_K_modes": 16,
+        "mode_fraction_of_N": 0.0039,
+        "energy_captured_pct": 0.39,
+        "u_win_value": 0.00391,
+        "u_win_rank_of_N": 1,
+        "u_win_z_score": 5.66,
+        "caught_rank1": true,
+        "caught_top16": true
+      },
+      {
+        "top_K_modes": 32,
+        "mode_fraction_of_N": 0.0078,
+        "energy_captured_pct": 0.78,
+        "u_win_value": 0.00781,
+        "u_win_rank_of_N": 1,
+        "u_win_z_score": 8.0,
+        "caught_rank1": true,
+        "caught_top16": true
+      },
+      {
+        "top_K_modes": 64,
+        "mode_fraction_of_N": 0.0156,
+        "energy_captured_pct": 1.56,
+        "u_win_value": 0.01563,
+        "u_win_rank_of_N": 1,
+        "u_win_z_score": 11.31,
+        "caught_rank1": true,
+        "caught_top16": true
+      },
+      {
+        "top_K_modes": 128,
+        "mode_fraction_of_N": 0.0312,
+        "energy_captured_pct": 3.13,
+        "u_win_value": 0.03125,
+        "u_win_rank_of_N": 1,
+        "u_win_z_score": 15.88,
+        "caught_rank1": true,
+        "caught_top16": true
+      },
+      {
+        "top_K_modes": 256,
+        "mode_fraction_of_N": 0.0625,
+        "energy_captured_pct": 6.25,
+        "u_win_value": 0.0625,
+        "u_win_rank_of_N": 1,
+        "u_win_z_score": 21.79,
+        "caught_rank1": true,
+        "caught_top16": true
+      },
+      {
+        "top_K_modes": 512,
+        "mode_fraction_of_N": 0.125,
+        "energy_captured_pct": 12.5,
+        "u_win_value": 0.125,
+        "u_win_rank_of_N": 1,
+        "u_win_z_score": 29.51,
+        "caught_rank1": true,
+        "caught_top16": true
+      },
+      {
+        "top_K_modes": 1024,
+        "mode_fraction_of_N": 0.25,
+        "energy_captured_pct": 25.0,
+        "u_win_value": 0.25,
+        "u_win_rank_of_N": 1,
+        "u_win_z_score": 38.27,
+        "caught_rank1": true,
+        "caught_top16": true
+      },
+      {
+        "top_K_modes": 2048,
+        "mode_fraction_of_N": 0.5,
+        "energy_captured_pct": 50.0,
+        "u_win_value": 0.5,
+        "u_win_rank_of_N": 1,
+        "u_win_z_score": 50.87,
+        "caught_rank1": true,
+        "caught_top16": true
+      },
+      {
+        "top_K_modes": 4096,
+        "mode_fraction_of_N": 1.0,
+        "energy_captured_pct": 100.0,
+        "u_win_value": 1.0,
+        "u_win_rank_of_N": 1,
+        "u_win_z_score": 63.99,
+        "caught_rank1": true,
+        "caught_top16": true
+      }
+    ],
+    "backward_feistel_inv_seam_meet": {
+      "meet_at_outer_r60_bwd_1": {
+        "steps_inverted_from_e61_seam": 1,
+        "block1_256bit_coherence": 1.0,
+        "background_mean_coherence": 0.875147,
+        "background_std_coherence": 0.022029,
+        "block1_mitm_z_score": 5.67,
+        "mitm_wave_fwht_m_eff": 1371.58,
+        "mitm_wave_fwht_k90": 1840,
+        "sparse_catch_sample": [
+          {
+            "top_K_modes": 16,
+            "mode_fraction_of_N": 0.0039,
+            "energy_captured_pct": 99.94,
+            "u_win_value": 0.88105,
+            "u_win_rank_of_N": 407,
+            "u_win_z_score": 1.33,
+            "caught_rank1": false,
+            "caught_top16": false
+          },
+          {
+            "top_K_modes": 64,
+            "mode_fraction_of_N": 0.0156,
+            "energy_captured_pct": 99.94,
+            "u_win_value": 0.88408,
+            "u_win_rank_of_N": 492,
+            "u_win_z_score": 1.16,
+            "caught_rank1": false,
+            "caught_top16": false
+          },
+          {
+            "top_K_modes": 256,
+            "mode_fraction_of_N": 0.0625,
+            "energy_captured_pct": 99.96,
+            "u_win_value": 0.90107,
+            "u_win_rank_of_N": 67,
+            "u_win_z_score": 2.08,
+            "caught_rank1": false,
+            "caught_top16": false
+          },
+          {
+            "top_K_modes": 1024,
+            "mode_fraction_of_N": 0.25,
+            "energy_captured_pct": 99.98,
+            "u_win_value": 0.95048,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 4.03,
+            "caught_rank1": true,
+            "caught_top16": true
+          },
+          {
+            "top_K_modes": 4096,
+            "mode_fraction_of_N": 1.0,
+            "energy_captured_pct": 100.0,
+            "u_win_value": 1.0,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 5.64,
+            "caught_rank1": true,
+            "caught_top16": true
+          }
+        ],
+        "blind_catch_sample": [
+          {
+            "blind_K_modes": 16,
+            "u_win_rank_of_N": 513,
+            "u_win_z_score": 1.29,
+            "caught_rank1": false
+          },
+          {
+            "blind_K_modes": 64,
+            "u_win_rank_of_N": 641,
+            "u_win_z_score": 0.97,
+            "caught_rank1": false
+          },
+          {
+            "blind_K_modes": 256,
+            "u_win_rank_of_N": 945,
+            "u_win_z_score": 0.7,
+            "caught_rank1": false
+          },
+          {
+            "blind_K_modes": 512,
+            "u_win_rank_of_N": 129,
+            "u_win_z_score": 1.79,
+            "caught_rank1": false
+          },
+          {
+            "blind_K_modes": 1024,
+            "u_win_rank_of_N": 117,
+            "u_win_z_score": 1.78,
+            "caught_rank1": false
+          },
+          {
+            "blind_K_modes": 2048,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 4.25,
+            "caught_rank1": true
+          },
+          {
+            "blind_K_modes": 4096,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 5.64,
+            "caught_rank1": true
+          }
+        ]
+      },
+      "meet_at_outer_r59_bwd_2": {
+        "steps_inverted_from_e61_seam": 2,
+        "block1_256bit_coherence": 1.0,
+        "background_mean_coherence": 0.702633,
+        "background_std_coherence": 0.059495,
+        "block1_mitm_z_score": 5.0,
+        "mitm_wave_fwht_m_eff": 1336.88,
+        "mitm_wave_fwht_k90": 1789,
+        "sparse_catch_sample": [
+          {
+            "top_K_modes": 16,
+            "mode_fraction_of_N": 0.0039,
+            "energy_captured_pct": 99.31,
+            "u_win_value": 0.71242,
+            "u_win_rank_of_N": 812,
+            "u_win_z_score": 0.83,
+            "caught_rank1": false,
+            "caught_top16": false
+          },
+          {
+            "top_K_modes": 64,
+            "mode_fraction_of_N": 0.0156,
+            "energy_captured_pct": 99.37,
+            "u_win_value": 0.71749,
+            "u_win_rank_of_N": 995,
+            "u_win_z_score": 0.72,
+            "caught_rank1": false,
+            "caught_top16": false
+          },
+          {
+            "top_K_modes": 256,
+            "mode_fraction_of_N": 0.0625,
+            "energy_captured_pct": 99.52,
+            "u_win_value": 0.78531,
+            "u_win_rank_of_N": 34,
+            "u_win_z_score": 2.42,
+            "caught_rank1": false,
+            "caught_top16": false
+          },
+          {
+            "top_K_modes": 1024,
+            "mode_fraction_of_N": 0.25,
+            "energy_captured_pct": 99.81,
+            "u_win_value": 0.89448,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 3.77,
+            "caught_rank1": true,
+            "caught_top16": true
+          },
+          {
+            "top_K_modes": 4096,
+            "mode_fraction_of_N": 1.0,
+            "energy_captured_pct": 100.0,
+            "u_win_value": 1.0,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 4.98,
+            "caught_rank1": true,
+            "caught_top16": true
+          }
+        ],
+        "blind_catch_sample": [
+          {
+            "blind_K_modes": 16,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 1.91,
+            "caught_rank1": true
+          },
+          {
+            "blind_K_modes": 64,
+            "u_win_rank_of_N": 577,
+            "u_win_z_score": 0.87,
+            "caught_rank1": false
+          },
+          {
+            "blind_K_modes": 256,
+            "u_win_rank_of_N": 481,
+            "u_win_z_score": 1.15,
+            "caught_rank1": false
+          },
+          {
+            "blind_K_modes": 512,
+            "u_win_rank_of_N": 441,
+            "u_win_z_score": 1.2,
+            "caught_rank1": false
+          },
+          {
+            "blind_K_modes": 1024,
+            "u_win_rank_of_N": 249,
+            "u_win_z_score": 1.48,
+            "caught_rank1": false
+          },
+          {
+            "blind_K_modes": 2048,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 3.62,
+            "caught_rank1": true
+          },
+          {
+            "blind_K_modes": 4096,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 4.98,
+            "caught_rank1": true
+          }
+        ]
+      },
+      "meet_at_outer_r58_bwd_3": {
+        "steps_inverted_from_e61_seam": 3,
+        "block1_256bit_coherence": 1.0,
+        "background_mean_coherence": 0.509573,
+        "background_std_coherence": 0.085962,
+        "block1_mitm_z_score": 5.71,
+        "mitm_wave_fwht_m_eff": 1347.26,
+        "mitm_wave_fwht_k90": 1823,
+        "sparse_catch_sample": [
+          {
+            "top_K_modes": 16,
+            "mode_fraction_of_N": 0.0039,
+            "energy_captured_pct": 97.32,
+            "u_win_value": 0.54808,
+            "u_win_rank_of_N": 54,
+            "u_win_z_score": 2.31,
+            "caught_rank1": false,
+            "caught_top16": false
+          },
+          {
+            "top_K_modes": 64,
+            "mode_fraction_of_N": 0.0156,
+            "energy_captured_pct": 97.55,
+            "u_win_value": 0.56896,
+            "u_win_rank_of_N": 103,
+            "u_win_z_score": 1.98,
+            "caught_rank1": false,
+            "caught_top16": false
+          },
+          {
+            "top_K_modes": 256,
+            "mode_fraction_of_N": 0.0625,
+            "energy_captured_pct": 98.13,
+            "u_win_value": 0.58618,
+            "u_win_rank_of_N": 243,
+            "u_win_z_score": 1.54,
+            "caught_rank1": false,
+            "caught_top16": false
+          },
+          {
+            "top_K_modes": 1024,
+            "mode_fraction_of_N": 0.25,
+            "energy_captured_pct": 99.24,
+            "u_win_value": 0.81298,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 4.12,
+            "caught_rank1": true,
+            "caught_top16": true
+          },
+          {
+            "top_K_modes": 4096,
+            "mode_fraction_of_N": 1.0,
+            "energy_captured_pct": 100.0,
+            "u_win_value": 1.0,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 5.68,
+            "caught_rank1": true,
+            "caught_top16": true
+          }
+        ],
+        "blind_catch_sample": [
+          {
+            "blind_K_modes": 16,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 1.78,
+            "caught_rank1": true
+          },
+          {
+            "blind_K_modes": 64,
+            "u_win_rank_of_N": 385,
+            "u_win_z_score": 1.15,
+            "caught_rank1": false
+          },
+          {
+            "blind_K_modes": 256,
+            "u_win_rank_of_N": 465,
+            "u_win_z_score": 1.17,
+            "caught_rank1": false
+          },
+          {
+            "blind_K_modes": 512,
+            "u_win_rank_of_N": 41,
+            "u_win_z_score": 2.31,
+            "caught_rank1": false
+          },
+          {
+            "blind_K_modes": 1024,
+            "u_win_rank_of_N": 25,
+            "u_win_z_score": 2.68,
+            "caught_rank1": false
+          },
+          {
+            "blind_K_modes": 2048,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 4.72,
+            "caught_rank1": true
+          },
+          {
+            "blind_K_modes": 4096,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 5.68,
+            "caught_rank1": true
+          }
+        ]
+      },
+      "meet_at_outer_r57_bwd_4": {
+        "steps_inverted_from_e61_seam": 4,
+        "block1_256bit_coherence": 1.0,
+        "background_mean_coherence": 0.258877,
+        "background_std_coherence": 0.092613,
+        "block1_mitm_z_score": 8.0,
+        "mitm_wave_fwht_m_eff": 1349.25,
+        "mitm_wave_fwht_k90": 1826,
+        "sparse_catch_sample": [
+          {
+            "top_K_modes": 16,
+            "mode_fraction_of_N": 0.0039,
+            "energy_captured_pct": 88.92,
+            "u_win_value": 0.29088,
+            "u_win_rank_of_N": 153,
+            "u_win_z_score": 1.81,
+            "caught_rank1": false,
+            "caught_top16": false
+          },
+          {
+            "top_K_modes": 64,
+            "mode_fraction_of_N": 0.0156,
+            "energy_captured_pct": 89.9,
+            "u_win_value": 0.34512,
+            "u_win_rank_of_N": 16,
+            "u_win_z_score": 2.66,
+            "caught_rank1": false,
+            "caught_top16": true
+          },
+          {
+            "top_K_modes": 256,
+            "mode_fraction_of_N": 0.0625,
+            "energy_captured_pct": 92.3,
+            "u_win_value": 0.39742,
+            "u_win_rank_of_N": 28,
+            "u_win_z_score": 2.58,
+            "caught_rank1": false,
+            "caught_top16": false
+          },
+          {
+            "top_K_modes": 1024,
+            "mode_fraction_of_N": 0.25,
+            "energy_captured_pct": 96.87,
+            "u_win_value": 0.76398,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 6.34,
+            "caught_rank1": true,
+            "caught_top16": true
+          },
+          {
+            "top_K_modes": 4096,
+            "mode_fraction_of_N": 1.0,
+            "energy_captured_pct": 100.0,
+            "u_win_value": 1.0,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 7.94,
+            "caught_rank1": true,
+            "caught_top16": true
+          }
+        ],
+        "blind_catch_sample": [
+          {
+            "blind_K_modes": 16,
+            "u_win_rank_of_N": 257,
+            "u_win_z_score": 1.77,
+            "caught_rank1": false
+          },
+          {
+            "blind_K_modes": 64,
+            "u_win_rank_of_N": 193,
+            "u_win_z_score": 1.59,
+            "caught_rank1": false
+          },
+          {
+            "blind_K_modes": 256,
+            "u_win_rank_of_N": 113,
+            "u_win_z_score": 1.99,
+            "caught_rank1": false
+          },
+          {
+            "blind_K_modes": 512,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 3.18,
+            "caught_rank1": true
+          },
+          {
+            "blind_K_modes": 1024,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 3.84,
+            "caught_rank1": true
+          },
+          {
+            "blind_K_modes": 2048,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 5.95,
+            "caught_rank1": true
+          },
+          {
+            "blind_K_modes": 4096,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 7.94,
+            "caught_rank1": true
+          }
+        ]
+      },
+      "meet_at_outer_r56_bwd_5": {
+        "steps_inverted_from_e61_seam": 5,
+        "block1_256bit_coherence": 1.0,
+        "background_mean_coherence": 0.13345,
+        "background_std_coherence": 0.087224,
+        "block1_mitm_z_score": 9.93,
+        "mitm_wave_fwht_m_eff": 1337.78,
+        "mitm_wave_fwht_k90": 1819,
+        "sparse_catch_sample": [
+          {
+            "top_K_modes": 16,
+            "mode_fraction_of_N": 0.0039,
+            "energy_captured_pct": 70.81,
+            "u_win_value": 0.16579,
+            "u_win_rank_of_N": 105,
+            "u_win_z_score": 1.85,
+            "caught_rank1": false,
+            "caught_top16": false
+          },
+          {
+            "top_K_modes": 64,
+            "mode_fraction_of_N": 0.0156,
+            "energy_captured_pct": 73.35,
+            "u_win_value": 0.23348,
+            "u_win_rank_of_N": 2,
+            "u_win_z_score": 3.24,
+            "caught_rank1": false,
+            "caught_top16": true
+          },
+          {
+            "top_K_modes": 256,
+            "mode_fraction_of_N": 0.0625,
+            "energy_captured_pct": 79.6,
+            "u_win_value": 0.37112,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 4.7,
+            "caught_rank1": true,
+            "caught_top16": true
+          },
+          {
+            "top_K_modes": 1024,
+            "mode_fraction_of_N": 0.25,
+            "energy_captured_pct": 91.75,
+            "u_win_value": 0.75001,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 8.18,
+            "caught_rank1": true,
+            "caught_top16": true
+          },
+          {
+            "top_K_modes": 4096,
+            "mode_fraction_of_N": 1.0,
+            "energy_captured_pct": 100.0,
+            "u_win_value": 1.0,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 9.82,
+            "caught_rank1": true,
+            "caught_top16": true
+          }
+        ],
+        "blind_catch_sample": [
+          {
+            "blind_K_modes": 16,
+            "u_win_rank_of_N": 513,
+            "u_win_z_score": 1.34,
+            "caught_rank1": false
+          },
+          {
+            "blind_K_modes": 64,
+            "u_win_rank_of_N": 129,
+            "u_win_z_score": 1.83,
+            "caught_rank1": false
+          },
+          {
+            "blind_K_modes": 256,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 2.81,
+            "caught_rank1": true
+          },
+          {
+            "blind_K_modes": 512,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 3.99,
+            "caught_rank1": true
+          },
+          {
+            "blind_K_modes": 1024,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 5.43,
+            "caught_rank1": true
+          },
+          {
+            "blind_K_modes": 2048,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 7.02,
+            "caught_rank1": true
+          },
+          {
+            "blind_K_modes": 4096,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 9.82,
+            "caught_rank1": true
+          }
+        ]
+      },
+      "meet_at_outer_r52_bwd_9": {
+        "steps_inverted_from_e61_seam": 9,
+        "block1_256bit_coherence": 1.0,
+        "background_mean_coherence": 0.001852,
+        "background_std_coherence": 0.061832,
+        "block1_mitm_z_score": 16.14,
+        "mitm_wave_fwht_m_eff": 1391.41,
+        "mitm_wave_fwht_k90": 1824,
+        "sparse_catch_sample": [
+          {
+            "top_K_modes": 16,
+            "mode_fraction_of_N": 0.0039,
+            "energy_captured_pct": 3.87,
+            "u_win_value": 0.04999,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 3.98,
+            "caught_rank1": true,
+            "caught_top16": true
+          },
+          {
+            "top_K_modes": 64,
+            "mode_fraction_of_N": 0.0156,
+            "energy_captured_pct": 11.69,
+            "u_win_value": 0.09176,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 4.21,
+            "caught_rank1": true,
+            "caught_top16": true
+          },
+          {
+            "top_K_modes": 256,
+            "mode_fraction_of_N": 0.0625,
+            "energy_captured_pct": 31.95,
+            "u_win_value": 0.32661,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 9.01,
+            "caught_rank1": true,
+            "caught_top16": true
+          },
+          {
+            "top_K_modes": 1024,
+            "mode_fraction_of_N": 0.25,
+            "energy_captured_pct": 72.03,
+            "u_win_value": 0.76385,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 14.08,
+            "caught_rank1": true,
+            "caught_top16": true
+          },
+          {
+            "top_K_modes": 4096,
+            "mode_fraction_of_N": 1.0,
+            "energy_captured_pct": 100.0,
+            "u_win_value": 1.0,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 15.65,
+            "caught_rank1": true,
+            "caught_top16": true
+          }
+        ],
+        "blind_catch_sample": [
+          {
+            "blind_K_modes": 16,
+            "u_win_rank_of_N": 3073,
+            "u_win_z_score": -1.07,
+            "caught_rank1": false
+          },
+          {
+            "blind_K_modes": 64,
+            "u_win_rank_of_N": 3073,
+            "u_win_z_score": -0.76,
+            "caught_rank1": false
+          },
+          {
+            "blind_K_modes": 256,
+            "u_win_rank_of_N": 321,
+            "u_win_z_score": 1.37,
+            "caught_rank1": false
+          },
+          {
+            "blind_K_modes": 512,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 3.75,
+            "caught_rank1": true
+          },
+          {
+            "blind_K_modes": 1024,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 6.46,
+            "caught_rank1": true
+          },
+          {
+            "blind_K_modes": 2048,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 10.31,
+            "caught_rank1": true
+          },
+          {
+            "blind_K_modes": 4096,
+            "u_win_rank_of_N": 1,
+            "u_win_z_score": 15.65,
+            "caught_rank1": true
+          }
+        ]
+      }
+    }
+  },
+  "exp4_crossover_summary": {
+    "tile_N": 4096,
+    "fwht_e_m_eff_progression": {
+      "after_r0_to_r2": 1.0,
+      "after_r3_step0": 1.0,
+      "after_r4_step1": 2.57,
+      "after_r5_step2": 67.67,
+      "after_r64_full_inner": 3851.16
+    },
+    "dft_a16e_e_m_eff_progression": {
+      "after_r0_to_r2": 1.0,
+      "after_r4_step1": 1.0,
+      "after_r5_step2": 13.22,
+      "after_r64_full_inner": 2034.66
+    },
+    "random_white_noise_expected_m_eff_N4096": 2048.0
+  }
+}

@@ -1,0 +1,298 @@
+{
+  "schema": "colony.particleaccelerator.arx-interior-quotient-search.v1",
+  "timestamp_utc": "2026-12-04T20:38:32Z",
+  "elapsed_s": 2.958,
+  "reference_block": "Bitcoin Block 1 (nonce 2573394689)",
+  "exp1_residue_ring_lifts_rounds_5_to_63": {
+    "sample_count": 16384,
+    "moduli_quotient_tests": {
+      "mod_2": {
+        "max_entropy_bits": 1.0,
+        "unconditional_H_r6_mm": 1.0,
+        "conditional_H_r6_given_r5_mm": 1.0,
+        "bias_corrected_MI_r5_to_r6_bits": 0.0,
+        "conditional_H_r7_given_r5_mm": 1.0,
+        "quotient_invariance_found": false
+      },
+      "mod_3": {
+        "max_entropy_bits": 1.585,
+        "unconditional_H_r6_mm": 1.5848,
+        "conditional_H_r6_given_r5_mm": 1.5843,
+        "bias_corrected_MI_r5_to_r6_bits": 0.0005,
+        "conditional_H_r7_given_r5_mm": 1.585,
+        "quotient_invariance_found": false
+      },
+      "mod_4": {
+        "max_entropy_bits": 2.0,
+        "unconditional_H_r6_mm": 2.0,
+        "conditional_H_r6_given_r5_mm": 2.0,
+        "bias_corrected_MI_r5_to_r6_bits": 0.0,
+        "conditional_H_r7_given_r5_mm": 1.9995,
+        "quotient_invariance_found": false
+      },
+      "mod_5": {
+        "max_entropy_bits": 2.3219,
+        "unconditional_H_r6_mm": 2.3219,
+        "conditional_H_r6_given_r5_mm": 2.3215,
+        "bias_corrected_MI_r5_to_r6_bits": 0.0003,
+        "conditional_H_r7_given_r5_mm": 2.3217,
+        "quotient_invariance_found": false
+      },
+      "mod_7": {
+        "max_entropy_bits": 2.8074,
+        "unconditional_H_r6_mm": 2.8074,
+        "conditional_H_r6_given_r5_mm": 2.8074,
+        "bias_corrected_MI_r5_to_r6_bits": 0.0,
+        "conditional_H_r7_given_r5_mm": 2.8074,
+        "quotient_invariance_found": false
+      },
+      "mod_8": {
+        "max_entropy_bits": 3.0,
+        "unconditional_H_r6_mm": 3.0,
+        "conditional_H_r6_given_r5_mm": 3.0,
+        "bias_corrected_MI_r5_to_r6_bits": 0.0,
+        "conditional_H_r7_given_r5_mm": 2.9994,
+        "quotient_invariance_found": false
+      },
+      "mod_12": {
+        "max_entropy_bits": 3.585,
+        "unconditional_H_r6_mm": 3.5849,
+        "conditional_H_r6_given_r5_mm": 3.585,
+        "bias_corrected_MI_r5_to_r6_bits": 0.0,
+        "conditional_H_r7_given_r5_mm": 3.5784,
+        "quotient_invariance_found": false
+      },
+      "mod_15": {
+        "max_entropy_bits": 3.9069,
+        "unconditional_H_r6_mm": 3.9068,
+        "conditional_H_r6_given_r5_mm": 3.8956,
+        "bias_corrected_MI_r5_to_r6_bits": 0.0112,
+        "conditional_H_r7_given_r5_mm": 3.8946,
+        "quotient_invariance_found": false
+      },
+      "mod_16": {
+        "max_entropy_bits": 4.0,
+        "unconditional_H_r6_mm": 4.0,
+        "conditional_H_r6_given_r5_mm": 3.9967,
+        "bias_corrected_MI_r5_to_r6_bits": 0.0033,
+        "conditional_H_r7_given_r5_mm": 3.9894,
+        "quotient_invariance_found": false
+      },
+      "mod_17": {
+        "max_entropy_bits": 4.0875,
+        "unconditional_H_r6_mm": 4.0874,
+        "conditional_H_r6_given_r5_mm": 4.0632,
+        "bias_corrected_MI_r5_to_r6_bits": 0.0242,
+        "conditional_H_r7_given_r5_mm": 4.0542,
+        "quotient_invariance_found": false
+      }
+    },
+    "twoadic_up_vs_down_interlock": {
+      "cut_2p1": {
+        "low_bits_retained": 1,
+        "high_bits_remaining": 31,
+        "high_bits_leaked_down_via_Sigma0": 3,
+        "high_bits_leaked_down_via_Sigma1": 3,
+        "high_bits_leaked_union": 6,
+        "fraction_of_high_bits_leaked_in_1_round": 0.1935
+      },
+      "cut_2p2": {
+        "low_bits_retained": 2,
+        "high_bits_remaining": 30,
+        "high_bits_leaked_down_via_Sigma0": 6,
+        "high_bits_leaked_down_via_Sigma1": 6,
+        "high_bits_leaked_union": 12,
+        "fraction_of_high_bits_leaked_in_1_round": 0.4
+      },
+      "cut_2p4": {
+        "low_bits_retained": 4,
+        "high_bits_remaining": 28,
+        "high_bits_leaked_down_via_Sigma0": 10,
+        "high_bits_leaked_down_via_Sigma1": 12,
+        "high_bits_leaked_union": 19,
+        "fraction_of_high_bits_leaked_in_1_round": 0.6786
+      },
+      "cut_2p8": {
+        "low_bits_retained": 8,
+        "high_bits_remaining": 24,
+        "high_bits_leaked_down_via_Sigma0": 18,
+        "high_bits_leaked_down_via_Sigma1": 18,
+        "high_bits_leaked_union": 23,
+        "fraction_of_high_bits_leaked_in_1_round": 0.9583
+      },
+      "cut_2p12": {
+        "low_bits_retained": 12,
+        "high_bits_remaining": 20,
+        "high_bits_leaked_down_via_Sigma0": 20,
+        "high_bits_leaked_down_via_Sigma1": 18,
+        "high_bits_leaked_union": 20,
+        "fraction_of_high_bits_leaked_in_1_round": 1.0
+      },
+      "cut_2p16": {
+        "low_bits_retained": 16,
+        "high_bits_remaining": 16,
+        "high_bits_leaked_down_via_Sigma0": 16,
+        "high_bits_leaked_down_via_Sigma1": 16,
+        "high_bits_leaked_union": 16,
+        "fraction_of_high_bits_leaked_in_1_round": 1.0
+      },
+      "cut_2p24": {
+        "low_bits_retained": 24,
+        "high_bits_remaining": 8,
+        "high_bits_leaked_down_via_Sigma0": 8,
+        "high_bits_leaked_down_via_Sigma1": 8,
+        "high_bits_leaked_union": 8,
+        "fraction_of_high_bits_leaked_in_1_round": 1.0
+      },
+      "cut_2p30": {
+        "low_bits_retained": 30,
+        "high_bits_remaining": 2,
+        "high_bits_leaked_down_via_Sigma0": 2,
+        "high_bits_leaked_down_via_Sigma1": 2,
+        "high_bits_leaked_union": 2,
+        "fraction_of_high_bits_leaked_in_1_round": 1.0
+      }
+    }
+  },
+  "exp2_theorem_a10_carry_trit_csa_rewrite": {
+    "bit_exact_verified_64_nonces_mismatches": 0,
+    "block1_verified": true,
+    "standard_round_cpas_with_wk_folded": 6,
+    "standard_round_serial_cpa_depth": 4,
+    "a10_csa_round_cpas": 3,
+    "a10_csa_round_parallel_cpa_depth": 1,
+    "a10_csa_round_depth1_compressors": 4,
+    "critical_path_carry_depth_reduction_x": 3.82,
+    "per_round_toffoli_reduction_pct": 16.14,
+    "gpu_tradeoff_note": "On 32-bit CMOS GPU ALUs, native IADD3 executes 3-operand carry propagation in 1 hardware cycle (matching 1 LOP3), so CSA raises GPU instruction count (+4 LOP3 per round) while cutting physical carry-chain depth 3.82x and reversible Toffoli gates 10.83% on hardware resonators / ASICs.",
+    "reversible_netlist_toffolis_before": 131832,
+    "reversible_netlist_toffolis_after_a10_csa": 117558,
+    "sapphire_1L_th_per_j_before": 88.75,
+    "sapphire_1L_th_per_j_after_a10_csa": 99.53
+  },
+  "exp3_cross_round_a_chain_elimination": {
+    "exact_e_elimination_verified_all_64_rounds": true,
+    "identity": "e_{t+1} == a_{t+1} - (Sigma0(a_t) + Maj(a_t, a_{t-1}, a_{t-2}) - a_{t-3}) mod 2^32",
+    "independent_32bit_state_words_before": 8,
+    "scalar_recurrence_order_in_a_alone": 8,
+    "eliminates_t1_between_a_and_e": true,
+    "net_gpu_op_savings_interior": 0,
+    "explanation": "Eliminating e reduces SHA-256 to a single 8th-order scalar recurrence in {a_t} (proving e_t carries zero extra independent entropy once 4 prior a-words are retained), while keeping identical total ARX operations because S0(a)+Maj(a,b,c) must still be evaluated once per round."
+  },
+  "exp4_multiheader_N16_ordered_carry_frontiers": {
+    "headers_N": 16,
+    "naive_joint_carry_states": 65536,
+    "frontiers_thm1_exact_ceiling_m_plus_1": 17,
+    "measured_mean_q_across_rounds_5_to_63": {
+      "cut_bit_4": {
+        "mean_q": 10.458,
+        "max_q": 14,
+        "min_q": 7,
+        "compression_vs_2p16": 6266.8
+      },
+      "cut_bit_8": {
+        "mean_q": 16.424,
+        "max_q": 17,
+        "min_q": 15,
+        "compression_vs_2p16": 3990.3
+      },
+      "cut_bit_16": {
+        "mean_q": 16.983,
+        "max_q": 17,
+        "min_q": 16,
+        "compression_vs_2p16": 3858.9
+      },
+      "cut_bit_24": {
+        "mean_q": 17.0,
+        "max_q": 17,
+        "min_q": 17,
+        "compression_vs_2p16": 3855.1
+      }
+    },
+    "mean_same_carry_pair_fraction_at_bit16": 0.6651,
+    "midstate_hamming_distance_across_120_bip320_pairs": {
+      "min_bits_of_256": 103,
+      "mean_bits_of_256": 127.78,
+      "max_bits_of_256": 152
+    }
+  },
+  "exp5_bidirectional_feather_interlock_geometry": {
+    "golden_ratio_phi": 1.618034,
+    "golden_ratio_log2_bits_per_bit": 0.694242,
+    "affine_fibers_fibonacci_ceiling_F33": 3524578,
+    "affine_fibers_F33_32nd_root": 1.601759,
+    "interior_rounds_5_to_63_delta_signatures": {
+      "min_cells": 23399,
+      "median_cells": 244997,
+      "max_cells": 897205,
+      "min_growth_root": 1.369422,
+      "mean_growth_root": 1.46717,
+      "max_growth_root": 1.534715,
+      "mean_branching_bits_per_bit": 0.553036,
+      "ratio_mean_root_to_phi": 0.906761,
+      "ratio_max_root_to_phi": 0.948506
+    },
+    "empirical_carry_flux_rounds_5_to_63": {
+      "two_operand_upward_carry_prob": 0.48278,
+      "four_operand_T1_mean_carry_flux_per_bit": 1.46528,
+      "four_operand_T1_carry_flux_vs_phi_minus_1_and_3_over_2": {
+        "measured_T1_carry_flux": 1.46528,
+        "aquarius_3_to_2_ratio": 1.5,
+        "golden_ratio_phi": 1.61803
+      }
+    },
+    "torus_rotation_spacing_vs_golden_cut": {
+      "golden_circle_32_over_phi2": 12.223,
+      "golden_circle_32_over_phi": 19.777,
+      "Sigma0_circular_gaps": [
+        11,
+        9,
+        12
+      ],
+      "Sigma1_circular_gaps": [
+        5,
+        14,
+        13
+      ],
+      "all_gaps_coprime_to_32_count": 4
+    },
+    "bidirectional_interlock_spectral_rigidity": {
+      "subdominant_eigenvalue_lambda2": 0.404072,
+      "spectral_gap_1_minus_lambda2": 0.595928,
+      "mixing_horizon_by_round": {
+        "round_1": {
+          "tv_distance_to_uniform": 0.479078,
+          "active_bit_support_of_32": 25
+        },
+        "round_2": {
+          "tv_distance_to_uniform": 0.166947,
+          "active_bit_support_of_32": 32
+        },
+        "round_3": {
+          "tv_distance_to_uniform": 0.081517,
+          "active_bit_support_of_32": 32
+        },
+        "round_4": {
+          "tv_distance_to_uniform": 0.049421,
+          "active_bit_support_of_32": 32
+        },
+        "round_5": {
+          "tv_distance_to_uniform": 0.038546,
+          "active_bit_support_of_32": 32
+        },
+        "round_6": {
+          "tv_distance_to_uniform": 0.036066,
+          "active_bit_support_of_32": 32
+        },
+        "round_7": {
+          "tv_distance_to_uniform": 0.036798,
+          "active_bit_support_of_32": 32
+        },
+        "round_8": {
+          "tv_distance_to_uniform": 0.0375,
+          "active_bit_support_of_32": 32
+        }
+      }
+    }
+  }
+}

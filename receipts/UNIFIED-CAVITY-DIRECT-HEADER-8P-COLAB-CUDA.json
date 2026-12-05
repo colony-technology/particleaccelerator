@@ -1,0 +1,183 @@
+{
+  "schema": "colony.particleaccelerator.unified-cavity-fused-colab-cuda.v1",
+  "timestamp_utc": "2026-12-04T23:02:24Z",
+  "gpu_smi": "NVIDIA L4, 23034 MiB, 8.9, 72.00 W",
+  "ptxas_log": "ptxas info    : 0 bytes gmem, 1792 bytes cmem[3]\nptxas info    : Compiling entry function '_ZN49_GLOBAL__N__3f643167_20_pa_unified_cavity_cu_main30kernel_cavity_fused_stacked_cuEPNS_17SoftspaceParticleEPKmPKNS_10ChebEntryHES6_PNS_13AuditCountersEPNS_10HitUnifiedE' for 'sm_89'\nptxas info    : Function properties for _ZN49_GLOBAL__N__3f643167_20_pa_unified_cavity_cu_main30kernel_cavity_fused_stacked_cuEPNS_17SoftspaceParticleEPKmPKNS_10ChebEntryHES6_PNS_13AuditCountersEPNS_10HitUnifiedE\n    32 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 94 registers, used 1 barriers, 32 bytes cumulative stack size, 31744 bytes smem, 400 bytes cmem[0], 8 bytes cmem[2]\nptxas info    : Compile time = 515.681 ms\nptxas info    : Compiling entry function '_ZN49_GLOBAL__N__3f643167_20_pa_unified_cavity_cu_main29kernel_cavity_prepare_tau0_cuEPNS_17SoftspaceParticleEPmPKNS_10ChebEntryHE' for 'sm_89'\nptxas info    : Function properties for _ZN49_GLOBAL__N__3f643167_20_pa_unified_cavity_cu_main29kernel_cavity_prepare_tau0_cuEPNS_17SoftspaceParticleEPmPKNS_10ChebEntryHE\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 40 registers, used 1 barriers, 16384 bytes smem, 376 bytes cmem[0], 8 bytes cmem[2]\nptxas info    : Compile time = 91.833 ms",
+  "idle_watts": 12.88,
+  "gate1_4m_cavities_stacked_d32_n16": {
+    "engine": "pa_unified_cavity_direct_header_8p_cuda",
+    "device": "NVIDIA L4",
+    "sm_count": 58,
+    "particles_per_cavity": 8,
+    "cavity_bytes": 128,
+    "binary_bits_encoded_per_cavity": 448,
+    "dead_padding_bits_in_vram": 0,
+    "vram_total_gib": 22.0343,
+    "particle_bag_gib": 0.5,
+    "total_allocated_gib": 0.5312,
+    "cavities": 4194304,
+    "stacked_depth_D": 32,
+    "shared_headers_N": 16,
+    "candidates_per_cavity": 512,
+    "total_reversible_candidates": 2147483648,
+    "total_particles": 33554432,
+    "total_lossless_pass_h_bits": 1932200000.0,
+    "a17_harmonic_transitions": 1.0737e+24,
+    "prepare_tau0_ms": 2.3276,
+    "measured_pass_h_vram_roundtrip_only_ms": 4.5885,
+    "fused_onchip_pass_ms": 1453.2423,
+    "wall_ms": 1453.2619,
+    "reversible_cavity_mh_per_s": 1477.7189,
+    "reversible_cavity_gh_per_s": 1.4777,
+    "forward_equiv_gh_per_s": 2.9554,
+    "pass_h_vram_bytes_per_candidate": 0.5,
+    "pass_h_vram_byte_traffic_vs_unfused_pct": 0.0744,
+    "pass_h_vram_time_share_pct": 0.3157,
+    "pass_h_decode_errors": 0,
+    "state_uncompute_errors": 0,
+    "coord_ieee754_restore_errors": 0,
+    "interior_bits_erased": 0,
+    "sapphire_1L_a10_csa_spine_th_per_j": 99.5253,
+    "sapphire_1L_8cell_cavities_per_litre": 33500000000.0,
+    "hits": [
+      {
+        "version_idx": 0,
+        "nonce": 2573394689,
+        "hash_be_hex": "00000000839a8e6886ab5951d76f411475428afc90947ee320161bbf18eb6048",
+        "header_hex": "010000006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001d01e36299"
+      },
+      {
+        "version_idx": 7,
+        "nonce": 2600516754,
+        "hash_be_hex": "0000000043e4f9d6dc7e84065fec2813637ecd3a6d26ebec5380ff9f9976639a",
+        "header_hex": "01e000006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001d92bc009b"
+      }
+    ],
+    "nvml_samples": 27,
+    "nvml_avg_watts": 43.94,
+    "nvml_fused_joules": 63.856,
+    "gross_joules_per_reversible_gh": 29.7353,
+    "cpu_mismatches": 0
+  },
+  "gate2_full_vram_88pct_stacked_n16": {
+    "engine": "pa_unified_cavity_direct_header_8p_cuda",
+    "device": "NVIDIA L4",
+    "sm_count": 58,
+    "particles_per_cavity": 8,
+    "cavity_bytes": 128,
+    "binary_bits_encoded_per_cavity": 448,
+    "dead_padding_bits_in_vram": 0,
+    "vram_total_gib": 22.0343,
+    "particle_bag_gib": 18.0927,
+    "total_allocated_gib": 19.2234,
+    "cavities": 151772160,
+    "stacked_depth_D": 19,
+    "shared_headers_N": 16,
+    "candidates_per_cavity": 304,
+    "total_reversible_candidates": 46138736640,
+    "total_particles": 1214177280,
+    "total_lossless_pass_h_bits": 69918000000.0,
+    "a17_harmonic_transitions": 2.3069e+25,
+    "prepare_tau0_ms": 84.8947,
+    "measured_pass_h_vram_roundtrip_only_ms": 159.5658,
+    "fused_onchip_pass_ms": 31815.8633,
+    "wall_ms": 31815.8543,
+    "reversible_cavity_mh_per_s": 1450.1803,
+    "reversible_cavity_gh_per_s": 1.4502,
+    "forward_equiv_gh_per_s": 2.9004,
+    "pass_h_vram_bytes_per_candidate": 0.8421,
+    "pass_h_vram_byte_traffic_vs_unfused_pct": 0.1253,
+    "pass_h_vram_time_share_pct": 0.5015,
+    "pass_h_decode_errors": 0,
+    "state_uncompute_errors": 0,
+    "coord_ieee754_restore_errors": 0,
+    "interior_bits_erased": 0,
+    "sapphire_1L_a10_csa_spine_th_per_j": 99.5253,
+    "sapphire_1L_8cell_cavities_per_litre": 33500000000.0,
+    "hits": [
+      {
+        "version_idx": 0,
+        "nonce": 2573394689,
+        "hash_be_hex": "00000000839a8e6886ab5951d76f411475428afc90947ee320161bbf18eb6048",
+        "header_hex": "010000006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001d01e36299"
+      },
+      {
+        "version_idx": 7,
+        "nonce": 2600516754,
+        "hash_be_hex": "0000000043e4f9d6dc7e84065fec2813637ecd3a6d26ebec5380ff9f9976639a",
+        "header_hex": "01e000006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001d92bc009b"
+      },
+      {
+        "version_idx": 7,
+        "nonce": 3104449332,
+        "hash_be_hex": "000000002ec8f1b2f0e66950ed22ebdded1d664fe0c27a6ef0240627ec45c8da",
+        "header_hex": "01e000006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001d34230ab9"
+      },
+      {
+        "version_idx": 9,
+        "nonce": 3258847405,
+        "hash_be_hex": "000000009ef930ff761ac44ca9afb9edce6b99cd76a6428cfededcd0af56b3f2",
+        "header_hex": "012001006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001dad103ec2"
+      },
+      {
+        "version_idx": 10,
+        "nonce": 3483166847,
+        "hash_be_hex": "00000000fcd2dca34ad530b0f0990362dcbd6be8cb729c042536f1c903ad0cd3",
+        "header_hex": "014001006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001d7fe89ccf"
+      },
+      {
+        "version_idx": 11,
+        "nonce": 3579214434,
+        "hash_be_hex": "000000009d99a87102ee486319bf3f48a1ce110f1fee962cfbbfc491dc847283",
+        "header_hex": "016001006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001d627a56d5"
+      },
+      {
+        "version_idx": 6,
+        "nonce": 4086559701,
+        "hash_be_hex": "00000000957da2041d48a5ba2e2602bb96ad702f8fd683ee7fe9995e7c612a57",
+        "header_hex": "01c000006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001dd5f393f3"
+      },
+      {
+        "version_idx": 13,
+        "nonce": 83906930,
+        "hash_be_hex": "000000009ab80bb9d746239a0ba1d22e4fce425b52e384fd7bc3d054e983f52a",
+        "header_hex": "01a001006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001d72510005"
+      },
+      {
+        "version_idx": 0,
+        "nonce": 162638583,
+        "hash_be_hex": "0000000054e8bfe2caee717a46be7d51c107bd9b73bffe7e867c4d9dcd9059a6",
+        "header_hex": "010000006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001df7aab109"
+      },
+      {
+        "version_idx": 1,
+        "nonce": 419137262,
+        "hash_be_hex": "00000000e540a58c8aa9c028bc393a727a5c0046a935fb83fc61b1985d1b44a9",
+        "header_hex": "012000006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001dee86fb18"
+      },
+      {
+        "version_idx": 13,
+        "nonce": 435229772,
+        "hash_be_hex": "00000000a81280fc33ff946ab5acc587c461377e1b4a20fc6674ed4669e302e8",
+        "header_hex": "01a001006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001d4c14f119"
+      },
+      {
+        "version_idx": 3,
+        "nonce": 611888096,
+        "hash_be_hex": "0000000080d22c6b1a3ab5238667bb91151978ec90f87964c14d0e064aebbbdc",
+        "header_hex": "016000006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001de0ab7824"
+      },
+      {
+        "version_idx": 14,
+        "nonce": 678089413,
+        "hash_be_hex": "00000000307275d75b27f9abed8305ee67f971e836635ea7fd92d3ed6b1332bd",
+        "header_hex": "01c001006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001dc5d26a28"
+      }
+    ],
+    "nvml_samples": 499,
+    "nvml_avg_watts": 71.76,
+    "nvml_fused_joules": 2283.0624,
+    "gross_joules_per_reversible_gh": 49.4826,
+    "cpu_mismatches": 0
+  }
+}

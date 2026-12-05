@@ -1,0 +1,475 @@
+{
+  "schema": "colony.particleaccelerator.arx-quotient-search-r5-63.v1",
+  "timestamp_utc": "2026-12-04T20:36:29Z",
+  "elapsed_s": 1.444,
+  "geometric_constant": {
+    "name": "golden_ratio_phi",
+    "phi": 1.61803398875,
+    "log2_phi_carry_entropy_ceiling": 0.6942419136,
+    "fibonacci_F33_carry_bound": 3524578,
+    "golden_step_inv1_hex": "0x9e3779b9",
+    "golden_step_inv2_hex": "0x61c88647"
+  },
+  "test1_residue_ring_lifts_and_phi_carry_law": {
+    "rotation_invariant_divisors_of_2p32m1": {
+      "3": {
+        "divides_2p32_minus_1": true,
+        "exact_zero_wrap_rotation": true,
+        "sigma0_ring_coeff_mod_m": 1,
+        "sigma1_ring_coeff_mod_m": 2
+      },
+      "5": {
+        "divides_2p32_minus_1": true,
+        "exact_zero_wrap_rotation": true,
+        "sigma0_ring_coeff_mod_m": 1,
+        "sigma1_ring_coeff_mod_m": 4
+      },
+      "15": {
+        "divides_2p32_minus_1": true,
+        "exact_zero_wrap_rotation": true,
+        "sigma0_ring_coeff_mod_m": 1,
+        "sigma1_ring_coeff_mod_m": 14
+      },
+      "17": {
+        "divides_2p32_minus_1": true,
+        "exact_zero_wrap_rotation": true,
+        "sigma0_ring_coeff_mod_m": 8,
+        "sigma1_ring_coeff_mod_m": 11
+      },
+      "51": {
+        "divides_2p32_minus_1": true,
+        "exact_zero_wrap_rotation": true,
+        "sigma0_ring_coeff_mod_m": 25,
+        "sigma1_ring_coeff_mod_m": 11
+      },
+      "85": {
+        "divides_2p32_minus_1": true,
+        "exact_zero_wrap_rotation": true,
+        "sigma0_ring_coeff_mod_m": 76,
+        "sigma1_ring_coeff_mod_m": 79
+      },
+      "255": {
+        "divides_2p32_minus_1": true,
+        "exact_zero_wrap_rotation": true,
+        "sigma0_ring_coeff_mod_m": 76,
+        "sigma1_ring_coeff_mod_m": 164
+      }
+    },
+    "residue_ring_quotient_audit_r5_63": {
+      "m3_trit_F4": {
+        "modulus": 3,
+        "divides_2p32_minus_1": true,
+        "max_marginal_bias_r5_63": 0.03971,
+        "max_bias_round": 52,
+        "min_cond_entropy_ratio_r5_63": 0.9898,
+        "min_cond_round": 23,
+        "mean_cond_entropy_ratio_r5_63": 0.9972
+      },
+      "m5_Zphi_F5": {
+        "modulus": 5,
+        "divides_2p32_minus_1": true,
+        "max_marginal_bias_r5_63": 0.03535,
+        "max_bias_round": 26,
+        "min_cond_entropy_ratio_r5_63": 0.9881,
+        "min_cond_round": 47,
+        "mean_cond_entropy_ratio_r5_63": 0.9942
+      },
+      "m8_F6": {
+        "modulus": 8,
+        "divides_2p32_minus_1": false,
+        "max_marginal_bias_r5_63": 0.03516,
+        "max_bias_round": 23,
+        "min_cond_entropy_ratio_r5_63": 0.9791,
+        "min_cond_round": 9,
+        "mean_cond_entropy_ratio_r5_63": 0.9869
+      },
+      "m13_F7": {
+        "modulus": 13,
+        "divides_2p32_minus_1": false,
+        "max_marginal_bias_r5_63": 0.02757,
+        "max_bias_round": 12,
+        "min_cond_entropy_ratio_r5_63": 0.9586,
+        "min_cond_round": 58,
+        "mean_cond_entropy_ratio_r5_63": 0.9702
+      },
+      "m15_3x5": {
+        "modulus": 15,
+        "divides_2p32_minus_1": true,
+        "max_marginal_bias_r5_63": 0.03001,
+        "max_bias_round": 34,
+        "min_cond_entropy_ratio_r5_63": 0.9492,
+        "min_cond_round": 26,
+        "mean_cond_entropy_ratio_r5_63": 0.9601
+      },
+      "m17_Fermat": {
+        "modulus": 17,
+        "divides_2p32_minus_1": true,
+        "max_marginal_bias_r5_63": 0.02614,
+        "max_bias_round": 20,
+        "min_cond_entropy_ratio_r5_63": 0.9365,
+        "min_cond_round": 17,
+        "mean_cond_entropy_ratio_r5_63": 0.9488
+      },
+      "m21_F8": {
+        "modulus": 21,
+        "divides_2p32_minus_1": false,
+        "max_marginal_bias_r5_63": 0.02223,
+        "max_bias_round": 20,
+        "min_cond_entropy_ratio_r5_63": 0.911,
+        "min_cond_round": 8,
+        "mean_cond_entropy_ratio_r5_63": 0.924
+      },
+      "m34_F9": {
+        "modulus": 34,
+        "divides_2p32_minus_1": false,
+        "max_marginal_bias_r5_63": 0.01649,
+        "max_bias_round": 24,
+        "min_cond_entropy_ratio_r5_63": 0.8107,
+        "min_cond_round": 17,
+        "mean_cond_entropy_ratio_r5_63": 0.8236
+      },
+      "m55_F10": {
+        "modulus": 55,
+        "divides_2p32_minus_1": false,
+        "max_marginal_bias_r5_63": 0.01795,
+        "max_bias_round": 10,
+        "min_cond_entropy_ratio_r5_63": 0.6734,
+        "min_cond_round": 18,
+        "mean_cond_entropy_ratio_r5_63": 0.681
+      },
+      "m89_F11": {
+        "modulus": 89,
+        "divides_2p32_minus_1": false,
+        "max_marginal_bias_r5_63": 0.01318,
+        "max_bias_round": 31,
+        "min_cond_entropy_ratio_r5_63": 0.5286,
+        "min_cond_round": 5,
+        "mean_cond_entropy_ratio_r5_63": 0.5348
+      }
+    },
+    "cross_branch_phi_carry_spectrum_r5_63": {
+      "rounds_measured": 59,
+      "min_cells_round": {
+        "round": 29,
+        "D_r_hex": "0x8d03b0e0",
+        "affine_carry_cells": 23399,
+        "effective_bits": 14.514,
+        "rate_bits_per_bit": 0.45357,
+        "compression_vs_2p32_x": 183553.5
+      },
+      "max_cells_round": {
+        "round": 11,
+        "D_r_hex": "0x15d4bb1b",
+        "affine_carry_cells": 897205,
+        "effective_bits": 19.775,
+        "rate_bits_per_bit": 0.61797,
+        "compression_vs_2p32_x": 4787.1
+      },
+      "geometric_mean_affine_cells": 210547.7,
+      "mean_bits_per_bit_rate": 0.55262,
+      "theoretical_phi_ceiling_rate": 0.69424,
+      "mean_compression_vs_2p32_x": 20399.0,
+      "sample_rounds": [
+        {
+          "round": 5,
+          "D_r_hex": "0x3e92261c",
+          "affine_carry_cells": 140336,
+          "effective_bits": 17.099,
+          "rate_bits_per_bit": 0.53433,
+          "compression_vs_2p32_x": 30604.9
+        },
+        {
+          "round": 10,
+          "D_r_hex": "0x0985404e",
+          "affine_carry_cells": 110931,
+          "effective_bits": 16.759,
+          "rate_bits_per_bit": 0.52373,
+          "compression_vs_2p32_x": 38717.5
+        },
+        {
+          "round": 16,
+          "D_r_hex": "0x192c19a5",
+          "affine_carry_cells": 651786,
+          "effective_bits": 19.314,
+          "rate_bits_per_bit": 0.60356,
+          "compression_vs_2p32_x": 6589.5
+        },
+        {
+          "round": 24,
+          "D_r_hex": "0xb81e3347",
+          "affine_carry_cells": 228016,
+          "effective_bits": 17.799,
+          "rate_bits_per_bit": 0.55621,
+          "compression_vs_2p32_x": 18836.3
+        },
+        {
+          "round": 32,
+          "D_r_hex": "0x589dd93f",
+          "affine_carry_cells": 325523,
+          "effective_bits": 18.312,
+          "rate_bits_per_bit": 0.57226,
+          "compression_vs_2p32_x": 13194.1
+        },
+        {
+          "round": 48,
+          "D_r_hex": "0xb2211fea",
+          "affine_carry_cells": 78511,
+          "effective_bits": 16.261,
+          "rate_bits_per_bit": 0.50814,
+          "compression_vs_2p32_x": 54705.3
+        },
+        {
+          "round": 56,
+          "D_r_hex": "0x3a9be07b",
+          "affine_carry_cells": 184723,
+          "effective_bits": 17.495,
+          "rate_bits_per_bit": 0.54672,
+          "compression_vs_2p32_x": 23250.9
+        },
+        {
+          "round": 63,
+          "D_r_hex": "0xd603b14d",
+          "affine_carry_cells": 324742,
+          "effective_bits": 18.309,
+          "rate_bits_per_bit": 0.57215,
+          "compression_vs_2p32_x": 13225.8
+        }
+      ]
+    },
+    "sequential_vs_golden_angle_traversal": {
+      "sequential_step_1": {
+        "mean_state_hd_64b_r5_63": 31.9766,
+        "mean_carry_toggles_32b_r5_63": 15.0742,
+        "r5_state_hd_64b": 31.4438,
+        "r6_state_hd_64b": 32.1642,
+        "r63_state_hd_64b": 31.9775
+      },
+      "golden_phi_inv1_0x9e3779b9": {
+        "mean_state_hd_64b_r5_63": 32.0148,
+        "mean_carry_toggles_32b_r5_63": 15.2072,
+        "r5_state_hd_64b": 31.9267,
+        "r6_state_hd_64b": 32.1359,
+        "r63_state_hd_64b": 32.1222
+      },
+      "golden_phi_inv2_0x61c88647": {
+        "mean_state_hd_64b_r5_63": 31.9824,
+        "mean_carry_toggles_32b_r5_63": 15.1919,
+        "r5_state_hd_64b": 32.1848,
+        "r6_state_hd_64b": 32.0381,
+        "r63_state_hd_64b": 31.8612
+      }
+    }
+  },
+  "test2_theorem_a10_carry_trit_rewrites": {
+    "block1_exact_hash_match": true,
+    "extra_64_nonce_hashlib_mismatches": 0,
+    "standard_cpas_per_round": 7,
+    "a10_carry_trit_cpas_per_round": 2,
+    "a10_carry_trit_csas_per_round": 5,
+    "cpa_reduction_factor": 3.5,
+    "round_adder_toffolis_standard": 434,
+    "round_adder_toffolis_a10_csa": 284,
+    "round_adder_toffoli_saving_pct": 34.56,
+    "reversible_sha256d_toffolis_baseline": 131832,
+    "reversible_sha256d_toffolis_with_a10_csa": 113682,
+    "sapphire_1L_baseline_th_per_j": 88.75,
+    "sapphire_1L_a10_csa_th_per_j": 102.92,
+    "sapphire_1L_a10_csa_j_per_th": 0.009716,
+    "sapphire_1L_a10_csa_vs_s23_hyd_9p5_x": 977.73,
+    "gpu_note": "On CUDA sm_75/sm_89, 3-input IADD3 executes (x+y+z) in 1 cycle with hardware carry-chain; A10 CSA + WK_r pre-folding eliminates 1 add/round/header (already 736 adds/nonce at N=16) and cuts carry-critical-path depth 3.5x for physical/ASIC/sapphire hardware."
+  },
+  "test3_multi_header_ordered_carry_frontiers_r5_63": {
+    "num_shared_schedule_headers": 16,
+    "theoretical_unconstrained_carry_vectors_per_cut": 65536,
+    "ordered_carry_frontier_bound_m_plus_1": 17,
+    "carry_vector_collapse_factor_x": 3855.1,
+    "observed_max_q_cut8_r5_63": 17,
+    "observed_min_q_cut8_r5_63": 15,
+    "observed_max_q_cut16_r5_63": 17,
+    "observed_max_q_cut24_r5_63": 17,
+    "cross_header_v0_v1_max_frozen_xor_bits_r5_63_over_256_nonces": 0,
+    "sample_rounds": [
+      {
+        "round": 5,
+        "q_cut8": 17,
+        "q_cut16": 17,
+        "q_cut24": 17,
+        "c16_popcount_of_16": 0,
+        "c32_popcount_of_16": 8
+      },
+      {
+        "round": 8,
+        "q_cut8": 16,
+        "q_cut16": 17,
+        "q_cut24": 17,
+        "c16_popcount_of_16": 11,
+        "c32_popcount_of_16": 12
+      },
+      {
+        "round": 16,
+        "q_cut8": 16,
+        "q_cut16": 17,
+        "q_cut24": 17,
+        "c16_popcount_of_16": 2,
+        "c32_popcount_of_16": 15
+      },
+      {
+        "round": 24,
+        "q_cut8": 17,
+        "q_cut16": 17,
+        "q_cut24": 17,
+        "c16_popcount_of_16": 1,
+        "c32_popcount_of_16": 8
+      },
+      {
+        "round": 32,
+        "q_cut8": 17,
+        "q_cut16": 17,
+        "q_cut24": 17,
+        "c16_popcount_of_16": 4,
+        "c32_popcount_of_16": 2
+      },
+      {
+        "round": 48,
+        "q_cut8": 16,
+        "q_cut16": 17,
+        "q_cut24": 17,
+        "c16_popcount_of_16": 7,
+        "c32_popcount_of_16": 10
+      },
+      {
+        "round": 56,
+        "q_cut8": 17,
+        "q_cut16": 17,
+        "q_cut24": 17,
+        "c16_popcount_of_16": 14,
+        "c32_popcount_of_16": 9
+      },
+      {
+        "round": 63,
+        "q_cut8": 17,
+        "q_cut16": 17,
+        "q_cut24": 17,
+        "c16_popcount_of_16": 11,
+        "c32_popcount_of_16": 2
+      }
+    ]
+  },
+  "test4_interior_superstep_anf_r5_63": {
+    "interior_r5": {
+      "k1_rounds_a_out": {
+        "max_degree": 8,
+        "min_bit_degree": 0,
+        "avg_bit_degree": 3.28,
+        "active_monomials": 171,
+        "max_monomials": 256
+      },
+      "k2_rounds_a_out": {
+        "max_degree": 8,
+        "min_bit_degree": 7,
+        "avg_bit_degree": 7.44,
+        "active_monomials": 256,
+        "max_monomials": 256
+      },
+      "k3_rounds_a_out": {
+        "max_degree": 8,
+        "min_bit_degree": 7,
+        "avg_bit_degree": 7.59,
+        "active_monomials": 256,
+        "max_monomials": 256
+      }
+    },
+    "interior_r16": {
+      "k1_rounds_a_out": {
+        "max_degree": 8,
+        "min_bit_degree": 0,
+        "avg_bit_degree": 3.5,
+        "active_monomials": 155,
+        "max_monomials": 256
+      },
+      "k2_rounds_a_out": {
+        "max_degree": 8,
+        "min_bit_degree": 6,
+        "avg_bit_degree": 7.47,
+        "active_monomials": 256,
+        "max_monomials": 256
+      },
+      "k3_rounds_a_out": {
+        "max_degree": 8,
+        "min_bit_degree": 7,
+        "avg_bit_degree": 7.44,
+        "active_monomials": 256,
+        "max_monomials": 256
+      }
+    },
+    "interior_r32": {
+      "k1_rounds_a_out": {
+        "max_degree": 8,
+        "min_bit_degree": 0,
+        "avg_bit_degree": 3.81,
+        "active_monomials": 104,
+        "max_monomials": 256
+      },
+      "k2_rounds_a_out": {
+        "max_degree": 8,
+        "min_bit_degree": 7,
+        "avg_bit_degree": 7.47,
+        "active_monomials": 256,
+        "max_monomials": 256
+      },
+      "k3_rounds_a_out": {
+        "max_degree": 8,
+        "min_bit_degree": 6,
+        "avg_bit_degree": 7.44,
+        "active_monomials": 256,
+        "max_monomials": 256
+      }
+    },
+    "interior_r48": {
+      "k1_rounds_a_out": {
+        "max_degree": 6,
+        "min_bit_degree": 0,
+        "avg_bit_degree": 2.28,
+        "active_monomials": 98,
+        "max_monomials": 256
+      },
+      "k2_rounds_a_out": {
+        "max_degree": 8,
+        "min_bit_degree": 4,
+        "avg_bit_degree": 7.44,
+        "active_monomials": 256,
+        "max_monomials": 256
+      },
+      "k3_rounds_a_out": {
+        "max_degree": 8,
+        "min_bit_degree": 7,
+        "avg_bit_degree": 7.5,
+        "active_monomials": 256,
+        "max_monomials": 256
+      }
+    },
+    "interior_r56": {
+      "k1_rounds_a_out": {
+        "max_degree": 8,
+        "min_bit_degree": 0,
+        "avg_bit_degree": 2.75,
+        "active_monomials": 82,
+        "max_monomials": 256
+      },
+      "k2_rounds_a_out": {
+        "max_degree": 8,
+        "min_bit_degree": 5,
+        "avg_bit_degree": 7.38,
+        "active_monomials": 256,
+        "max_monomials": 256
+      },
+      "k3_rounds_a_out": {
+        "max_degree": 8,
+        "min_bit_degree": 7,
+        "avg_bit_degree": 7.41,
+        "active_monomials": 256,
+        "max_monomials": 256
+      }
+    }
+  }
+}

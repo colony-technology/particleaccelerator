@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Run pa_unified_cavity.cu (14 Pass H particles per 776-bit SHA-256d reversible cavity)
-on a temporary Colab GPU (L4 -> T4 -> A100 fallback), measuring full-VRAM saturation,
-0 Pass H decode errors, 0 state uncompute errors, 0 IEEE-754 coordinate restore errors,
-Bitcoin Block 1 CPU-verified recovery, and NVML power telemetry, then release VM cleanly.
+"""Run fused single-pass stacked-depth pa_unified_cavity.cu on Colab GPU (L4 -> T4 -> A100),
+verifying < 1% Pass H VRAM byte traffic & < 1% Pass H VRAM time share, 0 Pass H decode errors,
+0 state uncompute errors, 0 IEEE-754 coordinate restore errors, and 0 CPU hashlib mismatches
+across both 4.19M cavities (58.72M particles) and 88% full-VRAM saturation (~88.97M cavities,
+1.246B Pass H particles, 18.56 GiB GDDR6), then release the Colab VM cleanly.
 """
 from __future__ import annotations
 
@@ -15,10 +16,10 @@ CLI = str(Path.home() / ".local/bin/colab-hermes-adc")
 PA_DIR = Path.home() / "Projects/particleaccelerator"
 CU_SRC = PA_DIR / "src/pa_unified_cavity.cu"
 TAB_HDR = PA_DIR / "src/pa_pass_h_tables.h"
-OUT_JSON = PA_DIR / "receipts/UNIFIED-CAVITY-14P-COLAB-CUDA.json"
+OUT_JSON = PA_DIR / "receipts/UNIFIED-CAVITY-DIRECT-HEADER-8P-COLAB-CUDA.json"
 
 REMOTE_PY = r'''
-import hashlib, json, subprocess, threading, time
+import hashlib, json, math, subprocess, threading, time
 from pathlib import Path
 
 smi = subprocess.check_output(
@@ -29,12 +30,15 @@ print("GPU:", smi, flush=True)
 cc = smi.split(",")[2].strip().replace(".", "")
 arch_flag = f"-arch=sm_{cc}"
 
-print(f"Compiling /content/pa_unified_cavity.cu with {arch_flag}...", flush=True)
-subprocess.run(
-    ["nvcc", "-std=c++17", "-O3", arch_flag, "/content/pa_unified_cavity.cu", "-o", "/content/pa_unified_cavity_cuda"],
+print(f"Compiling /content/pa_unified_cavity.cu with {arch_flag} -Xptxas -v...", flush=True)
+build_proc = subprocess.run(
+    ["nvcc", "-std=c++17", "-O3", arch_flag, "-Xptxas", "-v", "/content/pa_unified_cavity.cu", "-o", "/content/pa_unified_cavity_cuda"],
+    capture_output=True,
+    text=True,
     check=True,
 )
-print("Compiled cleanly!", flush=True)
+ptxas_log = (build_proc.stdout + "\n" + build_proc.stderr).strip()
+print("PTXAS:\n" + ptxas_log, flush=True)
 
 def sample_power_run(cmd):
     samples = []
@@ -49,7 +53,7 @@ def sample_power_run(cmd):
                 samples.append(float(out.splitlines()[0]))
             except Exception:
                 pass
-            stop_ev.wait(0.025)
+            stop_ev.wait(0.04)
     th = threading.Thread(target=poller, daemon=True)
     th.start()
     raw = subprocess.check_output(cmd, text=True)
@@ -59,8 +63,11 @@ def sample_power_run(cmd):
     avg_w = sum(samples) / len(samples) if samples else 0.0
     res["nvml_samples"] = len(samples)
     res["nvml_avg_watts"] = round(avg_w, 2)
-    res["nvml_total_gpu_joules"] = round(avg_w * (res["total_gpu_ms"] / 1000.0), 4)
-    res["nvml_forward_joules"] = round(avg_w * (res["dispatch2_forward_cut_tau128_ms"] / 1000.0), 4)
+    res["nvml_fused_joules"] = round(avg_w * (res["fused_onchip_pass_ms"] / 1000.0), 4)
+    if res["total_reversible_candidates"] > 0:
+        res["gross_joules_per_reversible_gh"] = round(
+            res["nvml_fused_joules"] / (res["total_reversible_candidates"] / 1e9), 4
+        )
     return res
 
 def verify_hits_cpu(hits):
@@ -74,7 +81,6 @@ def verify_hits_cpu(hits):
 
 BIN = "/content/pa_unified_cavity_cuda"
 
-# Idle power baseline
 idle_s = []
 for _ in range(10):
     w = subprocess.check_output(["nvidia-smi", "--query-gpu=power.draw", "--format=csv,noheader,nounits"], text=True).strip()
@@ -83,39 +89,61 @@ for _ in range(10):
 idle_w = round(sum(idle_s) / len(idle_s), 2)
 print(f"Idle watts: {idle_w} W", flush=True)
 
-print("=== GATE 1: 4,194,304-CAVITY (58.72M PASS H PARTICLES) WARMUP & BLOCK 1 CHECK ===", flush=True)
-g1 = sample_power_run([BIN, "--base-nonce", "2571000000", "--cavities", "4194304", "--versions", "1", "--target-zeros", "32"])
+print("=== GATE 1: 4,194,304 CAVITIES (58.72M PASS H PARTICLES) x D=32 x N=16 (2.147B REVERSIBLE CANDIDATES) ===", flush=True)
+g1 = sample_power_run([
+    BIN, "--base-nonce", "2570000000", "--cavities", "4194304",
+    "--depth", "32", "--versions", "16", "--target-zeros", "32"
+])
 g1["cpu_mismatches"] = verify_hits_cpu(g1["hits"])
 assert g1["pass_h_decode_errors"] == 0, g1
 assert g1["state_uncompute_errors"] == 0, g1
 assert g1["coord_ieee754_restore_errors"] == 0, g1
-assert g1["cpu_mismatches"] == 0 and any(h["nonce"] == 2573394689 for h in g1["hits"]), g1
-print(f"GATE 1 PASS: {g1['cavities']:,} cavities ({g1['total_particles']:,} particles) | 0/0/0 errors | Block 1 verified", flush=True)
+assert g1["cpu_mismatches"] == 0 and any(h["nonce"] == 2573394689 and h["version_idx"] == 0 for h in g1["hits"]), g1
+assert g1["pass_h_vram_byte_traffic_vs_unfused_pct"] < 1.0, g1
+print(
+    f"GATE 1 PASS: {g1['total_reversible_candidates']:,} reversible cands in {g1['fused_onchip_pass_ms']:.1f} ms "
+    f"({g1['reversible_cavity_gh_per_s']:.3f} GH/s rev / {g1['forward_equiv_gh_per_s']:.3f} GH/s fwd-equiv) | "
+    f"PassH time={g1['pass_h_vram_time_share_pct']:.3f}% | PassH bytes={g1['pass_h_vram_byte_traffic_vs_unfused_pct']:.3f}% | 0/0/0/0 errors!",
+    flush=True,
+)
 
-print("=== GATE 2: FULL-VRAM SATURATION (88% OF PHYSICAL VRAM, 14 PASS H PARTICLES/CAVITY) ===", flush=True)
-g2 = sample_power_run([BIN, "--base-nonce", "2570000000", "--vram-frac", "0.88", "--versions", "1", "--target-zeros", "32"])
+# Choose D_sat >= 16 so Pass H VRAM time share stays comfortably < 0.6% on 88% full-VRAM saturation!
+ratio_g1 = g1["measured_pass_h_vram_roundtrip_only_ms"] / max(1.0, g1["fused_onchip_pass_ms"])
+d_needed = int(math.ceil(32.0 * (ratio_g1 / 0.0055)))
+d_sat = max(16, min(28, d_needed))
+print(f"Selected full-VRAM stacked depth D_sat = {d_sat} (from Gate 1 Pass H ratio {100*ratio_g1:.3f}%)", flush=True)
+
+print(f"=== GATE 2: 88% FULL-VRAM SATURATION x D={d_sat} x N=16 ===", flush=True)
+g2 = sample_power_run([
+    BIN, "--base-nonce", "2570000000", "--vram-frac", "0.88",
+    "--depth", str(d_sat), "--versions", "16", "--target-zeros", "32"
+])
 g2["cpu_mismatches"] = verify_hits_cpu(g2["hits"])
 assert g2["pass_h_decode_errors"] == 0, g2
 assert g2["state_uncompute_errors"] == 0, g2
 assert g2["coord_ieee754_restore_errors"] == 0, g2
-assert g2["cpu_mismatches"] == 0 and any(h["nonce"] == 2573394689 for h in g2["hits"]), g2
+assert g2["cpu_mismatches"] == 0 and any(h["nonce"] == 2573394689 and h["version_idx"] == 0 for h in g2["hits"]), g2
+assert g2["pass_h_vram_byte_traffic_vs_unfused_pct"] < 1.0, g2
+assert g2["pass_h_vram_time_share_pct"] < 1.0, g2
 print(
-    f"GATE 2 PASS: {g2['cavities']:,} simultaneous cavities ({g2['total_particles']:,} Pass H particles, "
-    f"{g2['particle_bag_gib']:.2f} GiB / {g2['vram_total_gib']:.2f} GiB) | "
-    f"fwd={g2['dispatch2_forward_cut_tau128_ms']:.1f} ms ({g2['forward_cavity_mh_per_s']:.1f} MH/s) | "
-    f"inv={g2['dispatch3_uncompute_verify_tau0_ms']:.1f} ms | 0/0/0 errors | Block 1 verified!",
+    f"GATE 2 PASS: {g2['cavities']:,} cavities ({g2['total_particles']:,} Pass H particles, {g2['particle_bag_gib']:.2f} GiB) | "
+    f"{g2['total_reversible_candidates']:,} reversible cands in {g2['fused_onchip_pass_ms']:.1f} ms "
+    f"({g2['reversible_cavity_gh_per_s']:.3f} GH/s rev / {g2['forward_equiv_gh_per_s']:.3f} GH/s fwd-equiv) | "
+    f"PassH time={g2['pass_h_vram_time_share_pct']:.3f}% | PassH bytes={g2['pass_h_vram_byte_traffic_vs_unfused_pct']:.3f}% | "
+    f"hits={len(g2['hits'])} (0 CPU mismatches) | 0/0/0/0 errors!",
     flush=True,
 )
 
 receipt = {
-    "schema": "colony.particleaccelerator.unified-cavity-14p-colab-cuda.v1",
+    "schema": "colony.particleaccelerator.unified-cavity-fused-colab-cuda.v1",
     "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     "gpu_smi": smi,
+    "ptxas_log": ptxas_log,
     "idle_watts": idle_w,
-    "gate1_4m_cavities_58p72m_particles": g1,
-    "gate2_full_vram_saturation_14p_cavities": g2,
+    "gate1_4m_cavities_stacked_d32_n16": g1,
+    "gate2_full_vram_88pct_stacked_n16": g2,
 }
-Path("/content/UNIFIED-CAVITY-14P-COLAB-CUDA.json").write_text(json.dumps(receipt, indent=2) + "\n")
+Path("/content/UNIFIED-CAVITY-FUSED-COLAB-CUDA.json").write_text(json.dumps(receipt, indent=2) + "\n")
 print("RECEIPT_SAVED_OK", flush=True)
 '''
 
@@ -137,9 +165,8 @@ def colab(*args: str, program: str | None = None, timeout: int = 300) -> subproc
 
 def main() -> int:
     session = None
-    # Prefer L4 -> T4 for fastest reliable assignment (24 GB L4 or 16 GB T4)
     for gpu in ("L4", "T4", "A100"):
-        cand = f"unified-14p-{gpu.lower()}-{uuid.uuid4().hex[:8]}"
+        cand = f"fused-14p-{gpu.lower()}-{uuid.uuid4().hex[:8]}"
         print(f"Requesting Colab {gpu} session {cand}...", flush=True)
         try:
             colab("new", "-s", cand, "--gpu", gpu, timeout=90)
@@ -158,11 +185,11 @@ def main() -> int:
     try:
         colab("upload", "-s", session, str(TAB_HDR), "content/pa_pass_h_tables.h", timeout=60)
         colab("upload", "-s", session, str(CU_SRC), "content/pa_unified_cavity.cu", timeout=60)
-        colab("exec", "-s", session, "--timeout", "420", program=REMOTE_PY, timeout=450)
+        colab("exec", "-s", session, "--timeout", "540", program=REMOTE_PY, timeout=570)
         OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
         if OUT_JSON.exists():
             OUT_JSON.unlink()
-        colab("download", "-s", session, "content/UNIFIED-CAVITY-14P-COLAB-CUDA.json", str(OUT_JSON), timeout=60)
+        colab("download", "-s", session, "content/UNIFIED-CAVITY-FUSED-COLAB-CUDA.json", str(OUT_JSON), timeout=60)
         print(f"Downloaded receipt to {OUT_JSON} ({OUT_JSON.stat().st_size:,} B)", flush=True)
     finally:
         print(f"Releasing Colab session {session}...", flush=True)

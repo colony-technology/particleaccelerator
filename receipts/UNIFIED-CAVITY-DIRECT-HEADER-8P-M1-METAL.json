@@ -1,0 +1,49 @@
+{
+  "engine": "pa_unified_cavity_direct_header_8p_metal",
+  "device": "Apple M1",
+  "max_threads_per_tgroup": 384,
+  "particles_per_cavity": 8,
+  "cavity_bytes": 128,
+  "binary_bits_encoded_per_cavity": 448,
+  "dead_padding_bits_in_vram": 0,
+  "cavities": 917504,
+  "stacked_depth_D": 32,
+  "shared_headers_N": 16,
+  "candidates_per_cavity": 512,
+  "total_reversible_candidates": 469762048,
+  "total_particles": 7340032,
+  "particle_bag_mib": 112.0,
+  "resident_mib": 11.1719,
+  "total_lossless_pass_h_bits": 422680000.0,
+  "a17_harmonic_transitions": 2.3488e+23,
+  "prepare_tau0_ms": 5.3828,
+  "measured_pass_h_vram_roundtrip_only_ms": 12.1271,
+  "fused_onchip_pass_ms": 5582.0025,
+  "wall_ms": 5582.4523,
+  "reversible_cavity_mh_per_s": 84.1565,
+  "forward_equiv_mh_per_s": 168.3131,
+  "pass_h_vram_bytes_per_candidate": 0.5,
+  "pass_h_vram_byte_traffic_vs_unfused_pct": 0.0744,
+  "pass_h_vram_time_share_pct": 0.2173,
+  "pass_h_decode_errors": 0,
+  "state_uncompute_errors": 0,
+  "coord_ieee754_restore_errors": 0,
+  "interior_bits_erased": 0,
+  "sapphire_1L_a10_csa_spine_th_per_j": 99.5253,
+  "sapphire_1L_8cell_cavities_per_litre": 33500000000.0,
+  "hits": [
+    {
+      "version_idx": 0,
+      "nonce": 2573394689,
+      "hash_be_hex": "00000000839a8e6886ab5951d76f411475428afc90947ee320161bbf18eb6048",
+      "header_hex": "010000006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001d01e36299"
+    },
+    {
+      "version_idx": 7,
+      "nonce": 2600516754,
+      "hash_be_hex": "0000000043e4f9d6dc7e84065fec2813637ecd3a6d26ebec5380ff9f9976639a",
+      "header_hex": "01e000006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001d92bc009b"
+    }
+  ],
+  "cpu_hashlib_mismatches": 0
+}
