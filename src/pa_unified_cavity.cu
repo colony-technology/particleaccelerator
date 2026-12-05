@@ -2551,7 +2551,7 @@ int main(int argc, char** argv) {
         else if (a == "--corotate") corotate_mode = true;
         else if (a == "--softspace-only") { softspace_only = true; tensor_b1 = false; mode_explicit = true; }
         else if (a == "--tensor-b1") { tensor_b1 = true; softspace_only = false; mode_explicit = true; }
-        else if (a == "--sha256d-compat") { tensor_b1 = false; softspace_only = false; mode_explicit = true; }
+        else if (a == "--sha256d-compat" || a == "--legacy-sha256d") { tensor_b1 = false; softspace_only = false; mode_explicit = true; }
         else if (a == "--tensor-reps" && i + 1 < argc) { tensor_reps = uint32_t(std::stoul(argv[++i])); tensor_reps_overridden = true; }
         else if (a == "--junction" && i + 1 < argc) junction_addr = argv[++i];
         else if (a == "--node" && i + 1 < argc) node_addr = argv[++i];

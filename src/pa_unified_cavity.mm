@@ -2082,7 +2082,7 @@ int main(int argc, char** argv) {
             else if (a == "--daemon") daemon_mode = true;
             else if (a == "--corotate") corotate_mode = true;
             else if (a == "--softspace-only") softspace_only = true;
-            else if (a == "--sha256d-compat") softspace_only = false;
+            else if (a == "--sha256d-compat" || a == "--legacy-sha256d") softspace_only = false;
             else if (a == "--junction" && i + 1 < argc) junction_addr = argv[++i];
             else if (a == "--node" && i + 1 < argc) node_addr = argv[++i];
             else if (a == "--world" && i + 1 < argc) world_id = argv[++i];
@@ -2769,7 +2769,7 @@ int main(int argc, char** argv) {
         {
             id<MTLCommandBuffer> cb = [q commandBuffer];
             id<MTLComputeCommandEncoder> enc = [cb computeCommandEncoder];
-            [enc setComputePipelineState:pso_fused];
+            [enc setComputePipelineState:pso_active];
             [enc setBuffer:buf_particles offset:0 atIndex:0];
             [enc setBuffer:buf_snap offset:0 atIndex:1];
             [enc setBytes:&cfg length:sizeof(cfg) atIndex:2];
@@ -2804,9 +2804,10 @@ int main(int argc, char** argv) {
         double sapphire_a10_th_j = (1.17e19 / 117558.0) / 1e12;
 
         printf("{\n");
-        printf("  \"engine\": \"pa_unified_cavity_direct_header_8p_metal\",\n");
+        printf("  \"engine\": \"%s\",\n", softspace_only ? "pa_unified_cavity_native_softspace_metal" : "pa_unified_cavity_direct_header_8p_metal");
+        printf("  \"resolution_mode\": \"%s\",\n", softspace_only ? "native_softspace_ssres128" : "sha256d_compat");
         printf("  \"device\": \"%s\",\n", [[dev name] UTF8String]);
-        printf("  \"max_threads_per_tgroup\": %u,\n", uint32_t(pso_fused.maxTotalThreadsPerThreadgroup));
+        printf("  \"max_threads_per_tgroup\": %u,\n", uint32_t(pso_active.maxTotalThreadsPerThreadgroup));
         printf("  \"particles_per_cavity\": 8,\n");
         printf("  \"cavity_bytes\": 128,\n");
         printf("  \"binary_bits_encoded_per_cavity\": 448,\n");
@@ -2826,7 +2827,9 @@ int main(int argc, char** argv) {
         printf("  \"fused_onchip_pass_ms\": %.4f,\n", ms_fused);
         printf("  \"wall_ms\": %.4f,\n", wall_ms);
         printf("  \"reversible_cavity_mh_per_s\": %.4f,\n", rev_mh_s);
+        printf("  \"reversible_cavity_gh_per_s\": %.4f,\n", rev_mh_s / 1000.0);
         printf("  \"forward_equiv_mh_per_s\": %.4f,\n", fwd_equiv_mh_s);
+        printf("  \"forward_equiv_gh_per_s\": %.4f,\n", fwd_equiv_mh_s / 1000.0);
         printf("  \"pass_h_vram_bytes_per_candidate\": %.4f,\n", vram_bytes_per_cand);
         printf("  \"pass_h_vram_byte_traffic_vs_unfused_pct\": %.4f,\n", vram_traffic_vs_unfused_pct);
         printf("  \"pass_h_vram_time_share_pct\": %.4f,\n", passh_time_share_pct);
