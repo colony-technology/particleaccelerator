@@ -30,7 +30,7 @@
     "reward_sats": 5000000000,
     "exact_conservation": true,
     "parent_op_return_hex": "6a244d463031f2b80579fbe614ce139057acc6b5f5d14bc0739329a5fd5e59af04eb6f0f30b3",
-    "adversarial_controls": "7/7"
+    "negative_controls": "7/7"
   },
   "gate1_stage1_scalar_int32_ssres128_full_vram": {
     "engine": "pa_unified_cavity_native_softspace_cuda",

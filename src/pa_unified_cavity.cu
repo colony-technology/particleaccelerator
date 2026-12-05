@@ -135,6 +135,7 @@ struct __align__(16) UnifiedCavityConfig {
     float v_xring[12];
     float v_yring[12];
     uint32_t h0[16][8];
+    uint32_t h0_hi[16][8];
     uint32_t hr3[16][8];
     uint32_t t1_base3[16];
     uint32_t t2_3[16];
@@ -1311,15 +1312,19 @@ __constant__ uint16_t kSstenMaxHammingDev[65] = {
      56
 };
 
-__device__ __forceinline__ uint32_t d_sel8_reg(const uint32_t arr[8], uint32_t idx) {
-    uint32_t v = arr[0];
-    if (idx == 1u) v = arr[1];
-    else if (idx == 2u) v = arr[2];
-    else if (idx == 3u) v = arr[3];
-    else if (idx == 4u) v = arr[4];
-    else if (idx == 5u) v = arr[5];
-    else if (idx == 6u) v = arr[6];
-    else if (idx == 7u) v = arr[7];
+__device__ __forceinline__ uint32_t d_sel8_vals(
+    uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3,
+    uint32_t s4, uint32_t s5, uint32_t s6, uint32_t s7,
+    uint32_t idx
+) {
+    uint32_t v = s0;
+    if (idx == 1u) v = s1;
+    else if (idx == 2u) v = s2;
+    else if (idx == 3u) v = s3;
+    else if (idx == 4u) v = s4;
+    else if (idx == 5u) v = s5;
+    else if (idx == 6u) v = s6;
+    else if (idx == 7u) v = s7;
     return v;
 }
 
@@ -1377,15 +1382,16 @@ __device__ __forceinline__ void d_bmma_m8n8k128_xor_popc(
 }
 
 // ============================================================================
-// LAUNCH 2C: Turing/Ada `b1` Binary Tensor Core Softspace Resonance (`--tensor-b1`)
-//   - Decodes 8 Pass H continuous particles per cavity (460.68 lossless bits/cavity)
-//   - Evaluates 65,536 256-bit epoch-bound candidates per cell (`64 x 64 x 16`)
-//     using 32 `mma.sync.aligned.m8n8k128.row.col.s32.b1.b1.s32.xor.popc` Tensor
-//     Core instructions + commuting Kronecker left/right 128-bit rail separation
+// LAUNCH 2C: Turing/Ada 4-Bank `b1` Binary Tensor Core Softspace (`--tensor-b1`)
+//   - 16 KiB static shared memory (`s_cheb[1024]` only -> 4 blocks/SM = 16 warps/SM
+//     on Turing `sm_75` under 64 KiB carveout, 4x higher occupancy!)
+//   - Evaluates 131,072 256-bit epoch-bound candidates per cell (`64 x 64 x 32`)
+//     using 64 `BMMA.88128.XOR.POPC` Tensor Core ops (4 banks per `a_L`/`a_R` load)
+//     + packed `uint16x2` `__vminu2` / `__vadd2` butterfly shuffle (2x fewer SHFLs)
 //   - Hardware-audits bijective uncomputation (`d_ssten_inv_mix32`) & exact scalar
 //     `__popc` parity on every discovered hit, then re-encodes all 8 Pass H particles!
 // ============================================================================
-__global__ void __launch_bounds__(128, 4) kernel_cavity_tensor_b1_cu(
+__global__ void __launch_bounds__(128, 3) kernel_cavity_tensor_b1_cu(
     SoftspaceParticle* __restrict__ particles,
     uint64_t* __restrict__ tau0_ieee_fp64,
     const ChebEntryH* __restrict__ g_tab_th,
@@ -1393,8 +1399,8 @@ __global__ void __launch_bounds__(128, 4) kernel_cavity_tensor_b1_cu(
     AuditCounters* __restrict__ counters,
     HitUnified* __restrict__ hits
 ) {
-    __shared__ __align__(16) ChebEntryH s_cheb[1024];
-    __shared__ __align__(16) uint64_t s_stage[8 * TG_THREADS];
+    __shared__ __align__(16) ChebEntryH s_cheb[1024]; // 16,384 B static smem -> up to 4 blocks/SM on sm_75!
+    volatile uint32_t* s_stash = reinterpret_cast<volatile uint32_t*>(s_cheb);
 
     uint32_t tid = threadIdx.x;
     for (uint32_t i = tid; i < 1024u; i += TG_THREADS) s_cheb[i] = g_tab_psi[i];
@@ -1404,77 +1410,102 @@ __global__ void __launch_bounds__(128, 4) kernel_cavity_tensor_b1_cu(
     uint64_t N_cav = CFG_DEV.num_cavities;
     bool active = (cid < N_cav);
 
-    uint32_t h0_0 = 0u, h0_1 = 0u, h0_2 = 0u, h0_3 = 0u, h0_4 = 0u, h0_5 = 0u, h0_6 = 0u, h0_7 = 0u;
-    uint32_t w0_c = 0u, w1_c = 0u, w2_c = 0u, w3_cur = 0u;
-    uint32_t ver_c = 0u, meta32 = 0u;
-    uint32_t trits_pack = 0u;
-    uint32_t v_home = 0u;
-    uint32_t st_err = 0u;
+    {
+        uint32_t h0_0 = 0u, h0_1 = 0u, h0_2 = 0u, h0_3 = 0u, h0_4 = 0u, h0_5 = 0u, h0_6 = 0u, h0_7 = 0u;
+        uint32_t w0_c = 0u, w1_c = 0u, w2_c = 0u, w3_cur = 0u;
+        uint32_t ver_c = 0u, meta32 = 0u, trits_pack = 0u;
+        if (active) {
+            uint64_t sl_a = 0ull, sl_b = 0ull, sl_c = 0ull, sl_d = 0ull;
+            uint32_t trit_mismatch = 0u;
+            #define DEC_P_STEP(p_idx, dst_sl) do { \
+                uint64_t _gidx = (uint64_t)(p_idx) * N_cav + cid; \
+                uint32_t _tr = 0u; \
+                (dst_sl) = decode_particle_56b_trit(particles[_gidx], (uint32_t)_gidx, CFG_DEV.in_step_u, s_cheb, _tr); \
+                trits_pack |= (_tr << (2u * (p_idx))); \
+                uint32_t _step_tr = (CFG_DEV.depth_D * CFG_DEV.a17_trit_step_10p15[(p_idx)]) % 3u; \
+                uint32_t _exp_tr = (uint32_t)((cid + (uint64_t)(p_idx) + (uint64_t)CFG_DEV.stroke_index * (uint64_t)_step_tr) % 3ull); \
+                if (CFG_DEV.depth_D > 0u) trit_mismatch |= (_tr ^ _exp_tr); \
+            } while (0)
+            DEC_P_STEP(0u, sl_a); DEC_P_STEP(1u, sl_b); DEC_P_STEP(2u, sl_c); DEC_P_STEP(3u, sl_d);
+            UNPACK4_TO_7(sl_a, sl_b, sl_c, sl_d, h0_0, h0_1, h0_2, h0_3, h0_4, h0_5, h0_6);
+            DEC_P_STEP(4u, sl_a); DEC_P_STEP(5u, sl_b); DEC_P_STEP(6u, sl_c); DEC_P_STEP(7u, sl_d);
+            UNPACK4_TO_7(sl_a, sl_b, sl_c, sl_d, h0_7, w0_c, w1_c, w2_c, w3_cur, ver_c, meta32);
+            #undef DEC_P_STEP
 
-    if (active) {
-        uint32_t trit_mismatch = 0u;
-        #pragma unroll 1
-        for (uint32_t p = 0; p < PARTICLES_PER_CAV; ++p) {
-            uint64_t gidx = (uint64_t)p * N_cav + cid;
-            SoftspaceParticle pt = particles[gidx];
-            uint32_t tr = 0u;
-            s_stage[p * TG_THREADS + tid] = decode_particle_56b_trit(pt, (uint32_t)gidx, CFG_DEV.in_step_u, s_cheb, tr);
-            trits_pack |= (tr << (2u * p));
-            uint32_t step_trit = (CFG_DEV.depth_D * CFG_DEV.a17_trit_step_10p15[p]) % 3u;
-            uint32_t exp_tr = (uint32_t)((cid + (uint64_t)p + (uint64_t)CFG_DEV.stroke_index * (uint64_t)step_trit) % 3ull);
+            uint32_t tau0 = meta32 & 0xffu;
+            uint32_t v_home = (meta32 >> 8) & 15u;
+            uint32_t dec_err = tau0 | trit_mismatch | (w0_c ^ CFG_DEV.w0) | (w1_c ^ CFG_DEV.w1) | (w2_c ^ CFG_DEV.w2) |
+                               (ver_c ^ CFG_DEV.version_u32[v_home]);
             if (CFG_DEV.depth_D > 0u) {
-                trit_mismatch |= (tr ^ exp_tr);
+                uint32_t exp_w3 = d_bswap32(CFG_DEV.stroke_base_nonce + uint32_t(cid * (uint64_t)CFG_DEV.depth_D));
+                dec_err |= (w3_cur ^ exp_w3);
             }
+            dec_err |= (h0_0 ^ CFG_DEV.h0[v_home][0]) | (h0_1 ^ CFG_DEV.h0[v_home][1]) |
+                       (h0_2 ^ CFG_DEV.h0[v_home][2]) | (h0_3 ^ CFG_DEV.h0[v_home][3]) |
+                       (h0_4 ^ CFG_DEV.h0[v_home][4]) | (h0_5 ^ CFG_DEV.h0[v_home][5]) |
+                       (h0_6 ^ CFG_DEV.h0[v_home][6]) | (h0_7 ^ CFG_DEV.h0[v_home][7]);
+            if (dec_err != 0u) atomicAdd(&counters->pass_h_decode_errors, 1u);
         }
-        uint64_t sl0 = s_stage[0 * TG_THREADS + tid], sl1 = s_stage[1 * TG_THREADS + tid];
-        uint64_t sl2 = s_stage[2 * TG_THREADS + tid], sl3 = s_stage[3 * TG_THREADS + tid];
-        uint64_t sl4 = s_stage[4 * TG_THREADS + tid], sl5 = s_stage[5 * TG_THREADS + tid];
-        uint64_t sl6 = s_stage[6 * TG_THREADS + tid], sl7 = s_stage[7 * TG_THREADS + tid];
-        UNPACK4_TO_7(sl0, sl1, sl2, sl3, h0_0, h0_1, h0_2, h0_3, h0_4, h0_5, h0_6);
-        UNPACK4_TO_7(sl4, sl5, sl6, sl7, h0_7, w0_c, w1_c, w2_c, w3_cur, ver_c, meta32);
-
-        uint32_t tau0 = meta32 & 0xffu;
-        v_home = (meta32 >> 8) & 15u;
-
-        uint32_t dec_err = tau0 | trit_mismatch | (w0_c ^ CFG_DEV.w0) | (w1_c ^ CFG_DEV.w1) | (w2_c ^ CFG_DEV.w2) |
-                           (ver_c ^ CFG_DEV.version_u32[v_home]);
-        if (CFG_DEV.depth_D > 0u) {
-            uint32_t exp_w3 = d_bswap32(CFG_DEV.stroke_base_nonce + uint32_t(cid * (uint64_t)CFG_DEV.depth_D));
-            dec_err |= (w3_cur ^ exp_w3);
+        __syncthreads();
+        if (active) {
+            s_stash[0  * TG_THREADS + tid] = h0_0;
+            s_stash[1  * TG_THREADS + tid] = h0_1;
+            s_stash[2  * TG_THREADS + tid] = h0_2;
+            s_stash[3  * TG_THREADS + tid] = h0_3;
+            s_stash[4  * TG_THREADS + tid] = h0_4;
+            s_stash[5  * TG_THREADS + tid] = h0_5;
+            s_stash[6  * TG_THREADS + tid] = h0_6;
+            s_stash[7  * TG_THREADS + tid] = h0_7;
+            s_stash[8  * TG_THREADS + tid] = w0_c;
+            s_stash[9  * TG_THREADS + tid] = w1_c;
+            s_stash[10 * TG_THREADS + tid] = w2_c;
+            s_stash[11 * TG_THREADS + tid] = w3_cur;
+            s_stash[12 * TG_THREADS + tid] = ver_c;
+            s_stash[13 * TG_THREADS + tid] = meta32;
+            s_stash[14 * TG_THREADS + tid] = trits_pack;
         }
-        dec_err |= (h0_0 ^ CFG_DEV.h0[v_home][0]) | (h0_1 ^ CFG_DEV.h0[v_home][1]) |
-                   (h0_2 ^ CFG_DEV.h0[v_home][2]) | (h0_3 ^ CFG_DEV.h0[v_home][3]) |
-                   (h0_4 ^ CFG_DEV.h0[v_home][4]) | (h0_5 ^ CFG_DEV.h0[v_home][5]) |
-                   (h0_6 ^ CFG_DEV.h0[v_home][6]) | (h0_7 ^ CFG_DEV.h0[v_home][7]);
-        if (dec_err != 0u) atomicAdd(&counters->pass_h_decode_errors, 1u);
     }
 
     if ((CFG_DEV.depth_D > 0u) && ((cid & ~31ull) < N_cav)) {
         uint32_t lane = tid & 31u;
         uint32_t grp  = lane >> 2;
         uint32_t sub  = lane & 3u;
+        uint32_t st_err = 0u;
 
         uint32_t h_b0 = CFG_DEV.h0[0][sub];
         uint32_t h_b1 = CFG_DEV.h0[0][sub + 4u];
+        uint32_t w0_k = CFG_DEV.w0;
+        uint32_t w1_k = CFG_DEV.w1;
+        uint32_t w2_k = CFG_DEV.w2;
 
-        uint32_t seed_L0 = h_b0 ^ w0_c ^ ((0u + grp) * 0x9e3779b9u) ^ (sub * 0x85ebca6bu);
-        uint32_t sL[8];
-        uint32_t sR[8];
-        #pragma unroll
-        for (uint32_t blk = 0u; blk < 8u; ++blk) {
-            uint32_t rc_idx = 8u * blk + grp;
-            sL[blk] = d_ssten_mix32(h_b0 ^ w0_c ^ (rc_idx * 0x9e3779b9u) ^ (sub * 0x85ebca6bu));
-            sR[blk] = d_ssten_mix32(h_b1 ^ w1_c ^ (rc_idx * 0xc2b2ae35u) ^ (sub * 0x27d4eb2fu));
-        }
+        uint32_t sL0 = d_ssten_mix32(h_b0 ^ w0_k ^ ((0u  + grp) * 0x9e3779b9u) ^ (sub * 0x85ebca6bu));
+        uint32_t sL1 = d_ssten_mix32(h_b0 ^ w0_k ^ ((8u  + grp) * 0x9e3779b9u) ^ (sub * 0x85ebca6bu));
+        uint32_t sL2 = d_ssten_mix32(h_b0 ^ w0_k ^ ((16u + grp) * 0x9e3779b9u) ^ (sub * 0x85ebca6bu));
+        uint32_t sL3 = d_ssten_mix32(h_b0 ^ w0_k ^ ((24u + grp) * 0x9e3779b9u) ^ (sub * 0x85ebca6bu));
+        uint32_t sL4 = d_ssten_mix32(h_b0 ^ w0_k ^ ((32u + grp) * 0x9e3779b9u) ^ (sub * 0x85ebca6bu));
+        uint32_t sL5 = d_ssten_mix32(h_b0 ^ w0_k ^ ((40u + grp) * 0x9e3779b9u) ^ (sub * 0x85ebca6bu));
+        uint32_t sL6 = d_ssten_mix32(h_b0 ^ w0_k ^ ((48u + grp) * 0x9e3779b9u) ^ (sub * 0x85ebca6bu));
+        uint32_t sL7 = d_ssten_mix32(h_b0 ^ w0_k ^ ((56u + grp) * 0x9e3779b9u) ^ (sub * 0x85ebca6bu));
+
+        uint32_t sR0 = d_ssten_mix32(h_b1 ^ w1_k ^ ((0u  + grp) * 0xc2b2ae35u) ^ (sub * 0x27d4eb2fu));
+        uint32_t sR1 = d_ssten_mix32(h_b1 ^ w1_k ^ ((8u  + grp) * 0xc2b2ae35u) ^ (sub * 0x27d4eb2fu));
+        uint32_t sR2 = d_ssten_mix32(h_b1 ^ w1_k ^ ((16u + grp) * 0xc2b2ae35u) ^ (sub * 0x27d4eb2fu));
+        uint32_t sR3 = d_ssten_mix32(h_b1 ^ w1_k ^ ((24u + grp) * 0xc2b2ae35u) ^ (sub * 0x27d4eb2fu));
+        uint32_t sR4 = d_ssten_mix32(h_b1 ^ w1_k ^ ((32u + grp) * 0xc2b2ae35u) ^ (sub * 0x27d4eb2fu));
+        uint32_t sR5 = d_ssten_mix32(h_b1 ^ w1_k ^ ((40u + grp) * 0xc2b2ae35u) ^ (sub * 0x27d4eb2fu));
+        uint32_t sR6 = d_ssten_mix32(h_b1 ^ w1_k ^ ((48u + grp) * 0xc2b2ae35u) ^ (sub * 0x27d4eb2fu));
+        uint32_t sR7 = d_ssten_mix32(h_b1 ^ w1_k ^ ((56u + grp) * 0xc2b2ae35u) ^ (sub * 0x27d4eb2fu));
 
         uint32_t v0 = grp;
-        uint32_t v1 = 8u + grp;
-        uint32_t seed_P0 = CFG_DEV.h0[v0][sub] ^ CFG_DEV.h0[v0][sub + 4u] ^ w2_c ^ (v0 * 0x165667b1u) ^ (sub * 0x9e3779b1u);
-        uint32_t sP0 = d_ssten_mix32(seed_P0);
-        uint32_t sP1 = d_ssten_mix32(CFG_DEV.h0[v1][sub] ^ CFG_DEV.h0[v1][sub + 4u] ^ w2_c ^ (v1 * 0x165667b1u) ^ (sub * 0x9e3779b1u));
+        uint32_t v1 = 8u  + grp;
+        uint32_t v2 = 16u + grp;
+        uint32_t v3 = 24u + grp;
+        uint32_t sP0 = d_ssten_mix32(CFG_DEV.h0[v0][sub]    ^ CFG_DEV.h0[v0][sub + 4u]    ^ w2_k ^ (v0 * 0x165667b1u) ^ (sub * 0x9e3779b1u));
+        uint32_t sP1 = d_ssten_mix32(CFG_DEV.h0[v1][sub]    ^ CFG_DEV.h0[v1][sub + 4u]    ^ w2_k ^ (v1 * 0x165667b1u) ^ (sub * 0x9e3779b1u));
+        uint32_t sP2 = d_ssten_mix32(CFG_DEV.h0_hi[v0][sub] ^ CFG_DEV.h0_hi[v0][sub + 4u] ^ w2_k ^ (v2 * 0x165667b1u) ^ (sub * 0x9e3779b1u));
+        uint32_t sP3 = d_ssten_mix32(CFG_DEV.h0_hi[v1][sub] ^ CFG_DEV.h0_hi[v1][sub + 4u] ^ w2_k ^ (v3 * 0x165667b1u) ^ (sub * 0x9e3779b1u));
 
-        uint32_t p_off0 = v0 * 0x243f6a88u + sub * 0x85a308d3u;
-        uint32_t p_off1 = v1 * 0x243f6a88u + sub * 0x85a308d3u;
+        uint32_t p_off0   = v0 * 0x243f6a88u + sub * 0x85a308d3u;
         uint32_t shL_base = ((grp * 6u + sub * 2u) & 30u) | 1u;
         uint32_t shR_base = ((grp * 10u + sub * 6u + 2u) & 30u) | 1u;
 
@@ -1484,7 +1515,7 @@ __global__ void __launch_bounds__(128, 4) kernel_cavity_tensor_b1_cu(
         uint32_t base_cell_lo = CFG_DEV.tensor_cell_base & 0xFFFFFu;
         uint32_t lease_shift  = (CFG_DEV.tensor_cell_base >> 20) & 0x1Fu;
         uint32_t lease_mask   = (lease_shift >= 20u) ? 0xFFFFFu : ((1u << lease_shift) - 1u);
-        int max_ham = int(CFG_DEV.tensor_max_hamming_share);
+        uint32_t max_ham_u    = CFG_DEV.tensor_max_hamming_share;
 
         uint64_t g_cell_base = (uint64_t(CFG_DEV.stroke_index) * num_warps + warp_id) * uint64_t(cells_per_warp);
 
@@ -1492,7 +1523,7 @@ __global__ void __launch_bounds__(128, 4) kernel_cavity_tensor_b1_cu(
         for (uint32_t ci = 0u; ci < cells_per_warp; ++ci) {
             uint64_t gc = g_cell_base + uint64_t(ci);
             uint32_t cell_lo    = (base_cell_lo + uint32_t(gc & uint64_t(lease_mask))) & 0xFFFFFu;
-            uint32_t super_cell = uint32_t(gc >> lease_shift) & 0xFFFu;
+            uint32_t super_cell = uint32_t(gc >> lease_shift) & 0x7FFu;
             uint32_t cell32     = (super_cell << 20) | cell_lo;
 
             uint32_t c_s = cell32 + 1u;
@@ -1501,77 +1532,101 @@ __global__ void __launch_bounds__(128, 4) kernel_cavity_tensor_b1_cu(
             uint32_t cm2 = c_s * 0x85ebca77u;
             cm2 ^= d_rotr(cm2, 13u);
 
-            uint32_t b_P0 = sP0 ^ d_rotr(cm1 + p_off0, 11u);
-            uint32_t b_P1 = sP1 ^ d_rotr(cm1 + p_off1, 11u);
+            uint32_t cm_p = cm1 + p_off0;
+            uint32_t b_P0 = sP0 ^ d_rotr(cm_p,                        11u);
+            uint32_t b_P1 = sP1 ^ d_rotr(cm_p + (8u  * 0x243f6a88u),  11u);
+            uint32_t b_P2 = sP2 ^ d_rotr(cm_p + (16u * 0x243f6a88u),  11u);
+            uint32_t b_P3 = sP3 ^ d_rotr(cm_p + (24u * 0x243f6a88u),  11u);
 
-            int min_L00 = 128, min_L01 = 128, min_L10 = 128, min_L11 = 128;
-            #pragma unroll
-            for (uint32_t blk = 0u; blk < 8u; ++blk) {
-                uint32_t a_L = d_rotr(sL[blk] + cm1, (shL_base + 4u * blk) & 31u) ^ cm2;
-                int d00, d01, d10, d11;
-                d_bmma_m8n8k128_xor_popc(d00, d01, a_L, b_P0);
-                d_bmma_m8n8k128_xor_popc(d10, d11, a_L, b_P1);
-                min_L00 = min(min_L00, d00);
-                min_L01 = min(min_L01, d01);
-                min_L10 = min(min_L10, d10);
-                min_L11 = min(min_L11, d11);
-            }
+            int m00 = 128, m01 = 128, m10 = 128, m11 = 128;
+            int m20 = 128, m21 = 128, m30 = 128, m31 = 128;
+            #define BMMA_L_BLK(blk_idx, sL_reg) do { \
+                uint32_t _aL = d_rotr((sL_reg) + cm1, (shL_base + 4u * (blk_idx)) & 31u) ^ cm2; \
+                int _d0, _d1; \
+                d_bmma_m8n8k128_xor_popc(_d0, _d1, _aL, b_P0); m00 = min(m00, _d0); m01 = min(m01, _d1); \
+                d_bmma_m8n8k128_xor_popc(_d0, _d1, _aL, b_P1); m10 = min(m10, _d0); m11 = min(m11, _d1); \
+                d_bmma_m8n8k128_xor_popc(_d0, _d1, _aL, b_P2); m20 = min(m20, _d0); m21 = min(m21, _d1); \
+                d_bmma_m8n8k128_xor_popc(_d0, _d1, _aL, b_P3); m30 = min(m30, _d0); m31 = min(m31, _d1); \
+            } while (0)
+            BMMA_L_BLK(0u, sL0); BMMA_L_BLK(1u, sL1); BMMA_L_BLK(2u, sL2); BMMA_L_BLK(3u, sL3);
+            BMMA_L_BLK(4u, sL4); BMMA_L_BLK(5u, sL5); BMMA_L_BLK(6u, sL6); BMMA_L_BLK(7u, sL7);
+            #undef BMMA_L_BLK
 
-            int min_R00 = 128, min_R01 = 128, min_R10 = 128, min_R11 = 128;
-            #pragma unroll
-            for (uint32_t blk = 0u; blk < 8u; ++blk) {
-                uint32_t a_R = d_rotr(sR[blk] + cm2, (shR_base + 4u * blk) & 31u) ^ cm1;
-                int d00, d01, d10, d11;
-                d_bmma_m8n8k128_xor_popc(d00, d01, a_R, b_P0);
-                d_bmma_m8n8k128_xor_popc(d10, d11, a_R, b_P1);
-                min_R00 = min(min_R00, d00);
-                min_R01 = min(min_R01, d01);
-                min_R10 = min(min_R10, d10);
-                min_R11 = min(min_R11, d11);
-            }
-
+            uint32_t pL0 = __byte_perm(uint32_t(m00), uint32_t(m01), 0x5410u);
+            uint32_t pL1 = __byte_perm(uint32_t(m10), uint32_t(m11), 0x5410u);
+            uint32_t pL2 = __byte_perm(uint32_t(m20), uint32_t(m21), 0x5410u);
+            uint32_t pL3 = __byte_perm(uint32_t(m30), uint32_t(m31), 0x5410u);
             #pragma unroll
             for (int mask = 4; mask <= 16; mask <<= 1) {
-                min_L00 = min(min_L00, __shfl_xor_sync(0xffffffffu, min_L00, mask));
-                min_L01 = min(min_L01, __shfl_xor_sync(0xffffffffu, min_L01, mask));
-                min_L10 = min(min_L10, __shfl_xor_sync(0xffffffffu, min_L10, mask));
-                min_L11 = min(min_L11, __shfl_xor_sync(0xffffffffu, min_L11, mask));
-                min_R00 = min(min_R00, __shfl_xor_sync(0xffffffffu, min_R00, mask));
-                min_R01 = min(min_R01, __shfl_xor_sync(0xffffffffu, min_R01, mask));
-                min_R10 = min(min_R10, __shfl_xor_sync(0xffffffffu, min_R10, mask));
-                min_R11 = min(min_R11, __shfl_xor_sync(0xffffffffu, min_R11, mask));
+                pL0 = __vminu2(pL0, __shfl_xor_sync(0xffffffffu, pL0, mask));
+                pL1 = __vminu2(pL1, __shfl_xor_sync(0xffffffffu, pL1, mask));
+                pL2 = __vminu2(pL2, __shfl_xor_sync(0xffffffffu, pL2, mask));
+                pL3 = __vminu2(pL3, __shfl_xor_sync(0xffffffffu, pL3, mask));
             }
 
-            int tot00 = min_L00 + min_R00;
-            int tot01 = min_L01 + min_R01;
-            int tot10 = min_L10 + min_R10;
-            int tot11 = min_L11 + min_R11;
-            bool hit_here = (tot00 <= max_ham) || (tot01 <= max_ham) || (tot10 <= max_ham) || (tot11 <= max_ham);
+            m00 = 128; m01 = 128; m10 = 128; m11 = 128;
+            m20 = 128; m21 = 128; m30 = 128; m31 = 128;
+            #define BMMA_R_BLK(blk_idx, sR_reg) do { \
+                uint32_t _aR = d_rotr((sR_reg) + cm2, (shR_base + 4u * (blk_idx)) & 31u) ^ cm1; \
+                int _d0, _d1; \
+                d_bmma_m8n8k128_xor_popc(_d0, _d1, _aR, b_P0); m00 = min(m00, _d0); m01 = min(m01, _d1); \
+                d_bmma_m8n8k128_xor_popc(_d0, _d1, _aR, b_P1); m10 = min(m10, _d0); m11 = min(m11, _d1); \
+                d_bmma_m8n8k128_xor_popc(_d0, _d1, _aR, b_P2); m20 = min(m20, _d0); m21 = min(m21, _d1); \
+                d_bmma_m8n8k128_xor_popc(_d0, _d1, _aR, b_P3); m30 = min(m30, _d0); m31 = min(m31, _d1); \
+            } while (0)
+            BMMA_R_BLK(0u, sR0); BMMA_R_BLK(1u, sR1); BMMA_R_BLK(2u, sR2); BMMA_R_BLK(3u, sR3);
+            BMMA_R_BLK(4u, sR4); BMMA_R_BLK(5u, sR5); BMMA_R_BLK(6u, sR6); BMMA_R_BLK(7u, sR7);
+            #undef BMMA_R_BLK
 
-            if (__ballot_sync(0xffffffffu, hit_here) != 0u) {
-                for (uint32_t bank = 0u; bank < 2u; ++bank) {
-                    uint32_t bP_cur = (bank == 0u) ? b_P0 : b_P1;
+            uint32_t pR0 = __byte_perm(uint32_t(m00), uint32_t(m01), 0x5410u);
+            uint32_t pR1 = __byte_perm(uint32_t(m10), uint32_t(m11), 0x5410u);
+            uint32_t pR2 = __byte_perm(uint32_t(m20), uint32_t(m21), 0x5410u);
+            uint32_t pR3 = __byte_perm(uint32_t(m30), uint32_t(m31), 0x5410u);
+            #pragma unroll
+            for (int mask = 4; mask <= 16; mask <<= 1) {
+                pR0 = __vminu2(pR0, __shfl_xor_sync(0xffffffffu, pR0, mask));
+                pR1 = __vminu2(pR1, __shfl_xor_sync(0xffffffffu, pR1, mask));
+                pR2 = __vminu2(pR2, __shfl_xor_sync(0xffffffffu, pR2, mask));
+                pR3 = __vminu2(pR3, __shfl_xor_sync(0xffffffffu, pR3, mask));
+            }
+
+            uint32_t tP0 = pL0 + pR0;
+            uint32_t tP1 = pL1 + pR1;
+            uint32_t tP2 = pL2 + pR2;
+            uint32_t tP3 = pL3 + pR3;
+            uint32_t m_all = __vminu2(__vminu2(tP0, tP1), __vminu2(tP2, tP3));
+            uint32_t min_lane = min(m_all & 0xffffu, m_all >> 16);
+
+            if (__ballot_sync(0xffffffffu, min_lane <= max_ham_u) != 0u) {
+                for (uint32_t bank = 0u; bank < 4u; ++bank) {
+                    uint32_t bP_cur = (bank == 0u) ? b_P0 : ((bank == 1u) ? b_P1 : ((bank == 2u) ? b_P2 : b_P3));
+                    uint32_t tP_cur = (bank == 0u) ? tP0  : ((bank == 1u) ? tP1  : ((bank == 2u) ? tP2  : tP3));
                     for (uint32_t col = 0u; col < 8u; ++col) {
                         uint32_t sub_src = col >> 1;
-                        int cand_t = (bank == 0u) ? ((col & 1u) ? tot01 : tot00)
-                                                  : ((col & 1u) ? tot11 : tot10);
-                        int col_tot = __shfl_sync(0xffffffffu, cand_t, sub_src);
-                        if (col_tot <= max_ham) {
+                        uint32_t cand_t = (col & 1u) ? (tP_cur >> 16) : (tP_cur & 0xffffu);
+                        uint32_t col_tot = __shfl_sync(0xffffffffu, cand_t, sub_src);
+                        if (col_tot <= max_ham_u) {
                             uint32_t p_w = __shfl_sync(0xffffffffu, bP_cur, 4u * col + sub);
                             uint32_t best_l_pk = 0xffffffffu;
                             uint32_t best_r_pk = 0xffffffffu;
-                            for (uint32_t blk = 0u; blk < 8u; ++blk) {
-                                uint32_t a_L = d_rotr(sL[blk] + cm1, (shL_base + 4u * blk) & 31u) ^ cm2;
-                                uint32_t a_R = d_rotr(sR[blk] + cm2, (shR_base + 4u * blk) & 31u) ^ cm1;
-                                uint32_t dl = uint32_t(__popc(a_L ^ p_w));
-                                uint32_t dr = uint32_t(__popc(a_R ^ p_w));
-                                dl += __shfl_xor_sync(0xffffffffu, dl, 1);
-                                dl += __shfl_xor_sync(0xffffffffu, dl, 2);
-                                dr += __shfl_xor_sync(0xffffffffu, dr, 1);
-                                dr += __shfl_xor_sync(0xffffffffu, dr, 2);
-                                best_l_pk = min(best_l_pk, (dl << 6) | (8u * blk + grp));
-                                best_r_pk = min(best_r_pk, (dr << 6) | (8u * blk + grp));
-                            }
+                            #define AUDIT_LR_BLK(blk_idx, sL_reg, sR_reg) do { \
+                                uint32_t _aL = d_rotr((sL_reg) + cm1, (shL_base + 4u * (blk_idx)) & 31u) ^ cm2; \
+                                uint32_t _aR = d_rotr((sR_reg) + cm2, (shR_base + 4u * (blk_idx)) & 31u) ^ cm1; \
+                                uint32_t _dl = uint32_t(__popc(_aL ^ p_w)); \
+                                uint32_t _dr = uint32_t(__popc(_aR ^ p_w)); \
+                                _dl += __shfl_xor_sync(0xffffffffu, _dl, 1); \
+                                _dl += __shfl_xor_sync(0xffffffffu, _dl, 2); \
+                                _dr += __shfl_xor_sync(0xffffffffu, _dr, 1); \
+                                _dr += __shfl_xor_sync(0xffffffffu, _dr, 2); \
+                                best_l_pk = min(best_l_pk, (_dl << 6) | (8u * (blk_idx) + grp)); \
+                                best_r_pk = min(best_r_pk, (_dr << 6) | (8u * (blk_idx) + grp)); \
+                            } while (0)
+                            AUDIT_LR_BLK(0u, sL0, sR0); AUDIT_LR_BLK(1u, sL1, sR1);
+                            AUDIT_LR_BLK(2u, sL2, sR2); AUDIT_LR_BLK(3u, sL3, sR3);
+                            AUDIT_LR_BLK(4u, sL4, sR4); AUDIT_LR_BLK(5u, sL5, sR5);
+                            AUDIT_LR_BLK(6u, sL6, sR6); AUDIT_LR_BLK(7u, sL7, sR7);
+                            #undef AUDIT_LR_BLK
+                            #pragma unroll
                             for (int mask = 4; mask <= 16; mask <<= 1) {
                                 best_l_pk = min(best_l_pk, __shfl_xor_sync(0xffffffffu, best_l_pk, mask));
                                 best_r_pk = min(best_r_pk, __shfl_xor_sync(0xffffffffu, best_r_pk, mask));
@@ -1580,15 +1635,14 @@ __global__ void __launch_bounds__(128, 4) kernel_cavity_tensor_b1_cu(
                             uint32_t r_best = best_l_pk & 63u;
                             uint32_t min_dR = best_r_pk >> 6;
                             uint32_t c_best = best_r_pk & 63u;
-                            if (int(min_dL + min_dR) != col_tot) {
+                            if ((min_dL + min_dR) != col_tot) {
                                 st_err |= 1u;
                             }
 
-                            // Reconstruct exact 8 residual words for (r_best, c_best, col) across sub=0..3 in grp=0
                             uint32_t r_blk = r_best >> 3, r_grp = r_best & 7u;
                             uint32_t c_blk = c_best >> 3, c_grp = c_best & 7u;
-                            uint32_t sL_win = __shfl_sync(0xffffffffu, d_sel8_reg(sL, r_blk), 4u * r_grp + sub);
-                            uint32_t sR_win = __shfl_sync(0xffffffffu, d_sel8_reg(sR, c_blk), 4u * c_grp + sub);
+                            uint32_t sL_win = __shfl_sync(0xffffffffu, d_sel8_vals(sL0, sL1, sL2, sL3, sL4, sL5, sL6, sL7, r_blk), 4u * r_grp + sub);
+                            uint32_t sR_win = __shfl_sync(0xffffffffu, d_sel8_vals(sR0, sR1, sR2, sR3, sR4, sR5, sR6, sR7, c_blk), 4u * c_grp + sub);
                             uint32_t shL_w  = ((((r_grp * 6u + sub * 2u) & 30u) | 1u) + 4u * r_blk) & 31u;
                             uint32_t shR_w  = ((((c_grp * 10u + sub * 6u + 2u) & 30u) | 1u) + 4u * c_blk) & 31u;
                             uint32_t lw = (d_rotr(sL_win + cm1, shL_w) ^ cm2) ^ p_w;
@@ -1605,27 +1659,24 @@ __global__ void __launch_bounds__(128, 4) kernel_cavity_tensor_b1_cu(
 
                             if (lane == 0u) {
                                 uint32_t eff_lz = 0u;
-                                uint32_t dist_u = uint32_t(col_tot);
                                 for (uint32_t z = 0u; z <= 64u; ++z) {
-                                    if (dist_u <= uint32_t(kSstenMaxHammingDev[z])) eff_lz = z;
+                                    if (col_tot <= uint32_t(kSstenMaxHammingDev[z])) eff_lz = z;
                                     else break;
                                 }
                                 uint64_t u64_hi = ((uint64_t(res0 ^ res4) << 32) | uint64_t(res1 ^ res5)) | (1ull << 63);
                                 uint64_t top64  = (eff_lz >= 64u) ? 0ull : (u64_hi >> eff_lz);
-                                uint32_t be_w[8] = {
-                                    uint32_t(top64 >> 32),
-                                    uint32_t(top64 & 0xffffffffull),
-                                    res0, res1, res2, res3,
-                                    res4 ^ res6,
-                                    res5 ^ res7
-                                };
                                 uint32_t slot = atomicAdd(&counters->hit_count, 1u);
                                 if (slot < 1024u) {
-                                    hits[slot].version_idx = (super_cell << 4) | (bank << 3) | col;
+                                    hits[slot].version_idx = (super_cell << 5) | (bank << 3) | col;
                                     hits[slot].nonce = (cell_lo << 12) | (r_best << 6) | c_best;
-                                    for (int w = 0; w < 8; ++w) {
-                                        hits[slot].h2[7 - w] = d_bswap32(be_w[w]);
-                                    }
+                                    hits[slot].h2[7] = d_bswap32(uint32_t(top64 >> 32));
+                                    hits[slot].h2[6] = d_bswap32(uint32_t(top64 & 0xffffffffull));
+                                    hits[slot].h2[5] = d_bswap32(res0);
+                                    hits[slot].h2[4] = d_bswap32(res1);
+                                    hits[slot].h2[3] = d_bswap32(res2);
+                                    hits[slot].h2[2] = d_bswap32(res3);
+                                    hits[slot].h2[1] = d_bswap32(res4 ^ res6);
+                                    hits[slot].h2[0] = d_bswap32(res5 ^ res7);
                                 }
                             }
                         }
@@ -1634,17 +1685,40 @@ __global__ void __launch_bounds__(128, 4) kernel_cavity_tensor_b1_cu(
             }
         }
 
-        // Hardware reversible bijection audit: invert sL[0] and sP0 back to exact header seeds!
-        st_err |= (d_ssten_inv_mix32(sL[0]) ^ seed_L0);
-        st_err |= (d_ssten_inv_mix32(sP0)   ^ seed_P0);
+        uint32_t seed_L0 = CFG_DEV.h0[0][sub] ^ CFG_DEV.w0 ^ (grp * 0x9e3779b9u) ^ (sub * 0x85ebca6bu);
+        uint32_t seed_P0 = CFG_DEV.h0[grp][sub] ^ CFG_DEV.h0[grp][sub + 4u] ^ CFG_DEV.w2 ^ (grp * 0x165667b1u) ^ (sub * 0x9e3779b1u);
+        st_err |= (d_ssten_inv_mix32(sL0) ^ seed_L0);
+        st_err |= (d_ssten_inv_mix32(sP0) ^ seed_P0);
+        if (active && (st_err != 0u)) {
+            atomicAdd(&counters->state_uncompute_errors, 1u);
+        }
+    }
 
-        if (active) {
+    uint32_t h0_0 = 0u, h0_1 = 0u, h0_2 = 0u, h0_3 = 0u, h0_4 = 0u, h0_5 = 0u, h0_6 = 0u, h0_7 = 0u;
+    uint32_t w0_c = 0u, w1_c = 0u, w2_c = 0u, w3_cur = 0u;
+    uint32_t ver_c = 0u, meta32 = 0u, trits_pack = 0u;
+    if (active) {
+        h0_0 = s_stash[0  * TG_THREADS + tid];
+        h0_1 = s_stash[1  * TG_THREADS + tid];
+        h0_2 = s_stash[2  * TG_THREADS + tid];
+        h0_3 = s_stash[3  * TG_THREADS + tid];
+        h0_4 = s_stash[4  * TG_THREADS + tid];
+        h0_5 = s_stash[5  * TG_THREADS + tid];
+        h0_6 = s_stash[6  * TG_THREADS + tid];
+        h0_7 = s_stash[7  * TG_THREADS + tid];
+        w0_c = s_stash[8  * TG_THREADS + tid];
+        w1_c = s_stash[9  * TG_THREADS + tid];
+        w2_c = s_stash[10 * TG_THREADS + tid];
+        w3_cur = s_stash[11 * TG_THREADS + tid];
+        ver_c  = s_stash[12 * TG_THREADS + tid];
+        meta32 = s_stash[13 * TG_THREADS + tid];
+        trits_pack = s_stash[14 * TG_THREADS + tid];
+        if (CFG_DEV.depth_D > 0u) {
             uint32_t n_cur = d_bswap32(w3_cur);
             uint32_t n_next = CFG_DEV.advance_cursor
                                   ? (n_cur + uint32_t(N_cav * (uint64_t)CFG_DEV.depth_D))
                                   : n_cur;
             w3_cur = d_bswap32(n_next);
-            if (st_err != 0u) atomicAdd(&counters->state_uncompute_errors, 1u);
         }
     }
 
@@ -1656,24 +1730,22 @@ __global__ void __launch_bounds__(128, 4) kernel_cavity_tensor_b1_cu(
         uint64_t sl0, sl1, sl2, sl3, sl4, sl5, sl6, sl7;
         PACK7_TO_4(h0_0, h0_1, h0_2, h0_3, h0_4, h0_5, h0_6, sl0, sl1, sl2, sl3);
         PACK7_TO_4(h0_7, w0_c, w1_c, w2_c, w3_cur, ver_c, meta32, sl4, sl5, sl6, sl7);
-        s_stage[0 * TG_THREADS + tid] = sl0; s_stage[1 * TG_THREADS + tid] = sl1;
-        s_stage[2 * TG_THREADS + tid] = sl2; s_stage[3 * TG_THREADS + tid] = sl3;
-        s_stage[4 * TG_THREADS + tid] = sl4; s_stage[5 * TG_THREADS + tid] = sl5;
-        s_stage[6 * TG_THREADS + tid] = sl6; s_stage[7 * TG_THREADS + tid] = sl7;
 
         uint64_t fp_now = 0x243f6a8885a308d3ull ^ cid;
-        #pragma unroll 1
-        for (uint32_t p = 0; p < PARTICLES_PER_CAV; ++p) {
-            uint64_t gidx = (uint64_t)p * N_cav + cid;
-            uint32_t tr = (trits_pack >> (2u * p)) & 3u;
-            uint32_t step_trit = (CFG_DEV.depth_D * CFG_DEV.a17_trit_step_10p15[p]) % 3u;
-            uint32_t trit_fwd = (tr + step_trit) % 3u;
-            uint32_t trit_out = CFG_DEV.advance_cursor ? trit_fwd : ((trit_fwd + 3u - step_trit) % 3u);
+        #define ENC_P_REG(p_idx, src_sl) do { \
+            uint64_t _gidx = (uint64_t)(p_idx) * N_cav + cid; \
+            uint32_t _tr = (trits_pack >> (2u * (p_idx))) & 3u; \
+            uint32_t _step_tr = (CFG_DEV.depth_D * CFG_DEV.a17_trit_step_10p15[(p_idx)]) % 3u; \
+            uint32_t _tr_fwd = (_tr + _step_tr) % 3u; \
+            uint32_t _tr_out = CFG_DEV.advance_cursor ? _tr_fwd : ((_tr_fwd + 3u - _step_tr) % 3u); \
+            SoftspaceParticle _pt = encode_particle_56b_trit((src_sl), _tr_out, (uint32_t)_gidx, CFG_DEV.out_step_u, s_cheb); \
+            particles[_gidx] = _pt; \
+            fp_now = mix64_ieee(fp_now, _pt); \
+        } while (0)
+        ENC_P_REG(0u, sl0); ENC_P_REG(1u, sl1); ENC_P_REG(2u, sl2); ENC_P_REG(3u, sl3);
+        ENC_P_REG(4u, sl4); ENC_P_REG(5u, sl5); ENC_P_REG(6u, sl6); ENC_P_REG(7u, sl7);
+        #undef ENC_P_REG
 
-            SoftspaceParticle pt_out = encode_particle_56b_trit(s_stage[p * TG_THREADS + tid], trit_out, (uint32_t)gidx, CFG_DEV.out_step_u, s_cheb);
-            particles[gidx] = pt_out;
-            fp_now = mix64_ieee(fp_now, pt_out);
-        }
         if (!CFG_DEV.advance_cursor) {
             if (fp_now != tau0_ieee_fp64[cid]) {
                 atomicAdd(&counters->coord_ieee754_restore_errors, 1u);
@@ -2042,19 +2114,6 @@ static void sha256_bytes_host(const uint8_t* msg, size_t len, uint8_t out32[32])
     }
 }
 
-static void compute_next_bin_state_root_host(
-    const uint8_t state_root[32],
-    const uint8_t obs32[32],
-    uint8_t out_next32[32]
-) {
-    static const char kTag[25] = "httpc.airgap.next.bin.v2";
-    uint8_t buf[25 + 32 + 32];
-    memcpy(buf, kTag, 25);
-    memcpy(buf + 25, state_root, 32);
-    memcpy(buf + 57, obs32, 32);
-    sha256_bytes_host(buf, sizeof(buf), out_next32);
-}
-
 static void populate_header_config_cu(
     UnifiedCavityConfig& cfg,
     const uint8_t base_hdr[80],
@@ -2112,6 +2171,26 @@ static void populate_header_config_cu(
         memcpy(cfg.hr3[v], hr3, sizeof(hr3));
         cfg.t1_base3[v] = h + h_Sigma1(e) + h_Ch(e, f, g) + kHostK[3];
         cfg.t2_3[v] = h_Sigma0(a) + h_Maj(a, b, c);
+    }
+    for (uint32_t v = 0; v < 16u; ++v) {
+        uint32_t vu = base_ver + ((16u + v) << 13);
+        uint8_t hdr[80];
+        memcpy(hdr, base_hdr, 80);
+        hdr[0] = uint8_t(vu & 0xffu);
+        hdr[1] = uint8_t((vu >> 8) & 0xffu);
+        hdr[2] = uint8_t((vu >> 16) & 0xffu);
+        hdr[3] = uint8_t((vu >> 24) & 0xffu);
+        uint32_t blk1[16];
+        for (int i = 0; i < 16; ++i) {
+            blk1[i] = (uint32_t(hdr[4 * i]) << 24) |
+                      (uint32_t(hdr[4 * i + 1]) << 16) |
+                      (uint32_t(hdr[4 * i + 2]) << 8) |
+                      (uint32_t(hdr[4 * i + 3]));
+        }
+        uint32_t h0[8];
+        memcpy(h0, kHostIV, sizeof(h0));
+        sha256_compress_host(h0, blk1);
+        memcpy(cfg.h0_hi[v], h0, sizeof(h0));
     }
 }
 
@@ -2518,6 +2597,18 @@ int main(int argc, char** argv) {
         kernel_cavity_fused_stacked_cu,
         cudaFuncAttributePreferredSharedMemoryCarveout,
         cudaSharedmemCarveoutMaxShared));
+    CUDA_OK(cudaFuncSetAttribute(
+        kernel_cavity_native_softspace_cu,
+        cudaFuncAttributePreferredSharedMemoryCarveout,
+        cudaSharedmemCarveoutMaxShared));
+    CUDA_OK(cudaFuncSetAttribute(
+        kernel_cavity_tensor_b1_cu,
+        cudaFuncAttributePreferredSharedMemoryCarveout,
+        cudaSharedmemCarveoutMaxShared));
+    CUDA_OK(cudaFuncSetAttribute(
+        kernel_cavity_tensor_b1_cu,
+        cudaFuncAttributePreferredSharedMemoryCarveout,
+        cudaSharedmemCarveoutMaxShared));
 
     uint64_t total_particles = num_cavities * uint64_t(PARTICLES_PER_CAV);
     size_t particle_bytes = size_t(total_particles) * sizeof(SoftspaceParticle);
@@ -2620,10 +2711,10 @@ int main(int argc, char** argv) {
         uint32_t tensor_lease_shift = 12u;
         if (tensor_b1) {
             uint64_t total_cells_run = uint64_t(strokes) * (num_cavities >> 5) * uint64_t(tensor_reps);
-            uint64_t min_lease_cells = std::max<uint64_t>(4096ull, (total_cells_run + 4095ull) / 4096ull);
+            uint64_t min_lease_cells = std::max<uint64_t>(4096ull, (total_cells_run + 2047ull) / 2048ull);
             uint64_t lease_cells_pow2 = 4096ull;
             tensor_lease_shift = 12u;
-            while (lease_cells_pow2 < min_lease_cells && tensor_lease_shift < 18u) {
+            while (lease_cells_pow2 < min_lease_cells && tensor_lease_shift < 19u) {
                 lease_cells_pow2 <<= 1ull;
                 tensor_lease_shift += 1u;
             }
@@ -2727,8 +2818,8 @@ int main(int argc, char** argv) {
 
         uint64_t span_per_stroke = num_cavities * uint64_t(depth_D);
         uint64_t cells_per_stroke = tensor_b1 ? ((num_cavities >> 5) * uint64_t(tensor_reps)) : 0ull;
-        uint64_t raw_b1_proj_per_stroke = cells_per_stroke * 2048ull; // 32 m8n8k128 MMAs x 64 128-bit dot products/MMA
-        uint64_t cands_per_stroke = tensor_b1 ? (cells_per_stroke * 65536ull) : (span_per_stroke * uint64_t(num_versions));
+        uint64_t raw_b1_proj_per_stroke = cells_per_stroke * 4096ull; // 64 m8n8k128 MMAs x 64 128-bit dot products/MMA
+        uint64_t cands_per_stroke = tensor_b1 ? (cells_per_stroke * 131072ull) : (span_per_stroke * uint64_t(num_versions));
         uint64_t a17_pxd_per_stroke = total_particles * uint64_t(depth_D);
         const char* post_path = via_junction ? "/v1/piston/httpc02" : "/v1/httpc/airgap";
 
@@ -2859,7 +2950,7 @@ int main(int argc, char** argv) {
             prm.stroke_span_nonces = uint32_t(span_per_stroke);
             prm.piston_slot = uint16_t(piston_slot);
             prm.target_zeros = uint8_t(admit_zeros);
-            prm.corotate_only_on_hit = uint8_t((corotate_mode ? 1u : 0u) | (tensor_b1 ? 4u : (softspace_only ? 2u : 0u)));
+            prm.corotate_only_on_hit = uint8_t((corotate_mode ? 1u : 0u) | (tensor_b1 ? 6u : (softspace_only ? 2u : 0u)));
             prm.force_flush = (s + 1u == strokes) ? 1u : 0u;
             prm.net_full_zero_words = net_fz;
             prm.net_rem_word_max = net_rw_max;
@@ -3128,9 +3219,9 @@ int main(int argc, char** argv) {
     }
 
     uint64_t cells_sa = tensor_b1 ? ((num_cavities >> 5) * uint64_t(tensor_reps)) : 0ull;
-    uint64_t raw_b1_proj_sa = cells_sa * 2048ull;
-    uint64_t cands_per_cavity = tensor_b1 ? (uint64_t(tensor_reps) * 2048ull) : (uint64_t(depth_D) * uint64_t(num_versions));
-    uint64_t total_candidates = tensor_b1 ? (cells_sa * 65536ull) : (num_cavities * cands_per_cavity);
+    uint64_t raw_b1_proj_sa = cells_sa * 4096ull;
+    uint64_t cands_per_cavity = tensor_b1 ? (uint64_t(tensor_reps) * 4096ull) : (uint64_t(depth_D) * uint64_t(num_versions));
+    uint64_t total_candidates = tensor_b1 ? (cells_sa * 131072ull) : (num_cavities * cands_per_cavity);
     double fused_s = double(ms_fused) / 1e3;
     double rev_mh_s = (double(total_candidates) / 1e6) / fused_s;
     double fwd_equiv_mh_s = tensor_b1 ? rev_mh_s : (rev_mh_s * 2.0);

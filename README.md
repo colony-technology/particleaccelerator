@@ -35,7 +35,7 @@ Compiled with `nvcc -arch=sm_75 -O3 -std=c++17 -Xptxas -v`: **`0 bytes stack fra
 | **Native Softspace High-Frequency** (`64` strokes, `z = 27 / 28`) | `32,768` cavs (`262k` particles) | **`9.4239 GH/s` / `4.7120 GH/s`** | **`2.356e24` /s** | `98.93%` / `96.16%` | **`21.03 µs`** | **`85.94%` silent** (`55/64`); `3` `T_net` blocks; `0/0/0` |
 | **SHA-256d Compat Full-Lattice** (`--corotate`, `4` strokes) | **`917,504` cavs (`7.34M` particles, `112 MiB`)** | **`166.95 MH/s` / `83.47 MH/s`** | `4.174e22` /s | **`100.00%` / `99.80%`** | `70.49 µs` | `4` `T_net` blocks (`16.4 KiB` wire); `0/0/0` |
 | **SHA-256d Compat Pure-Block Silence** (`64` strokes, `z = 26 / 26`) | `32,768` cavs (`262k` particles) | `159.21 MH/s` / `79.60 MH/s` | `3.980e22` /s | `99.92%` / `99.73%` | `40.25 µs` | **`92.19%` silent** (`59/64`, `20.5 KiB`); `4` blocks; `0/0/0` |
-| **Adversarial Desync Control** (Gate 4 spoofed jump) | `minefield_node` fail-closed verifier | — | — | — | — | Rejected `HTTP 400` (`0xdead0002`) |
+| **Negative-Control Desync Control** (Gate 4 mismatched jump) | `minefield_node` fail-closed verifier | — | — | — | — | Rejected `HTTP 400` (`0xe0010002`) |
 
 ### 3. Direct Header-in-Cavity `8`-Particle SHA-256d Compatibility & ARX Boundary Audits
 

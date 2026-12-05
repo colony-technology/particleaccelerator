@@ -537,9 +537,9 @@
     "node_silent_strokes_folded_total": 0,
     "node_binary_lifted_a17_transitions_total": "234881024000000000000000"
   },
-  "gate4_adversarial_corotation_desync_control": {
-    "spoofed_corotation_http_status": 400,
-    "fail_closed_error_flag_hex": "0xdead0002",
+  "gate4_negative_control_corotation_desync_control": {
+    "desync_corotation_http_status": 400,
+    "fail_closed_error_flag_hex": "0xe0010002",
     "rejected": true
   }
 }

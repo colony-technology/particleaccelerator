@@ -104,7 +104,7 @@ def verify_hits_cpu(hits, kind):
         if kind == "ssres128":
             be_hex, _, _ = mn.ssres128_header(h["header_hex"])
         elif kind == "ssten_b1":
-            be_hex, _, _ = mn.ssten_b1_header(h["header_hex"])
+            be_hex, _, _ = mn.ssten_b1_header(h["header_hex"], lanes_per_cell=32)
         else:
             be_hex, _, _ = mn.sha256d_header(h["header_hex"])
         if be_hex != h["hash_be_hex"]:

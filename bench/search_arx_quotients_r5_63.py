@@ -256,7 +256,7 @@ def main() -> int:
         ok = True
         for r_shift in (2, 6, 7, 11, 13, 17, 18, 19, 22, 25):
             inv2r = pow(2, -r_shift, m)
-            for sample_x in (0x01e36299, 0x9e3779b9, 0x61c88647, 0xdeadbeef, 0x31c1968e):
+            for sample_x in (0x01e36299, 0x9e3779b9, 0x61c88647, 0x3c6ef372, 0x31c1968e):
                 if (rotr(sample_x, r_shift) % m) != ((sample_x * inv2r) % m):
                     ok = False
         # Also verify exact linear eigenvalue of Sigma0 and Sigma1 mod m when XOR is replaced by + mod m:

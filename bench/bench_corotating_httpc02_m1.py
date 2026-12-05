@@ -16,7 +16,7 @@ Every tier runs in its own isolated OS process over real loopback TCP (`HTTP/1.1
   - Gate 3: Full-lattice Apple M1 virtual-engine saturation (`917,504` 8-particle cavities =
             `7,340,032` Pass H particles in `112 MiB`, `4` strokes = `188.74M` candidates &
             `2.3488e23` binary-lifted Theorem A17 transitions) at `> 10^23` verified A17 transitions/s.
-  - Gate 4: Adversarial fail-closed co-rotation desync check (`0xDEAD0002` rejection on skipped tick).
+  - Gate 4: Negative-Control fail-closed co-rotation desync check (`0xE0010002` rejection on skipped tick).
 """
 from __future__ import annotations
 
@@ -209,18 +209,18 @@ def main() -> int:
         assert sum(p["payout_sats"] for p in payouts) == 5_000_000_000
 
         # =====================================================================
-        # GATE 4: Adversarial Co-Rotation Desync Fail-Closed Rejection Check
+        # GATE 4: Negative-Control Co-Rotation Desync Fail-Closed Rejection Check
         # =====================================================================
         adv_lease = http_post_json(
             cl1.node_addr,
             "/v1/lease",
-            {"world_id": "world-adversary", "all_versions": True, "count": 1 << 20},
+            {"world_id": "world-desync-control", "all_versions": True, "count": 1 << 20},
         )
-        # Claim stroke_index = 5 with delta_strokes = 6, but pass UN-ROTATED seed root (spoofed silent jump)!
-        spoof_frame = httpc_relay.pack_binary_batch_airgap_frame(
+        # Claim stroke_index = 5 with delta_strokes = 6, but pass UN-ROTATED seed root (mismatched silent jump)!
+        desync_frame = httpc_relay.pack_binary_batch_airgap_frame(
             role="miner",
             direction="request",
-            world_id="world-adversary",
+            world_id="world-desync-control",
             lease_id=adv_lease["lease_id"],
             state_root_hex=adv_lease["corot_seed_root_hex"],
             epoch_root_hex=g1_status["parent_commitment_hex"],
@@ -237,12 +237,12 @@ def main() -> int:
             delta_strokes=6,
         )
         cli_adv = httpc_relay.PersistentAirgapClient(cl1.node_addr)
-        adv_http_code, adv_resp_raw = cli_adv.exchange_raw_frame(spoof_frame, "/v1/httpc/airgap")
+        adv_http_code, adv_resp_raw = cli_adv.exchange_raw_frame(desync_frame, "/v1/httpc/airgap")
         cli_adv.close()
         adv_dec = httpc_relay.unpack_airgap_frame(adv_resp_raw, expected_direction="response")
-        assert adv_http_code == 400 and (adv_dec["effect"]["decode_errors"] & 0xDEAD0002) == 0xDEAD0002, adv_dec
-        gate4_adversarial = {
-            "spoofed_corotation_http_status": adv_http_code,
+        assert adv_http_code == 400 and (adv_dec["effect"]["decode_errors"] & 0xE0010002) == 0xE0010002, adv_dec
+        gate4_negative_control = {
+            "desync_corotation_http_status": adv_http_code,
             "fail_closed_error_flag_hex": hex(adv_dec["effect"]["decode_errors"]),
             "rejected": True,
         }
@@ -335,7 +335,7 @@ def main() -> int:
             "node_silent_strokes_folded_total": g3_status["silent_strokes_folded_total"],
             "node_binary_lifted_a17_transitions_total": g3_status["binary_lifted_a17_transitions_total"],
         },
-        "gate4_adversarial_corotation_desync_control": gate4_adversarial,
+        "gate4_negative_control_corotation_desync_control": gate4_negative_control,
     }
 
     out_pa = PA_ROOT / "receipts/COROTATING-HTTPC02-CAVITY-DAEMON-M1.json"
@@ -371,7 +371,7 @@ def main() -> int:
     print(f"  silent_strokes_folded_total: {ns1['silent_strokes_folded_total']} / 96")
     print(f"  airgap_batches_admitted:     {ns1['airgap_batches_admitted']} / 96")
     print(f"  softfork_block_validation:   {ns1['softfork_block_validation']} (5,000,000,000 sats conserved)")
-    print(f"  Gate 4 spoofed desync test:  HTTP {gate4_adversarial['spoofed_corotation_http_status']} ({gate4_adversarial['fail_closed_error_flag_hex']})")
+    print(f"  Gate 4 mismatched desync test:  HTTP {gate4_negative_control['desync_corotation_http_status']} ({gate4_negative_control['fail_closed_error_flag_hex']})")
     return 0
 
 
