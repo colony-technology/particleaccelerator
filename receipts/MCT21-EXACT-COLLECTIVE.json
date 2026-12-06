@@ -1,0 +1,52 @@
+{
+  "schema": "mct21.exact-collective-phase-planes.v1",
+  "header_count": 69984,
+  "compared_digest_bits": 17915904,
+  "bit_errors": 0,
+  "duplicate_headers": 0,
+  "bitcoin_block1_target_positive": true,
+  "translation_s": 0.10215520899999997,
+  "reference_s": 0.07695987499999996,
+  "exact_translation_headers_per_s": 685075.1976827733,
+  "reference_headers_per_s": 909356.9863516545,
+  "translation_speedup_vs_hashlib": 0.7533622196397247,
+  "targets": [
+    {
+      "target_zero_bits": 4,
+      "hits": 4364,
+      "observer_s": 0.000273624999999722,
+      "sample_header_hex": "010000006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001d40de3e12"
+    },
+    {
+      "target_zero_bits": 6,
+      "hits": 1080,
+      "observer_s": 0.00022374999999996703,
+      "sample_header_hex": "010000006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001dd4e04514"
+    },
+    {
+      "target_zero_bits": 8,
+      "hits": 279,
+      "observer_s": 0.00019283399999991957,
+      "sample_header_hex": "010000006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001dd4e04514"
+    },
+    {
+      "target_zero_bits": 10,
+      "hits": 78,
+      "observer_s": 0.000185209000000075,
+      "sample_header_hex": "010000006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001dd4e04514"
+    },
+    {
+      "target_zero_bits": 16,
+      "hits": 3,
+      "observer_s": 0.00017608300000038213,
+      "sample_header_hex": "010000006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001de2f91406"
+    },
+    {
+      "target_zero_bits": 32,
+      "hits": 0,
+      "observer_s": 0.00014041600000025412,
+      "sample_header_hex": null
+    }
+  ],
+  "notes": "Exact collective bit-plane evaluation across distinct mixed-radix header indices; all Boolean interactions retained. No claimed exponential compression. CPU reference, no GPU or energy measurement."
+}

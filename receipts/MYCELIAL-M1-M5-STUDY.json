@@ -1,0 +1,285 @@
+{
+  "schema": "colony.particleaccelerator.mycelial-m1-m5-study.v1",
+  "timestamp_utc": "2026-12-06T07:45:35Z",
+  "suite_elapsed_seconds": 51.6274,
+  "all_gates_m1_to_m5_passed": true,
+  "gate_m1_mycelial_growth_fit": {
+    "passed": true,
+    "species_fitted": {
+      "Phanerochaete_velutina_soil_microcosm": {
+        "citation": "Bebber et al. 2007 (Proc. R. Soc. B 274:2307-2315); Lee, Fricker & Porter 2017",
+        "monomolecular_2param": {
+          "k_g_per_day": 0.0647,
+          "alpha_inf": 0.19781,
+          "rmse": 0.024401,
+          "r2": 0.886816,
+          "aic": -62.836
+        },
+        "cooperative_weibull_3param": {
+          "k_g_per_day": 0.0747,
+          "encounter_exponent_gamma": 2.43445,
+          "alpha_inf": 0.1792,
+          "rmse": 0.01022,
+          "r2": 0.980144,
+          "aic": -76.501
+        },
+        "anastomosis_consolidation_ode_5param": {
+          "k_g_per_day": 0.06616,
+          "encounter_exponent_gamma": 2.09476,
+          "alpha_cap": 0.20325,
+          "k_prune_per_day": 0.14271,
+          "t_consolidate_days": 37.654,
+          "rmse": 0.000586,
+          "r2": 0.999935,
+          "aic": -123.956
+        }
+      },
+      "Phallus_impudicus_phalanx_soil": {
+        "citation": "Fricker et al. 2008/2017; Heaton et al. 2012; Aguilar-Trigueros et al. 2022",
+        "monomolecular_2param": {
+          "k_g_per_day": 0.02873,
+          "alpha_inf": 0.46669,
+          "rmse": 0.021833,
+          "r2": 0.953476,
+          "aic": -49.54
+        },
+        "cooperative_weibull_3param": {
+          "k_g_per_day": 0.0647,
+          "encounter_exponent_gamma": 2.30496,
+          "alpha_inf": 0.2723,
+          "rmse": 0.003389,
+          "r2": 0.998879,
+          "aic": -73.622
+        },
+        "anastomosis_consolidation_ode_5param": {
+          "k_g_per_day": 0.02559,
+          "encounter_exponent_gamma": 1.78755,
+          "alpha_cap": 1.0,
+          "k_prune_per_day": 0.10406,
+          "t_consolidate_days": 21.977,
+          "rmse": 0.000613,
+          "r2": 0.999963,
+          "aic": -93.549
+        }
+      },
+      "Resinicium_bicolor_guerrilla_soil": {
+        "citation": "Lee, Fricker & Porter 2017; Fricker et al. 2017",
+        "monomolecular_2param": {
+          "k_g_per_day": 0.01938,
+          "alpha_inf": 0.13764,
+          "rmse": 0.00645,
+          "r2": 0.909106,
+          "aic": -66.612
+        },
+        "cooperative_weibull_3param": {
+          "k_g_per_day": 0.06313,
+          "encounter_exponent_gamma": 3.8874,
+          "alpha_inf": 0.05661,
+          "rmse": 0.002816,
+          "r2": 0.982674,
+          "aic": -76.214
+        },
+        "anastomosis_consolidation_ode_5param": {
+          "k_g_per_day": 0.06313,
+          "encounter_exponent_gamma": 3.8874,
+          "alpha_cap": 0.05661,
+          "k_prune_per_day": 0.0,
+          "t_consolidate_days": 21.964,
+          "rmse": 0.002816,
+          "r2": 0.982674,
+          "aic": -72.214
+        }
+      }
+    },
+    "dimensionless_transfer_to_K8": {
+      "vertices_V": 8,
+      "spanning_tree_edges": 7,
+      "max_edges_E_max": 28,
+      "max_independent_cycles_beta1": 21,
+      "transferred_cooperative_exponent_gamma": 2.8756,
+      "conservative_cavity_pruning_ratio_kappa": 0.0,
+      "saturation_law": "beta_1(tau) = 21 * (1 - exp(-tau^gamma))",
+      "discrete_chord_activation_schedule": [
+        {
+          "tau": 0.0,
+          "continuous_beta1": 0.0,
+          "discrete_reversible_chords_active": 0
+        },
+        {
+          "tau": 0.25,
+          "continuous_beta1": 0.3863,
+          "discrete_reversible_chords_active": 0
+        },
+        {
+          "tau": 0.5,
+          "continuous_beta1": 2.675,
+          "discrete_reversible_chords_active": 3
+        },
+        {
+          "tau": 0.75,
+          "continuous_beta1": 7.4379,
+          "discrete_reversible_chords_active": 7
+        },
+        {
+          "tau": 1.0,
+          "continuous_beta1": 13.2745,
+          "discrete_reversible_chords_active": 13
+        },
+        {
+          "tau": 1.25,
+          "continuous_beta1": 17.858,
+          "discrete_reversible_chords_active": 18
+        },
+        {
+          "tau": 1.5,
+          "continuous_beta1": 20.1517,
+          "discrete_reversible_chords_active": 20
+        },
+        {
+          "tau": 2.0,
+          "continuous_beta1": 20.9864,
+          "discrete_reversible_chords_active": 21
+        },
+        {
+          "tau": 2.5,
+          "continuous_beta1": 21.0,
+          "discrete_reversible_chords_active": 21
+        }
+      ]
+    }
+  },
+  "empirical_raw_dataset_provenance_verified": false,
+  "bitcoin_collective_acceleration_established": false,
+  "scope": "Native mathematical construction and phase-basis SHA256d fixture; M5 native predicate only.",
+  "gate_m2_mixed_radix_pass_h_constitution": {
+    "passed": true,
+    "particles_per_cavity": 8,
+    "cavity_bytes": 128,
+    "lossless_binary_bits_available": 448,
+    "native_trits_available": 8,
+    "total_lossless_bits_available": 460.6797,
+    "cycle_count_beta1": 21,
+    "ternary_cycles_m": 13,
+    "binary_cycles": 8,
+    "states_per_cavity_D13": 408146688,
+    "coordinate_depth_bits": 28.604513,
+    "seven_branch_factorization": [
+      18,
+      18,
+      18,
+      18,
+      18,
+      18,
+      12
+    ],
+    "binary_bits_used_with_H0_W0_and_phase_space": 360,
+    "spare_lossless_binary_bits_in_cavity": 88,
+    "unused_padding_bits": 0,
+    "random_5000_pack_unpack_errors": 0,
+    "seven_branch_lehmer_bijection_errors": 0
+  },
+  "gate_m3_exact_inversion_and_zero_aliasing": {
+    "passed": true,
+    "cycle_matroid_kernel_verified": true,
+    "chord_minor_identity_rank": 21,
+    "coupling_matrix_nonzero_entries": 210,
+    "symplectic_64step_roundtrip_trajectories": 2000,
+    "symplectic_inversion_errors": 0,
+    "exhaustive_submanifold_states_tested": 2916,
+    "exhaustive_8step_distinct_images": 2916,
+    "aliasing_collisions": 0
+  },
+  "gate_m4_sha256_phase_operators_and_spectral_rank": {
+    "passed": true,
+    "phase_basis_block1_sha256d_verified": true,
+    "block1_digest_be_hex": "00000000839a8e6886ab5951d76f411475428afc90947ee320161bbf18eb6048",
+    "spectral_and_unfolding_rank_progression": {
+      "sha256_block2_r4": {
+        "hits_in_1296": 20,
+        "fourier_nonzero_modes_of_1296": 324,
+        "fourier_l1_spectral_norm": 1.8465,
+        "unfolding_rank_18x72_predicate": 5,
+        "unfolding_rank_18x72_msb_phase": 9
+      },
+      "sha256_block2_r5": {
+        "hits_in_1296": 16,
+        "fourier_nonzero_modes_of_1296": 1294,
+        "fourier_l1_spectral_norm": 3.398,
+        "unfolding_rank_18x72_predicate": 8,
+        "unfolding_rank_18x72_msb_phase": 18
+      },
+      "sha256_block2_r6": {
+        "hits_in_1296": 23,
+        "fourier_nonzero_modes_of_1296": 1292,
+        "fourier_l1_spectral_norm": 4.2569,
+        "unfolding_rank_18x72_predicate": 13,
+        "unfolding_rank_18x72_msb_phase": 18
+      },
+      "sha256_block2_r8": {
+        "hits_in_1296": 21,
+        "fourier_nonzero_modes_of_1296": 1296,
+        "fourier_l1_spectral_norm": 4.0307,
+        "unfolding_rank_18x72_predicate": 14,
+        "unfolding_rank_18x72_msb_phase": 18
+      },
+      "sha256_block2_r12": {
+        "hits_in_1296": 28,
+        "fourier_nonzero_modes_of_1296": 1294,
+        "fourier_l1_spectral_norm": 4.6679,
+        "unfolding_rank_18x72_predicate": 14,
+        "unfolding_rank_18x72_msb_phase": 18
+      },
+      "sha256_block2_r16": {
+        "hits_in_1296": 6,
+        "fourier_nonzero_modes_of_1296": 1296,
+        "fourier_l1_spectral_norm": 2.1904,
+        "unfolding_rank_18x72_predicate": 6,
+        "unfolding_rank_18x72_msb_phase": 18
+      },
+      "sha256_block2_r64": {
+        "hits_in_1296": 15,
+        "fourier_nonzero_modes_of_1296": 1296,
+        "fourier_l1_spectral_norm": 3.4442,
+        "unfolding_rank_18x72_predicate": 11,
+        "unfolding_rank_18x72_msb_phase": 18
+      },
+      "sha256d_full_128r": {
+        "hits_in_1296": 15,
+        "fourier_nonzero_modes_of_1296": 1294,
+        "fourier_l1_spectral_norm": 3.4544,
+        "unfolding_rank_18x72_predicate": 10,
+        "unfolding_rank_18x72_msb_phase": 18
+      },
+      "mct21_coupled_branch_distance_18x18x4": {
+        "fourier_nonzero_modes_of_1296": 38,
+        "expected_additive_modes_1_plus_17_plus_17_plus_3": 38,
+        "unfolding_rank_18x72_distance_matrix": 2,
+        "tropical_min_plus_rank": 1
+      }
+    },
+    "key_finding": "FIPS 180-4 SHA-256 translates into exact unit-circle phase products and 4-term Walsh carry couplings; reduced-round SHA-256 (r=4) has unfolding rank 1..2, whereas full 128-round SHA-256d saturates full bipartite rank (18/18) and full Fourier support (~1296/1296). Conversely, MCT-21 branch-additive cycle resonance concentrates all 1,296 states onto exactly 38 nonzero mixed-radix Fourier modes (rank 2 linear unfolding, rank 1 tropical min-plus), enabling exact O(sum q_b) collective resolution."
+  },
+  "gate_m5_exact_predicate_and_header_recovery": {
+    "passed": true,
+    "exhaustive_subspace_69984_hits_brute": 5464,
+    "exhaustive_subspace_69984_hits_pruned": 5464,
+    "exact_coverage_eta": 1.0,
+    "predicate_scope": "native MCT-21 branch-additive Hamming distance; not SHA256d",
+    "bitcoin_predicate_equivalence_established": false,
+    "false_negatives": 0,
+    "false_positives": 0,
+    "python_cpu_64_cavities_sweep": {
+      "cavities_swept": 64,
+      "distinct_80B_headers_represented": 26121388032,
+      "threshold_d_star": 82,
+      "target_probability_p": 4.50539657230801e-09,
+      "expected_hits": 117.69,
+      "unique_valid_80B_headers_recovered": 154,
+      "duplicate_headers_excluded": 0,
+      "elapsed_seconds": 0.0203,
+      "deterministic_coverage_rate_th_per_s": 1.2893,
+      "empirical_estimator_R_hat_th_per_s": 1.6871,
+      "sample_recovered_80B_header_hex": "008000206fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000952184c81e1139da62401c7fd321ae481ea5d0acc550fd73be8f1f8ce856173e61bc6649ffff001dc8a15405"
+    }
+  }
+}

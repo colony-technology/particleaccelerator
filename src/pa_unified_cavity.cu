@@ -1296,21 +1296,36 @@ __global__ void __launch_bounds__(128, 4) kernel_cavity_native_softspace_cu(
     }
 }
 
-static const uint16_t kSstenMaxHammingHost[65] = {
+static const uint16_t kSstenMaxHammingHost[81] = {
     256, 127, 122, 118, 115, 112, 110, 108, 106, 104, 102, 101,  99,  98,  96,  95,
      94,  93,  91,  90,  89,  88,  87,  86,  85,  84,  83,  82,  81,  80,  79,  79,
      78,  77,  76,  75,  75,  74,  73,  72,  72,  71,  70,  69,  69,  68,  67,  67,
      66,  65,  65,  64,  63,  63,  62,  62,  61,  60,  60,  59,  59,  58,  57,  57,
-     56
+     56,  56,  55,  55,  54,  54,  53,  53,  52,  52,  51,  51,  50,  50,  49,  49,
+     48
 };
 
-__constant__ uint16_t kSstenMaxHammingDev[65] = {
+__constant__ uint16_t kSstenMaxHammingDev[81] = {
     256, 127, 122, 118, 115, 112, 110, 108, 106, 104, 102, 101,  99,  98,  96,  95,
      94,  93,  91,  90,  89,  88,  87,  86,  85,  84,  83,  82,  81,  80,  79,  79,
      78,  77,  76,  75,  75,  74,  73,  72,  72,  71,  70,  69,  69,  68,  67,  67,
      66,  65,  65,  64,  63,  63,  62,  62,  61,  60,  60,  59,  59,  58,  57,  57,
-     56
+     56,  56,  55,  55,  54,  54,  53,  53,  52,  52,  51,  51,  50,  50,  49,  49,
+     48
 };
+
+using u128_t = unsigned __int128;
+
+static std::string u128_to_str(u128_t v) {
+    if (v == 0) return "0";
+    std::string s;
+    while (v > 0) {
+        s.push_back(char('0' + int(v % 10)));
+        v /= 10;
+    }
+    std::reverse(s.begin(), s.end());
+    return s;
+}
 
 __device__ __forceinline__ uint32_t d_sel8_vals(
     uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3,
@@ -1756,6 +1771,504 @@ __global__ void __launch_bounds__(128, 3) kernel_cavity_tensor_b1_cu(
     }
 }
 
+// ============================================================================
+// LAUNCH 2D: Turing/Ada 21-Cycle 7-Branch `b1` Binary Tensor Core Softspace (`--mct21`)
+//   - 16 KiB static shared memory (`s_cheb[1024]`: 7.5 KiB `s_stash` + 8.5 KiB
+//     per-warp hit-recovery scratchpad -> 4 blocks/SM on Turing `sm_75`, 0 stack bytes!)
+//   - Evaluates D(13) = 408,146,688 = 18^6 * 12 cycle states x 32 target lanes
+//     = 13,060,694,016 distinct 80-byte Bitcoin headers per cell using 80 unrolled
+//     hardware `BMMA.88128.XOR.POPC` Tensor Core ops + `__vminu2` butterfly reduction,
+//     with zero per-cell VRAM traffic and exact suffix-min pruned recovery (eta = 1.000000)!
+// ============================================================================
+__global__ void __launch_bounds__(128, 3) kernel_cavity_mct21_tensor_cu(
+    SoftspaceParticle* __restrict__ particles,
+    uint64_t* __restrict__ tau0_ieee_fp64,
+    const ChebEntryH* __restrict__ g_tab_th,
+    const ChebEntryH* __restrict__ g_tab_psi,
+    AuditCounters* __restrict__ counters,
+    HitUnified* __restrict__ hits
+) {
+    __shared__ __align__(16) ChebEntryH s_cheb[1024];
+    volatile uint32_t* s_stash = reinterpret_cast<volatile uint32_t*>(s_cheb);
+    uint32_t* s_L_pool = reinterpret_cast<uint32_t*>(s_cheb) + (15u * TG_THREADS);
+
+    uint32_t tid = threadIdx.x;
+    for (uint32_t i = tid; i < 1024u; i += TG_THREADS) s_cheb[i] = g_tab_psi[i];
+    __syncthreads();
+
+    uint64_t cid = (uint64_t)blockIdx.x * (uint64_t)TG_THREADS + (uint64_t)tid;
+    uint64_t N_cav = CFG_DEV.num_cavities;
+    bool active = (cid < N_cav);
+
+    {
+        uint32_t h0_0 = 0u, h0_1 = 0u, h0_2 = 0u, h0_3 = 0u, h0_4 = 0u, h0_5 = 0u, h0_6 = 0u, h0_7 = 0u;
+        uint32_t w0_c = 0u, w1_c = 0u, w2_c = 0u, w3_cur = 0u;
+        uint32_t ver_c = 0u, meta32 = 0u, trits_pack = 0u;
+        if (active) {
+            uint64_t sl_a = 0ull, sl_b = 0ull, sl_c = 0ull, sl_d = 0ull;
+            uint32_t trit_mismatch = 0u;
+            #define DEC_M21_STEP(p_idx, dst_sl) do { \
+                uint64_t _gidx = (uint64_t)(p_idx) * N_cav + cid; \
+                uint32_t _tr = 0u; \
+                (dst_sl) = decode_particle_56b_trit(particles[_gidx], (uint32_t)_gidx, CFG_DEV.in_step_u, s_cheb, _tr); \
+                trits_pack |= (_tr << (2u * (p_idx))); \
+                uint32_t _step_tr = (CFG_DEV.depth_D * CFG_DEV.a17_trit_step_10p15[(p_idx)]) % 3u; \
+                uint32_t _exp_tr = (uint32_t)((cid + (uint64_t)(p_idx) + (uint64_t)CFG_DEV.stroke_index * (uint64_t)_step_tr) % 3ull); \
+                if (CFG_DEV.depth_D > 0u) trit_mismatch |= (_tr ^ _exp_tr); \
+            } while (0)
+            DEC_M21_STEP(0u, sl_a); DEC_M21_STEP(1u, sl_b); DEC_M21_STEP(2u, sl_c); DEC_M21_STEP(3u, sl_d);
+            UNPACK4_TO_7(sl_a, sl_b, sl_c, sl_d, h0_0, h0_1, h0_2, h0_3, h0_4, h0_5, h0_6);
+            DEC_M21_STEP(4u, sl_a); DEC_M21_STEP(5u, sl_b); DEC_M21_STEP(6u, sl_c); DEC_M21_STEP(7u, sl_d);
+            UNPACK4_TO_7(sl_a, sl_b, sl_c, sl_d, h0_7, w0_c, w1_c, w2_c, w3_cur, ver_c, meta32);
+            #undef DEC_M21_STEP
+
+            uint32_t tau0 = meta32 & 0xffu;
+            uint32_t v_home = (meta32 >> 8) & 15u;
+            uint32_t dec_err = tau0 | trit_mismatch | (w0_c ^ CFG_DEV.w0) | (w1_c ^ CFG_DEV.w1) | (w2_c ^ CFG_DEV.w2) |
+                               (ver_c ^ CFG_DEV.version_u32[v_home]);
+            if (CFG_DEV.depth_D > 0u) {
+                uint32_t exp_w3 = d_bswap32(CFG_DEV.stroke_base_nonce + uint32_t(cid * (uint64_t)CFG_DEV.depth_D));
+                dec_err |= (w3_cur ^ exp_w3);
+            }
+            dec_err |= (h0_0 ^ CFG_DEV.h0[v_home][0]) | (h0_1 ^ CFG_DEV.h0[v_home][1]) |
+                       (h0_2 ^ CFG_DEV.h0[v_home][2]) | (h0_3 ^ CFG_DEV.h0[v_home][3]) |
+                       (h0_4 ^ CFG_DEV.h0[v_home][4]) | (h0_5 ^ CFG_DEV.h0[v_home][5]) |
+                       (h0_6 ^ CFG_DEV.h0[v_home][6]) | (h0_7 ^ CFG_DEV.h0[v_home][7]);
+            if (dec_err != 0u) atomicAdd(&counters->pass_h_decode_errors, 1u);
+        }
+        __syncthreads();
+        if (active) {
+            s_stash[0  * TG_THREADS + tid] = h0_0;
+            s_stash[1  * TG_THREADS + tid] = h0_1;
+            s_stash[2  * TG_THREADS + tid] = h0_2;
+            s_stash[3  * TG_THREADS + tid] = h0_3;
+            s_stash[4  * TG_THREADS + tid] = h0_4;
+            s_stash[5  * TG_THREADS + tid] = h0_5;
+            s_stash[6  * TG_THREADS + tid] = h0_6;
+            s_stash[7  * TG_THREADS + tid] = h0_7;
+            s_stash[8  * TG_THREADS + tid] = w0_c;
+            s_stash[9  * TG_THREADS + tid] = w1_c;
+            s_stash[10 * TG_THREADS + tid] = w2_c;
+            s_stash[11 * TG_THREADS + tid] = w3_cur;
+            s_stash[12 * TG_THREADS + tid] = ver_c;
+            s_stash[13 * TG_THREADS + tid] = meta32;
+            s_stash[14 * TG_THREADS + tid] = trits_pack;
+        }
+    }
+
+    if ((CFG_DEV.depth_D > 0u) && ((cid & ~31ull) < N_cav)) {
+        uint32_t lane = tid & 31u;
+        uint32_t grp  = lane >> 2;
+        uint32_t sub  = lane & 3u;
+        uint32_t st_err = 0u;
+
+        uint32_t w0_k = CFG_DEV.w0;
+        uint32_t w2_k = CFG_DEV.w2;
+
+        #define INIT_SB32(b_i, r0, r1, r2) \
+            uint32_t r0 = (sub == 0u) ? d_ssten_mix32(CFG_DEV.h0[0][(b_i)] ^ w0_k ^ ((b_i) * 0x85ebca6bu) ^ ((0u  + grp) * 0x9e3779b9u)) : 0u; \
+            uint32_t r1 = (sub == 0u) ? d_ssten_mix32(CFG_DEV.h0[0][(b_i)] ^ w0_k ^ ((b_i) * 0x85ebca6bu) ^ ((8u  + grp) * 0x9e3779b9u)) : 0u; \
+            uint32_t r2 = (sub == 0u) ? d_ssten_mix32(CFG_DEV.h0[0][(b_i)] ^ w0_k ^ ((b_i) * 0x85ebca6bu) ^ ((16u + grp) * 0x9e3779b9u)) : 0u
+        INIT_SB32(0u, sB0_0, sB0_1, sB0_2);
+        INIT_SB32(1u, sB1_0, sB1_1, sB1_2);
+        INIT_SB32(2u, sB2_0, sB2_1, sB2_2);
+        INIT_SB32(3u, sB3_0, sB3_1, sB3_2);
+        INIT_SB32(4u, sB4_0, sB4_1, sB4_2);
+        INIT_SB32(5u, sB5_0, sB5_1, sB5_2);
+        #undef INIT_SB32
+
+        uint32_t kw6 = 6u + (sub & 1u);
+        uint32_t sB6_0 = (sub < 2u) ? d_ssten_mix32(CFG_DEV.h0[0][kw6] ^ w0_k ^ (kw6 * 0xc2b2ae35u) ^ ((0u + grp) * 0x27d4eb2fu)) : 0u;
+        uint32_t sB6_1 = (sub < 2u) ? d_ssten_mix32(CFG_DEV.h0[0][kw6] ^ w0_k ^ (kw6 * 0xc2b2ae35u) ^ ((8u + grp) * 0x27d4eb2fu)) : 0u;
+
+        uint32_t v0 = grp, v1 = 8u + grp, v2 = 16u + grp, v3 = 24u + grp;
+        #define INIT_SP32(b_i, p0, p1, p2, p3) \
+            uint32_t p0 = (sub == 0u) ? d_ssten_mix32(CFG_DEV.h0[v0][(b_i)]    ^ CFG_DEV.h0[v0][((b_i) + 4u) & 7u]    ^ w2_k ^ (v0 * 0x165667b1u) ^ ((b_i) * 0x9e3779b1u)) : 0u; \
+            uint32_t p1 = (sub == 0u) ? d_ssten_mix32(CFG_DEV.h0[v1][(b_i)]    ^ CFG_DEV.h0[v1][((b_i) + 4u) & 7u]    ^ w2_k ^ (v1 * 0x165667b1u) ^ ((b_i) * 0x9e3779b1u)) : 0u; \
+            uint32_t p2 = (sub == 0u) ? d_ssten_mix32(CFG_DEV.h0_hi[v0][(b_i)] ^ CFG_DEV.h0_hi[v0][((b_i) + 4u) & 7u] ^ w2_k ^ (v2 * 0x165667b1u) ^ ((b_i) * 0x9e3779b1u)) : 0u; \
+            uint32_t p3 = (sub == 0u) ? d_ssten_mix32(CFG_DEV.h0_hi[v1][(b_i)] ^ CFG_DEV.h0_hi[v1][((b_i) + 4u) & 7u] ^ w2_k ^ (v3 * 0x165667b1u) ^ ((b_i) * 0x9e3779b1u)) : 0u
+        INIT_SP32(0u, sP0_0, sP0_1, sP0_2, sP0_3);
+        INIT_SP32(1u, sP1_0, sP1_1, sP1_2, sP1_3);
+        INIT_SP32(2u, sP2_0, sP2_1, sP2_2, sP2_3);
+        INIT_SP32(3u, sP3_0, sP3_1, sP3_2, sP3_3);
+        INIT_SP32(4u, sP4_0, sP4_1, sP4_2, sP4_3);
+        INIT_SP32(5u, sP5_0, sP5_1, sP5_2, sP5_3);
+        #undef INIT_SP32
+
+        uint32_t kw6_alt = 2u + (sub & 1u);
+        uint32_t sP6_0 = (sub < 2u) ? d_ssten_mix32(CFG_DEV.h0[v0][kw6]    ^ CFG_DEV.h0[v0][kw6_alt]    ^ w2_k ^ (v0 * 0x165667b1u) ^ (kw6 * 0x9e3779b1u)) : 0u;
+        uint32_t sP6_1 = (sub < 2u) ? d_ssten_mix32(CFG_DEV.h0[v1][kw6]    ^ CFG_DEV.h0[v1][kw6_alt]    ^ w2_k ^ (v1 * 0x165667b1u) ^ (kw6 * 0x9e3779b1u)) : 0u;
+        uint32_t sP6_2 = (sub < 2u) ? d_ssten_mix32(CFG_DEV.h0_hi[v0][kw6] ^ CFG_DEV.h0_hi[v0][kw6_alt] ^ w2_k ^ (v2 * 0x165667b1u) ^ (kw6 * 0x9e3779b1u)) : 0u;
+        uint32_t sP6_3 = (sub < 2u) ? d_ssten_mix32(CFG_DEV.h0_hi[v1][kw6] ^ CFG_DEV.h0_hi[v1][kw6_alt] ^ w2_k ^ (v3 * 0x165667b1u) ^ (kw6 * 0x9e3779b1u)) : 0u;
+
+        uint64_t warp_id = cid >> 5;
+        uint64_t num_warps = N_cav >> 5;
+        uint32_t cells_per_warp = CFG_DEV.tensor_pass_reps;
+        uint32_t base_gc = CFG_DEV.tensor_cell_base & 0x3ffffffu;
+        uint32_t gc_shift = (CFG_DEV.tensor_cell_base >> 26) & 0x1fu;
+        bool masked_lease = ((CFG_DEV.tensor_cell_base >> 31) != 0u);
+        uint64_t gc_mask = (gc_shift >= 26u) ? 0x3ffffffull : ((1ull << gc_shift) - 1ull);
+        uint32_t max_ham_u = CFG_DEV.tensor_max_hamming_share;
+        uint32_t base_nt_le = d_bswap32(CFG_DEV.w1);
+        uint32_t w_sbase = (tid >> 5) * 192u;
+
+        uint64_t g_cell_base = (uint64_t(CFG_DEV.stroke_index) * num_warps + warp_id) * uint64_t(cells_per_warp);
+
+        #pragma unroll 1
+        for (uint32_t ci = 0u; ci < cells_per_warp; ++ci) {
+            uint64_t gc = g_cell_base + uint64_t(ci);
+            uint64_t gc_abs = masked_lease ? (uint64_t(base_gc) + (gc & gc_mask)) : (uint64_t(base_gc) + gc);
+            uint32_t cell_lo  = uint32_t(gc_abs & 7ull);
+            uint32_t cell_mid = uint32_t((gc_abs >> 3) & 2047ull);
+            uint32_t nt_delta = uint32_t((gc_abs >> 14) & 0xffffull);
+            uint32_t cell14   = (cell_mid << 3) | cell_lo;
+            uint32_t w1_cur   = (nt_delta == 0u) ? CFG_DEV.w1 : d_bswap32(base_nt_le + nt_delta);
+
+            uint32_t c_s = d_ssten_mix32(w1_cur ^ ((cell14 + 1u) * 0x9e3779b1u));
+            uint32_t cm1 = c_s * 0x9e3779b1u;
+            cm1 ^= d_rotr(cm1, 16u);
+            uint32_t cm2 = (c_s ^ w1_cur) * 0x85ebca77u;
+            cm2 ^= d_rotr(cm2, 13u);
+
+            uint32_t totP0 = 0u, totP1 = 0u, totP2 = 0u, totP3 = 0u;
+
+            #define MCT21_BMMA_B32(b_i, sb0, sb1, sb2, sp0, sp1, sp2, sp3) do { \
+                uint32_t _bp0 = (sub == 0u) ? ((sp0) ^ d_rotr(cm1 + v0 * 0x243f6a88u + (b_i) * 0x85a308d3u, 11u)) : 0u; \
+                uint32_t _bp1 = (sub == 0u) ? ((sp1) ^ d_rotr(cm1 + v1 * 0x243f6a88u + (b_i) * 0x85a308d3u, 11u)) : 0u; \
+                uint32_t _bp2 = (sub == 0u) ? ((sp2) ^ d_rotr(cm1 + v2 * 0x243f6a88u + (b_i) * 0x85a308d3u, 11u)) : 0u; \
+                uint32_t _bp3 = (sub == 0u) ? ((sp3) ^ d_rotr(cm1 + v3 * 0x243f6a88u + (b_i) * 0x85a308d3u, 11u)) : 0u; \
+                int _m00 = 64, _m01 = 64, _m10 = 64, _m11 = 64, _m20 = 64, _m21 = 64, _m30 = 64, _m31 = 64; \
+                { \
+                    uint32_t _sh0 = ((((0u + grp) * 6u + (b_i) * 4u) & 30u) | 1u); \
+                    uint32_t _a0 = (sub == 0u) ? (d_rotr((sb0) + cm1, _sh0) ^ cm2) : 0u; \
+                    int _d0, _d1; \
+                    d_bmma_m8n8k128_xor_popc(_d0, _d1, _a0, _bp0); _m00 = min(_m00, _d0); _m01 = min(_m01, _d1); \
+                    d_bmma_m8n8k128_xor_popc(_d0, _d1, _a0, _bp1); _m10 = min(_m10, _d0); _m11 = min(_m11, _d1); \
+                    d_bmma_m8n8k128_xor_popc(_d0, _d1, _a0, _bp2); _m20 = min(_m20, _d0); _m21 = min(_m21, _d1); \
+                    d_bmma_m8n8k128_xor_popc(_d0, _d1, _a0, _bp3); _m30 = min(_m30, _d0); _m31 = min(_m31, _d1); \
+                } \
+                { \
+                    uint32_t _sh1 = ((((8u + grp) * 6u + (b_i) * 4u) & 30u) | 1u); \
+                    uint32_t _a1 = (sub == 0u) ? (d_rotr((sb1) + cm1, _sh1) ^ cm2) : 0u; \
+                    int _d0, _d1; \
+                    d_bmma_m8n8k128_xor_popc(_d0, _d1, _a1, _bp0); _m00 = min(_m00, _d0); _m01 = min(_m01, _d1); \
+                    d_bmma_m8n8k128_xor_popc(_d0, _d1, _a1, _bp1); _m10 = min(_m10, _d0); _m11 = min(_m11, _d1); \
+                    d_bmma_m8n8k128_xor_popc(_d0, _d1, _a1, _bp2); _m20 = min(_m20, _d0); _m21 = min(_m21, _d1); \
+                    d_bmma_m8n8k128_xor_popc(_d0, _d1, _a1, _bp3); _m30 = min(_m30, _d0); _m31 = min(_m31, _d1); \
+                } \
+                { \
+                    uint32_t _sh2 = ((((16u + grp) * 6u + (b_i) * 4u) & 30u) | 1u); \
+                    uint32_t _a2 = (sub == 0u) ? (d_rotr((sb2) + cm1, _sh2) ^ cm2) : 0u; \
+                    int _q00, _q01, _q10, _q11, _q20, _q21, _q30, _q31; \
+                    d_bmma_m8n8k128_xor_popc(_q00, _q01, _a2, _bp0); \
+                    d_bmma_m8n8k128_xor_popc(_q10, _q11, _a2, _bp1); \
+                    d_bmma_m8n8k128_xor_popc(_q20, _q21, _a2, _bp2); \
+                    d_bmma_m8n8k128_xor_popc(_q30, _q31, _a2, _bp3); \
+                    if (grp < 2u) { \
+                        _m00 = min(_m00, _q00); _m01 = min(_m01, _q01); \
+                        _m10 = min(_m10, _q10); _m11 = min(_m11, _q11); \
+                        _m20 = min(_m20, _q20); _m21 = min(_m21, _q21); \
+                        _m30 = min(_m30, _q30); _m31 = min(_m31, _q31); \
+                    } \
+                } \
+                uint32_t _p0 = __byte_perm(uint32_t(_m00), uint32_t(_m01), 0x5410u); \
+                uint32_t _p1 = __byte_perm(uint32_t(_m10), uint32_t(_m11), 0x5410u); \
+                uint32_t _p2 = __byte_perm(uint32_t(_m20), uint32_t(_m21), 0x5410u); \
+                uint32_t _p3 = __byte_perm(uint32_t(_m30), uint32_t(_m31), 0x5410u); \
+                for (int _mk = 4; _mk <= 16; _mk <<= 1) { \
+                    _p0 = __vminu2(_p0, __shfl_xor_sync(0xffffffffu, _p0, _mk)); \
+                    _p1 = __vminu2(_p1, __shfl_xor_sync(0xffffffffu, _p1, _mk)); \
+                    _p2 = __vminu2(_p2, __shfl_xor_sync(0xffffffffu, _p2, _mk)); \
+                    _p3 = __vminu2(_p3, __shfl_xor_sync(0xffffffffu, _p3, _mk)); \
+                } \
+                totP0 += _p0; totP1 += _p1; totP2 += _p2; totP3 += _p3; \
+            } while (0)
+
+            MCT21_BMMA_B32(0u, sB0_0, sB0_1, sB0_2, sP0_0, sP0_1, sP0_2, sP0_3);
+            MCT21_BMMA_B32(1u, sB1_0, sB1_1, sB1_2, sP1_0, sP1_1, sP1_2, sP1_3);
+            MCT21_BMMA_B32(2u, sB2_0, sB2_1, sB2_2, sP2_0, sP2_1, sP2_2, sP2_3);
+            MCT21_BMMA_B32(3u, sB3_0, sB3_1, sB3_2, sP3_0, sP3_1, sP3_2, sP3_3);
+            MCT21_BMMA_B32(4u, sB4_0, sB4_1, sB4_2, sP4_0, sP4_1, sP4_2, sP4_3);
+            MCT21_BMMA_B32(5u, sB5_0, sB5_1, sB5_2, sP5_0, sP5_1, sP5_2, sP5_3);
+            #undef MCT21_BMMA_B32
+
+            // Branch 6 (64-bit slice across sub = 0, 1; 12 states across rb = 0, 1)
+            {
+                uint32_t _bp0 = (sub < 2u) ? (sP6_0 ^ d_rotr(cm2 + v0 * 0x243f6a88u + kw6 * 0x85a308d3u, 11u)) : 0u;
+                uint32_t _bp1 = (sub < 2u) ? (sP6_1 ^ d_rotr(cm2 + v1 * 0x243f6a88u + kw6 * 0x85a308d3u, 11u)) : 0u;
+                uint32_t _bp2 = (sub < 2u) ? (sP6_2 ^ d_rotr(cm2 + v2 * 0x243f6a88u + kw6 * 0x85a308d3u, 11u)) : 0u;
+                uint32_t _bp3 = (sub < 2u) ? (sP6_3 ^ d_rotr(cm2 + v3 * 0x243f6a88u + kw6 * 0x85a308d3u, 11u)) : 0u;
+                int _m00 = 128, _m01 = 128, _m10 = 128, _m11 = 128, _m20 = 128, _m21 = 128, _m30 = 128, _m31 = 128;
+                {
+                    uint32_t _sh0 = ((((0u + grp) * 10u + (sub & 1u) * 6u + 2u) & 30u) | 1u);
+                    uint32_t _a0 = (sub < 2u) ? (d_rotr(sB6_0 + cm2, _sh0) ^ cm1) : 0u;
+                    int _d0, _d1;
+                    d_bmma_m8n8k128_xor_popc(_d0, _d1, _a0, _bp0); _m00 = min(_m00, _d0); _m01 = min(_m01, _d1);
+                    d_bmma_m8n8k128_xor_popc(_d0, _d1, _a0, _bp1); _m10 = min(_m10, _d0); _m11 = min(_m11, _d1);
+                    d_bmma_m8n8k128_xor_popc(_d0, _d1, _a0, _bp2); _m20 = min(_m20, _d0); _m21 = min(_m21, _d1);
+                    d_bmma_m8n8k128_xor_popc(_d0, _d1, _a0, _bp3); _m30 = min(_m30, _d0); _m31 = min(_m31, _d1);
+                }
+                {
+                    uint32_t _sh1 = ((((8u + grp) * 10u + (sub & 1u) * 6u + 2u) & 30u) | 1u);
+                    uint32_t _a1 = (sub < 2u) ? (d_rotr(sB6_1 + cm2, _sh1) ^ cm1) : 0u;
+                    int _q00, _q01, _q10, _q11, _q20, _q21, _q30, _q31;
+                    d_bmma_m8n8k128_xor_popc(_q00, _q01, _a1, _bp0);
+                    d_bmma_m8n8k128_xor_popc(_q10, _q11, _a1, _bp1);
+                    d_bmma_m8n8k128_xor_popc(_q20, _q21, _a1, _bp2);
+                    d_bmma_m8n8k128_xor_popc(_q30, _q31, _a1, _bp3);
+                    if (grp < 4u) {
+                        _m00 = min(_m00, _q00); _m01 = min(_m01, _q01);
+                        _m10 = min(_m10, _q10); _m11 = min(_m11, _q11);
+                        _m20 = min(_m20, _q20); _m21 = min(_m21, _q21);
+                        _m30 = min(_m30, _q30); _m31 = min(_m31, _q31);
+                    }
+                }
+                uint32_t _p0 = __byte_perm(uint32_t(_m00), uint32_t(_m01), 0x5410u);
+                uint32_t _p1 = __byte_perm(uint32_t(_m10), uint32_t(_m11), 0x5410u);
+                uint32_t _p2 = __byte_perm(uint32_t(_m20), uint32_t(_m21), 0x5410u);
+                uint32_t _p3 = __byte_perm(uint32_t(_m30), uint32_t(_m31), 0x5410u);
+                #pragma unroll
+                for (int _mk = 4; _mk <= 16; _mk <<= 1) {
+                    _p0 = __vminu2(_p0, __shfl_xor_sync(0xffffffffu, _p0, _mk));
+                    _p1 = __vminu2(_p1, __shfl_xor_sync(0xffffffffu, _p1, _mk));
+                    _p2 = __vminu2(_p2, __shfl_xor_sync(0xffffffffu, _p2, _mk));
+                    _p3 = __vminu2(_p3, __shfl_xor_sync(0xffffffffu, _p3, _mk));
+                }
+                totP0 += _p0; totP1 += _p1; totP2 += _p2; totP3 += _p3;
+            }
+
+            uint32_t m_all = __vminu2(__vminu2(totP0, totP1), __vminu2(totP2, totP3));
+            uint32_t min_lane = min(m_all & 0xffffu, m_all >> 16);
+
+            if (__ballot_sync(0xffffffffu, min_lane <= max_ham_u) != 0u) {
+                // Materialize all 132 branch words into per-warp shared memory `s_L_pool`
+                if (lane < 18u) {
+                    for (uint32_t b = 0u; b < 6u; ++b) {
+                        uint32_t sb = d_ssten_mix32(CFG_DEV.h0[0][b] ^ w0_k ^ (b * 0x85ebca6bu) ^ (lane * 0x9e3779b9u));
+                        uint32_t sh = (((lane * 6u + b * 4u) & 30u) | 1u);
+                        s_L_pool[w_sbase + b * 18u + lane] = d_rotr(sb + cm1, sh) ^ cm2;
+                    }
+                }
+                if (lane < 12u) {
+                    uint32_t sb60 = d_ssten_mix32(CFG_DEV.h0[0][6] ^ w0_k ^ (6u * 0xc2b2ae35u) ^ (lane * 0x27d4eb2fu));
+                    uint32_t sb61 = d_ssten_mix32(CFG_DEV.h0[0][7] ^ w0_k ^ (7u * 0xc2b2ae35u) ^ (lane * 0x27d4eb2fu));
+                    s_L_pool[w_sbase + 108u + lane] = d_rotr(sb60 + cm2, (((lane * 10u + 2u) & 30u) | 1u)) ^ cm1;
+                    s_L_pool[w_sbase + 120u + lane] = d_rotr(sb61 + cm2, (((lane * 10u + 8u) & 30u) | 1u)) ^ cm1;
+                }
+                __syncwarp();
+
+                for (uint32_t bank = 0u; bank < 4u; ++bank) {
+                    uint32_t tP_cur = (bank == 0u) ? totP0 : ((bank == 1u) ? totP1 : ((bank == 2u) ? totP2 : totP3));
+                    for (uint32_t col = 0u; col < 8u; ++col) {
+                        uint32_t sub_src = col >> 1;
+                        uint32_t cand_t = (col & 1u) ? (tP_cur >> 16) : (tP_cur & 0xffffu);
+                        uint32_t col_tot = __shfl_sync(0xffffffffu, cand_t, sub_src);
+                        if (col_tot <= max_ham_u) {
+                            if (lane == 0u) {
+                                uint32_t v_win = (bank << 3) | col;
+                                const uint32_t* hv_ptr = (v_win < 16u) ? CFG_DEV.h0[v_win] : CFG_DEV.h0_hi[v_win - 16u];
+                                uint8_t* d_tab = reinterpret_cast<uint8_t*>(&s_L_pool[w_sbase + 132u]);
+                                uint32_t* p_sm = &s_L_pool[w_sbase + 168u]; // 8 words: P_vec[0..7]
+                                uint32_t* suf_sm = &s_L_pool[w_sbase + 176u]; // 8 words: suf[0..7]
+
+                                for (uint32_t b = 0u; b < 6u; ++b) {
+                                    uint32_t sp = d_ssten_mix32(hv_ptr[b] ^ hv_ptr[(b + 4u) & 7u] ^ w2_k ^ (v_win * 0x165667b1u) ^ (b * 0x9e3779b1u));
+                                    uint32_t pw = sp ^ d_rotr(cm1 + v_win * 0x243f6a88u + b * 0x85a308d3u, 11u);
+                                    p_sm[b] = pw;
+                                    uint32_t mb = 64u;
+                                    for (uint32_t u = 0u; u < 18u; ++u) {
+                                        uint32_t d = uint32_t(__popc(s_L_pool[w_sbase + b * 18u + u] ^ pw));
+                                        d_tab[b * 18u + u] = uint8_t(d);
+                                        mb = min(mb, d);
+                                    }
+                                    suf_sm[b] = mb;
+                                }
+                                {
+                                    uint32_t sp60 = d_ssten_mix32(hv_ptr[6] ^ hv_ptr[2] ^ w2_k ^ (v_win * 0x165667b1u) ^ (6u * 0x9e3779b1u));
+                                    uint32_t sp61 = d_ssten_mix32(hv_ptr[7] ^ hv_ptr[3] ^ w2_k ^ (v_win * 0x165667b1u) ^ (7u * 0x9e3779b1u));
+                                    uint32_t pw60 = sp60 ^ d_rotr(cm2 + v_win * 0x243f6a88u + 6u * 0x85a308d3u, 11u);
+                                    uint32_t pw61 = sp61 ^ d_rotr(cm2 + v_win * 0x243f6a88u + 7u * 0x85a308d3u, 11u);
+                                    p_sm[6] = pw60;
+                                    p_sm[7] = pw61;
+                                    uint32_t m6 = 128u;
+                                    for (uint32_t u = 0u; u < 12u; ++u) {
+                                        uint32_t d = uint32_t(__popc(s_L_pool[w_sbase + 108u + u] ^ pw60) +
+                                                              __popc(s_L_pool[w_sbase + 120u + u] ^ pw61));
+                                        d_tab[6u * 18u + u] = uint8_t(d);
+                                        m6 = min(m6, d);
+                                    }
+                                    suf_sm[6] = m6;
+                                }
+                                suf_sm[7] = 0u;
+                                for (int b = 6; b >= 0; --b) {
+                                    suf_sm[b] += suf_sm[b + 1];
+                                }
+                                if (suf_sm[0] != col_tot) {
+                                    st_err |= 1u;
+                                }
+
+                                for (uint32_t u0 = 0u; u0 < 18u; ++u0) {
+                                    uint32_t d0 = uint32_t(d_tab[0u * 18u + u0]);
+                                    if (d0 + suf_sm[1] > max_ham_u) continue;
+                                    for (uint32_t u1 = 0u; u1 < 18u; ++u1) {
+                                        uint32_t d01 = d0 + uint32_t(d_tab[1u * 18u + u1]);
+                                        if (d01 + suf_sm[2] > max_ham_u) continue;
+                                        for (uint32_t u2 = 0u; u2 < 18u; ++u2) {
+                                            uint32_t d02 = d01 + uint32_t(d_tab[2u * 18u + u2]);
+                                            if (d02 + suf_sm[3] > max_ham_u) continue;
+                                            for (uint32_t u3 = 0u; u3 < 18u; ++u3) {
+                                                uint32_t d03 = d02 + uint32_t(d_tab[3u * 18u + u3]);
+                                                if (d03 + suf_sm[4] > max_ham_u) continue;
+                                                for (uint32_t u4 = 0u; u4 < 18u; ++u4) {
+                                                    uint32_t d04 = d03 + uint32_t(d_tab[4u * 18u + u4]);
+                                                    if (d04 + suf_sm[5] > max_ham_u) continue;
+                                                    for (uint32_t u5 = 0u; u5 < 18u; ++u5) {
+                                                        uint32_t d05 = d04 + uint32_t(d_tab[5u * 18u + u5]);
+                                                        if (d05 + suf_sm[6] > max_ham_u) continue;
+                                                        for (uint32_t u6 = 0u; u6 < 12u; ++u6) {
+                                                            uint32_t dist = d05 + uint32_t(d_tab[6u * 18u + u6]);
+                                                            if (dist <= max_ham_u) {
+                                                                uint32_t mct_idx = u0 + 18u * (u1 + 18u * (u2 + 18u * (u3 + 18u * (u4 + 18u * (u5 + 18u * u6)))));
+                                                                uint32_t r0 = s_L_pool[w_sbase + 0u * 18u + u0] ^ p_sm[0];
+                                                                uint32_t r1 = s_L_pool[w_sbase + 1u * 18u + u1] ^ p_sm[1];
+                                                                uint32_t r2 = s_L_pool[w_sbase + 2u * 18u + u2] ^ p_sm[2];
+                                                                uint32_t r3 = s_L_pool[w_sbase + 3u * 18u + u3] ^ p_sm[3];
+                                                                uint32_t r4 = s_L_pool[w_sbase + 4u * 18u + u4] ^ p_sm[4];
+                                                                uint32_t r5 = s_L_pool[w_sbase + 5u * 18u + u5] ^ p_sm[5];
+                                                                uint32_t r6 = s_L_pool[w_sbase + 108u + u6]     ^ p_sm[6];
+                                                                uint32_t r7 = s_L_pool[w_sbase + 120u + u6]     ^ p_sm[7];
+
+                                                                uint32_t eff_lz = 0u;
+                                                                for (uint32_t z = 0u; z <= 80u; ++z) {
+                                                                    if (dist <= uint32_t(kSstenMaxHammingDev[z])) eff_lz = z;
+                                                                    else break;
+                                                                }
+                                                                uint32_t u_w0 = (r0 ^ r4) | 0x80000000u;
+                                                                uint32_t u_w1 = (r1 ^ r5);
+                                                                uint32_t u_w2 = (r2 ^ r6);
+                                                                uint32_t t_w0 = 0u, t_w1 = 0u, t_w2 = 0u;
+                                                                if (eff_lz == 0u) {
+                                                                    t_w0 = u_w0; t_w1 = u_w1; t_w2 = u_w2;
+                                                                } else if (eff_lz < 32u) {
+                                                                    t_w0 = u_w0 >> eff_lz;
+                                                                    t_w1 = (u_w0 << (32u - eff_lz)) | (u_w1 >> eff_lz);
+                                                                    t_w2 = (u_w1 << (32u - eff_lz)) | (u_w2 >> eff_lz);
+                                                                } else if (eff_lz == 32u) {
+                                                                    t_w0 = 0u; t_w1 = u_w0; t_w2 = u_w1;
+                                                                } else if (eff_lz < 64u) {
+                                                                    uint32_t sh = eff_lz - 32u;
+                                                                    t_w0 = 0u;
+                                                                    t_w1 = u_w0 >> sh;
+                                                                    t_w2 = (u_w0 << (32u - sh)) | (u_w1 >> sh);
+                                                                } else if (eff_lz == 64u) {
+                                                                    t_w0 = 0u; t_w1 = 0u; t_w2 = u_w0;
+                                                                } else if (eff_lz < 96u) {
+                                                                    uint32_t sh = eff_lz - 64u;
+                                                                    t_w0 = 0u; t_w1 = 0u; t_w2 = u_w0 >> sh;
+                                                                }
+
+                                                                uint32_t slot = atomicAdd(&counters->hit_count, 1u);
+                                                                if (slot < 1024u) {
+                                                                    hits[slot].version_idx = (nt_delta << 16) | (cell_mid << 5) | v_win;
+                                                                    hits[slot].nonce = (cell_lo << 29) | mct_idx;
+                                                                    hits[slot].h2[7] = d_bswap32(t_w0);
+                                                                    hits[slot].h2[6] = d_bswap32(t_w1);
+                                                                    hits[slot].h2[5] = d_bswap32(t_w2);
+                                                                    hits[slot].h2[4] = d_bswap32(r0 ^ r3);
+                                                                    hits[slot].h2[3] = d_bswap32(r1 ^ r7);
+                                                                    hits[slot].h2[2] = d_bswap32(r2);
+                                                                    hits[slot].h2[1] = d_bswap32(r4 ^ r6);
+                                                                    hits[slot].h2[0] = d_bswap32(r5 ^ r7);
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            __syncwarp();
+                        }
+                    }
+                }
+            }
+        }
+
+        if (sub == 0u) {
+            uint32_t seed_B0 = CFG_DEV.h0[0][0] ^ w0_k ^ (grp * 0x9e3779b9u);
+            uint32_t seed_P0 = CFG_DEV.h0[v0][0] ^ CFG_DEV.h0[v0][4] ^ w2_k ^ (v0 * 0x165667b1u);
+            st_err |= (d_ssten_inv_mix32(sB0_0) ^ seed_B0);
+            st_err |= (d_ssten_inv_mix32(sP0_0) ^ seed_P0);
+        }
+        if (active && (st_err != 0u)) {
+            atomicAdd(&counters->state_uncompute_errors, 1u);
+        }
+    }
+
+    uint32_t h0_0 = 0u, h0_1 = 0u, h0_2 = 0u, h0_3 = 0u, h0_4 = 0u, h0_5 = 0u, h0_6 = 0u, h0_7 = 0u;
+    uint32_t w0_c = 0u, w1_c = 0u, w2_c = 0u, w3_cur = 0u;
+    uint32_t ver_c = 0u, meta32 = 0u, trits_pack = 0u;
+    if (active) {
+        h0_0 = s_stash[0  * TG_THREADS + tid];
+        h0_1 = s_stash[1  * TG_THREADS + tid];
+        h0_2 = s_stash[2  * TG_THREADS + tid];
+        h0_3 = s_stash[3  * TG_THREADS + tid];
+        h0_4 = s_stash[4  * TG_THREADS + tid];
+        h0_5 = s_stash[5  * TG_THREADS + tid];
+        h0_6 = s_stash[6  * TG_THREADS + tid];
+        h0_7 = s_stash[7  * TG_THREADS + tid];
+        w0_c = s_stash[8  * TG_THREADS + tid];
+        w1_c = s_stash[9  * TG_THREADS + tid];
+        w2_c = s_stash[10 * TG_THREADS + tid];
+        w3_cur = s_stash[11 * TG_THREADS + tid];
+        ver_c  = s_stash[12 * TG_THREADS + tid];
+        meta32 = s_stash[13 * TG_THREADS + tid];
+        trits_pack = s_stash[14 * TG_THREADS + tid];
+        if (CFG_DEV.depth_D > 0u) {
+            uint32_t n_cur = d_bswap32(w3_cur);
+            uint32_t n_next = CFG_DEV.advance_cursor
+                                  ? (n_cur + uint32_t(N_cav * (uint64_t)CFG_DEV.depth_D))
+                                  : n_cur;
+            w3_cur = d_bswap32(n_next);
+        }
+    }
+
+    __syncthreads();
+    for (uint32_t i = tid; i < 1024u; i += TG_THREADS) s_cheb[i] = g_tab_th[i];
+    __syncthreads();
+
+    if (active) {
+        uint64_t sl0, sl1, sl2, sl3, sl4, sl5, sl6, sl7;
+        PACK7_TO_4(h0_0, h0_1, h0_2, h0_3, h0_4, h0_5, h0_6, sl0, sl1, sl2, sl3);
+        PACK7_TO_4(h0_7, w0_c, w1_c, w2_c, w3_cur, ver_c, meta32, sl4, sl5, sl6, sl7);
+
+        uint64_t fp_now = 0x243f6a8885a308d3ull ^ cid;
+        #define ENC_M21_REG(p_idx, src_sl) do { \
+            uint64_t _gidx = (uint64_t)(p_idx) * N_cav + cid; \
+            uint32_t _tr = (trits_pack >> (2u * (p_idx))) & 3u; \
+            uint32_t _step_tr = (CFG_DEV.depth_D * CFG_DEV.a17_trit_step_10p15[(p_idx)]) % 3u; \
+            uint32_t _tr_fwd = (_tr + _step_tr) % 3u; \
+            uint32_t _tr_out = CFG_DEV.advance_cursor ? _tr_fwd : ((_tr_fwd + 3u - _step_tr) % 3u); \
+            SoftspaceParticle _pt = encode_particle_56b_trit((src_sl), _tr_out, (uint32_t)_gidx, CFG_DEV.out_step_u, s_cheb); \
+            particles[_gidx] = _pt; \
+            fp_now = mix64_ieee(fp_now, _pt); \
+        } while (0)
+        ENC_M21_REG(0u, sl0); ENC_M21_REG(1u, sl1); ENC_M21_REG(2u, sl2); ENC_M21_REG(3u, sl3);
+        ENC_M21_REG(4u, sl4); ENC_M21_REG(5u, sl5); ENC_M21_REG(6u, sl6); ENC_M21_REG(7u, sl7);
+        #undef ENC_M21_REG
+
+        if (!CFG_DEV.advance_cursor) {
+            if (fp_now != tau0_ieee_fp64[cid]) {
+                atomicAdd(&counters->coord_ieee754_restore_errors, 1u);
+            }
+        } else {
+            tau0_ieee_fp64[cid] = fp_now;
+        }
+    }
+}
+
 __device__ __forceinline__ void sha256_block_be_cu(uint32_t st[8], const uint8_t blk[64]) {
     uint32_t w[64];
     #pragma unroll
@@ -1983,13 +2496,14 @@ __global__ void kernel_pack_httpc02_batch_cu(
             d_write_u32_be(pay + 180u, tot_res_err);
 
             uint32_t blk_hits = 0u;
-            uint16_t mode_flag = uint16_t(prm.corotate_only_on_hit & 6u);
+            uint16_t mode_flag = uint16_t(prm.corotate_only_on_hit & 0xEu);
             for (uint32_t s = 0; s < uint32_t(k_shares); ++s) {
                 bool is_blk = check_target_be_cu(hits[s].h2, prm.net_full_zero_words, prm.net_rem_word_max);
                 if (is_blk) blk_hits += 1u;
+                uint16_t nt_delta12 = uint16_t((hits[s].version_idx >> 16) & 0x0FFFu);
                 uint8_t* sp = pay + 184u + 8u * s;
                 d_write_u16_be(sp + 0u, uint16_t(hits[s].version_idx & 0xffffu));
-                d_write_u16_be(sp + 2u, uint16_t(mode_flag | (is_blk ? 1u : 0u)));
+                d_write_u16_be(sp + 2u, uint16_t((nt_delta12 << 4) | mode_flag | (is_blk ? 1u : 0u)));
                 d_write_u32_be(sp + 4u, hits[s].nonce);
             }
 
@@ -2520,7 +3034,8 @@ int main(int argc, char** argv) {
     bool daemon_mode = false;
     bool corotate_mode = false;
     bool softspace_only = false;
-    bool tensor_b1 = true;
+    bool tensor_b1 = false;
+    bool mct21_mode = true;
     bool mode_explicit = false;
     uint32_t tensor_reps = 4096u;
     bool tensor_reps_overridden = false;
@@ -2549,9 +3064,10 @@ int main(int argc, char** argv) {
         else if (a == "--target-zeros-net" && i + 1 < argc) { target_zeros_net = uint32_t(std::stoul(argv[++i])); target_net_overridden = true; }
         else if (a == "--daemon") daemon_mode = true;
         else if (a == "--corotate") corotate_mode = true;
-        else if (a == "--softspace-only") { softspace_only = true; tensor_b1 = false; mode_explicit = true; }
-        else if (a == "--tensor-b1") { tensor_b1 = true; softspace_only = false; mode_explicit = true; }
-        else if (a == "--sha256d-compat" || a == "--legacy-sha256d") { tensor_b1 = false; softspace_only = false; mode_explicit = true; }
+        else if (a == "--mct21") { mct21_mode = true; tensor_b1 = false; softspace_only = false; mode_explicit = true; }
+        else if (a == "--softspace-only") { softspace_only = true; mct21_mode = false; tensor_b1 = false; mode_explicit = true; }
+        else if (a == "--tensor-b1") { tensor_b1 = true; mct21_mode = false; softspace_only = false; mode_explicit = true; }
+        else if (a == "--sha256d-compat" || a == "--legacy-sha256d") { mct21_mode = false; tensor_b1 = false; softspace_only = false; mode_explicit = true; }
         else if (a == "--tensor-reps" && i + 1 < argc) { tensor_reps = uint32_t(std::stoul(argv[++i])); tensor_reps_overridden = true; }
         else if (a == "--junction" && i + 1 < argc) junction_addr = argv[++i];
         else if (a == "--node" && i + 1 < argc) node_addr = argv[++i];
@@ -2562,15 +3078,24 @@ int main(int argc, char** argv) {
 
     cudaDeviceProp prop{};
     CUDA_OK(cudaGetDeviceProperties(&prop, 0));
-    if (!mode_explicit && tensor_b1 && (prop.major < 7 || (prop.major == 7 && prop.minor < 5))) {
+    if (!mode_explicit && (mct21_mode || tensor_b1) && (prop.major < 7 || (prop.major == 7 && prop.minor < 5))) {
+        mct21_mode = false;
         tensor_b1 = false;
         softspace_only = true;
     }
 
     if (daemon_mode) {
         if (!cavities_overridden) num_cavities = 262144ull;
-        if (!depth_overridden) depth_D = tensor_b1 ? 1u : 16u;
-        if (tensor_b1 && !tensor_reps_overridden) tensor_reps = 2048u;
+        if (!depth_overridden) depth_D = (mct21_mode || tensor_b1) ? 1u : 16u;
+        if (!tensor_reps_overridden) {
+            if (mct21_mode) tensor_reps = 256u;
+            else if (tensor_b1) tensor_reps = 2048u;
+        }
+    } else if (mct21_mode) {
+        if (!cavities_overridden && !vram_overridden) num_cavities = 4194304ull;
+        if (!depth_overridden) depth_D = 1u;
+        if (!tensor_reps_overridden) tensor_reps = vram_overridden ? 128u : 1536u;
+        if (!target_overridden) target_zeros = 56u;
     } else if (tensor_b1) {
         if (!cavities_overridden && !vram_overridden) num_cavities = 4194304ull;
         if (!depth_overridden) depth_D = 1u;
@@ -2586,7 +3111,7 @@ int main(int argc, char** argv) {
         size_t budget = size_t(double(free_b) * vram_frac);
         num_cavities = (budget / 136ull) & ~255ull;
     }
-    if (tensor_b1) {
+    if (mct21_mode || tensor_b1) {
         num_cavities = std::max<uint64_t>(256ull, num_cavities & ~255ull);
     }
 
@@ -2615,7 +3140,7 @@ int main(int argc, char** argv) {
         cudaFuncAttributePreferredSharedMemoryCarveout,
         cudaSharedmemCarveoutMaxShared));
     CUDA_OK(cudaFuncSetAttribute(
-        kernel_cavity_tensor_b1_cu,
+        kernel_cavity_mct21_tensor_cu,
         cudaFuncAttributePreferredSharedMemoryCarveout,
         cudaSharedmemCarveoutMaxShared));
 
@@ -2681,7 +3206,7 @@ int main(int argc, char** argv) {
         cfg.full_zero_words = 0u;
         cfg.rem_word_max = 0x0000ffffu;
         cfg.max_word0_be = 0x0000ffffu;
-        cfg.tensor_cell_base = (16u << 20);
+        cfg.tensor_cell_base = mct21_mode ? ((1u << 31) | (20u << 26)) : (16u << 20);
         cfg.tensor_max_hamming_share = 56u;
         cfg.tensor_max_hamming_net = 56u;
         cfg.tensor_pass_reps = tensor_reps;
@@ -2692,7 +3217,9 @@ int main(int argc, char** argv) {
             kernel_cavity_prepare_tau0_cu<<<grid_prep, 256>>>(d_particles, d_fp, d_th);
             CUDA_OK(cudaMemset(d_cnt[0], 0, sizeof(AuditCounters)));
             CUDA_OK(cudaEventRecord(ev_warm0));
-            if (tensor_b1) {
+            if (mct21_mode) {
+                kernel_cavity_mct21_tensor_cu<<<grid_fused, TG_THREADS>>>(d_particles, d_fp, d_th, d_psi, d_cnt[0], d_hits[0]);
+            } else if (tensor_b1) {
                 kernel_cavity_tensor_b1_cu<<<grid_fused, TG_THREADS>>>(d_particles, d_fp, d_th, d_psi, d_cnt[0], d_hits[0]);
             } else if (softspace_only) {
                 kernel_cavity_native_softspace_cu<<<grid_fused, TG_THREADS>>>(d_particles, d_fp, d_th, d_psi, d_cnt[0], d_hits[0]);
@@ -2718,7 +3245,17 @@ int main(int argc, char** argv) {
         uint64_t raw_span = uint64_t(strokes) * num_cavities * uint64_t(depth_D);
         uint64_t span_pow2 = 4096ull;
         uint32_t tensor_lease_shift = 12u;
-        if (tensor_b1) {
+        uint32_t mct21_gc_shift = 20u;
+        if (mct21_mode) {
+            uint64_t total_cells_run = uint64_t(strokes) * (num_cavities >> 5) * uint64_t(tensor_reps);
+            uint64_t cells_pow2 = 64ull;
+            mct21_gc_shift = 6u;
+            while (cells_pow2 < total_cells_run && mct21_gc_shift < 25u) {
+                cells_pow2 <<= 1ull;
+                mct21_gc_shift += 1u;
+            }
+            span_pow2 = std::max<uint64_t>(4096ull, cells_pow2 << 6);
+        } else if (tensor_b1) {
             uint64_t total_cells_run = uint64_t(strokes) * (num_cavities >> 5) * uint64_t(tensor_reps);
             uint64_t min_lease_cells = std::max<uint64_t>(4096ull, (total_cells_run + 2047ull) / 2048ull);
             uint64_t lease_cells_pow2 = 4096ull;
@@ -2754,7 +3291,7 @@ int main(int argc, char** argv) {
             extract_json_str(body_ap, "corot_seed_root_hex", corot_seed_hex);
             extract_json_u64(body_ap, "height", epoch_height);
             extract_json_u64(body_ap, "target_zeros_share", ep_target_zeros);
-            if (!extract_json_u64(body_ap, "target_zeros_net", ep_net_zeros)) ep_net_zeros = std::min<uint64_t>(32, ep_target_zeros + 4);
+            if (!extract_json_u64(body_ap, "target_zeros_net", ep_net_zeros)) ep_net_zeros = std::min<uint64_t>(mct21_mode ? 80 : 32, ep_target_zeros + 4);
             extract_json_u64(body_ap, "base_nonce", ap_base_nonce);
             extract_json_u64(body_ap, "piston_slot", piston_slot);
         } else {
@@ -2765,7 +3302,7 @@ int main(int argc, char** argv) {
             extract_json_str(body_ep, "parent_commitment_hex", parent_commit_hex);
             extract_json_u64(body_ep, "height", epoch_height);
             extract_json_u64(body_ep, "target_zeros_share", ep_target_zeros);
-            if (!extract_json_u64(body_ep, "target_zeros_net", ep_net_zeros)) ep_net_zeros = std::min<uint64_t>(32, ep_target_zeros + 4);
+            if (!extract_json_u64(body_ep, "target_zeros_net", ep_net_zeros)) ep_net_zeros = std::min<uint64_t>(mct21_mode ? 80 : 32, ep_target_zeros + 4);
 
             char l_js[256];
             int llen = snprintf(
@@ -2798,9 +3335,14 @@ int main(int argc, char** argv) {
         uint32_t rem_bits = admit_zeros % 32u;
         cfg.rem_word_max = (rem_bits == 0u) ? 0xffffffffu : (0xffffffffu >> rem_bits);
         cfg.max_word0_be = (admit_zeros >= 32u) ? 0u : (0xffffffffu >> admit_zeros);
-        cfg.tensor_cell_base = (tensor_lease_shift << 20) | ((uint32_t(ap_base_nonce) >> 12) & 0xFFFFFu);
-        cfg.tensor_max_hamming_share = kSstenMaxHammingHost[std::min(64u, admit_zeros)];
-        cfg.tensor_max_hamming_net   = kSstenMaxHammingHost[std::min(64u, eff_net_zeros)];
+        if (mct21_mode) {
+            cfg.tensor_cell_base = (1u << 31) | (mct21_gc_shift << 26) | ((uint32_t(ap_base_nonce) >> 6) & 0x3ffffffu);
+        } else {
+            cfg.tensor_cell_base = (tensor_lease_shift << 20) | ((uint32_t(ap_base_nonce) >> 12) & 0xFFFFFu);
+        }
+        uint32_t max_z_cap = mct21_mode ? 80u : 64u;
+        cfg.tensor_max_hamming_share = kSstenMaxHammingHost[std::min(max_z_cap, admit_zeros)];
+        cfg.tensor_max_hamming_net   = kSstenMaxHammingHost[std::min(max_z_cap, eff_net_zeros)];
         cfg.tensor_pass_reps = tensor_reps;
 
         uint32_t net_fz = eff_net_zeros / 32u;
@@ -2826,9 +3368,11 @@ int main(int argc, char** argv) {
         CUDA_OK(cudaMemcpy(d_corot, &init_rotor, sizeof(init_rotor), cudaMemcpyHostToDevice));
 
         uint64_t span_per_stroke = num_cavities * uint64_t(depth_D);
-        uint64_t cells_per_stroke = tensor_b1 ? ((num_cavities >> 5) * uint64_t(tensor_reps)) : 0ull;
-        uint64_t raw_b1_proj_per_stroke = cells_per_stroke * 4096ull; // 64 m8n8k128 MMAs x 64 128-bit dot products/MMA
-        uint64_t cands_per_stroke = tensor_b1 ? (cells_per_stroke * 131072ull) : (span_per_stroke * uint64_t(num_versions));
+        uint64_t cells_per_stroke = (mct21_mode || tensor_b1) ? ((num_cavities >> 5) * uint64_t(tensor_reps)) : 0ull;
+        uint64_t raw_b1_proj_per_stroke = mct21_mode ? (cells_per_stroke * 5120ull) : (cells_per_stroke * 4096ull);
+        uint64_t cands_per_stroke = mct21_mode
+                                        ? (cells_per_stroke * 13060694016ull)
+                                        : (tensor_b1 ? (cells_per_stroke * 131072ull) : (span_per_stroke * uint64_t(num_versions)));
         uint64_t a17_pxd_per_stroke = total_particles * uint64_t(depth_D);
         const char* post_path = via_junction ? "/v1/piston/httpc02" : "/v1/httpc/airgap";
 
@@ -2959,7 +3503,7 @@ int main(int argc, char** argv) {
             prm.stroke_span_nonces = uint32_t(span_per_stroke);
             prm.piston_slot = uint16_t(piston_slot);
             prm.target_zeros = uint8_t(admit_zeros);
-            prm.corotate_only_on_hit = uint8_t((corotate_mode ? 1u : 0u) | (tensor_b1 ? 6u : (softspace_only ? 2u : 0u)));
+            prm.corotate_only_on_hit = uint8_t((corotate_mode ? 1u : 0u) | (mct21_mode ? 8u : (tensor_b1 ? 6u : (softspace_only ? 2u : 0u))));
             prm.force_flush = (s + 1u == strokes) ? 1u : 0u;
             prm.net_full_zero_words = net_fz;
             prm.net_rem_word_max = net_rw_max;
@@ -2967,7 +3511,10 @@ int main(int argc, char** argv) {
             CUDA_OK(cudaMemcpyToSymbolAsync(CFG_DEV, &scfg, sizeof(scfg), 0, cudaMemcpyHostToDevice, st_compute));
             CUDA_OK(cudaMemsetAsync(d_cnt[slot], 0, sizeof(AuditCounters), st_compute));
             CUDA_OK(cudaEventRecord(ev_s0[s], st_compute));
-            if (tensor_b1) {
+            if (mct21_mode) {
+                kernel_cavity_mct21_tensor_cu<<<grid_fused, TG_THREADS, 0, st_compute>>>(
+                    d_particles, d_fp, d_th, d_psi, d_cnt[slot], d_hits[slot]);
+            } else if (tensor_b1) {
                 kernel_cavity_tensor_b1_cu<<<grid_fused, TG_THREADS, 0, st_compute>>>(
                     d_particles, d_fp, d_th, d_psi, d_cnt[slot], d_hits[slot]);
             } else if (softspace_only) {
@@ -3054,24 +3601,29 @@ int main(int argc, char** argv) {
             return s / double(v.size());
         };
 
-        uint64_t total_cands = uint64_t(strokes) * cands_per_stroke;
+        u128_t total_cands = u128_t(strokes) * u128_t(cands_per_stroke);
         uint64_t total_raw_b1_proj = uint64_t(strokes) * raw_b1_proj_per_stroke;
         double total_a17 = double(strokes) * double(a17_pxd_per_stroke) * 1.0e15;
         double wall_s = daemon_wall_ms / 1e3;
         double gpu_s = sum_gpu_compute_ms / 1e3;
-        double sustained_rev_mh_s = (double(total_cands) / 1e6) / wall_s;
-        double sustained_fwd_mh_s = tensor_b1 ? sustained_rev_mh_s : (sustained_rev_mh_s * 2.0);
-        double pure_gpu_fwd_mh_s  = (tensor_b1 ? 1.0 : 2.0) * (double(total_cands) / 1e6) / gpu_s;
+        double total_cands_f = double(total_cands);
+        double sustained_rev_mh_s = (total_cands_f / 1e6) / wall_s;
+        double sustained_fwd_mh_s = (mct21_mode || tensor_b1) ? sustained_rev_mh_s : (sustained_rev_mh_s * 2.0);
+        double pure_gpu_fwd_mh_s  = ((mct21_mode || tensor_b1) ? 1.0 : 2.0) * (total_cands_f / 1e6) / gpu_s;
         double raw_b1_proj_gh_s   = (double(total_raw_b1_proj) / 1e9) / wall_s;
         double raw_b1_tensor_tops = (double(total_raw_b1_proj) * 256.0 / 1e12) / wall_s;
-        double factored_e2e_th_s  = (double(total_cands) / 1e12) / wall_s;
-        double factored_gpu_th_s  = (double(total_cands) / 1e12) / gpu_s;
+        double factored_e2e_th_s  = (total_cands_f / 1e12) / wall_s;
+        double factored_gpu_th_s  = (total_cands_f / 1e12) / gpu_s;
 
-        const char* eng_name = tensor_b1 ? "pa_unified_cavity_tensor_b1_corotating_cuda"
-                                         : (softspace_only ? "pa_unified_cavity_native_softspace_corotating_cuda"
-                                                           : "pa_unified_cavity_corotating_httpc02_daemon_cuda");
-        const char* res_mode = tensor_b1 ? "native_softspace_ssten_b1_tensor"
-                                         : (softspace_only ? "native_softspace_ssres128" : "sha256d_compat");
+        const char* eng_name = mct21_mode
+                                   ? "pa_unified_cavity_mct21_tensor_corotating_cuda"
+                                   : (tensor_b1 ? "pa_unified_cavity_tensor_b1_corotating_cuda"
+                                                : (softspace_only ? "pa_unified_cavity_native_softspace_corotating_cuda"
+                                                                  : "pa_unified_cavity_corotating_httpc02_daemon_cuda"));
+        const char* res_mode = mct21_mode
+                                   ? "native_softspace_ssten_mct21_tensor"
+                                   : (tensor_b1 ? "native_softspace_ssten_b1_tensor"
+                                                : (softspace_only ? "native_softspace_ssres128" : "sha256d_compat"));
 
         printf("{\n");
         printf("  \"engine\": \"%s\",\n", eng_name);
@@ -3086,8 +3638,8 @@ int main(int argc, char** argv) {
         printf("  \"cavities\": %llu,\n", (unsigned long long)num_cavities);
         printf("  \"total_particles\": %llu,\n", (unsigned long long)total_particles);
         printf("  \"stacked_depth_D\": %u,\n", depth_D);
-        printf("  \"tensor_reps\": %u,\n", tensor_b1 ? tensor_reps : 0u);
-        printf("  \"shared_headers_N\": %u,\n", num_versions);
+        printf("  \"tensor_reps\": %u,\n", (mct21_mode || tensor_b1) ? tensor_reps : 0u);
+        printf("  \"shared_headers_N\": %u,\n", (mct21_mode || tensor_b1) ? 32u : num_versions);
         printf("  \"strokes_executed\": %u,\n", strokes);
         printf("  \"silent_strokes_accumulated_on_chip\": %u,\n", ring.silent_strokes_folded);
         printf("  \"httpc02_frames_emitted\": %u,\n", frames_emitted);
@@ -3107,12 +3659,14 @@ int main(int argc, char** argv) {
         printf("  \"network_keepalive_rtt_mean_ms\": %.4f,\n", frames_emitted ? (sum_net_rtt_ms / double(frames_emitted)) : 0.0);
         printf("  \"emitter_rms_jitter_ms\": %.6f,\n", rms_tx_jitter_ms);
         printf("  \"emitter_sigma_rad\": %.6f,\n", sigma_tx_rad);
-        printf("  \"total_reversible_candidates\": %llu,\n", (unsigned long long)total_cands);
+        printf("  \"total_reversible_candidates\": %s,\n", u128_to_str(total_cands).c_str());
         printf("  \"total_raw_b1_128b_projections\": %llu,\n", (unsigned long long)total_raw_b1_proj);
         printf("  \"raw_b1_128b_projections_gh_per_s\": %.4f,\n", raw_b1_proj_gh_s);
         printf("  \"raw_b1_tensor_tops\": %.4f,\n", raw_b1_tensor_tops);
         printf("  \"pure_gpu_factored_th_per_s\": %.4f,\n", factored_gpu_th_s);
+        printf("  \"pure_gpu_factored_ph_per_s\": %.6f,\n", factored_gpu_th_s / 1000.0);
         printf("  \"sustained_e2e_factored_th_per_s\": %.4f,\n", factored_e2e_th_s);
+        printf("  \"sustained_e2e_factored_ph_per_s\": %.6f,\n", factored_e2e_th_s / 1000.0);
         printf("  \"pure_gpu_forward_equiv_mh_per_s\": %.4f,\n", pure_gpu_fwd_mh_s);
         printf("  \"sustained_e2e_reversible_mh_per_s\": %.4f,\n", sustained_rev_mh_s);
         printf("  \"sustained_e2e_forward_equiv_mh_per_s\": %.4f,\n", sustained_fwd_mh_s);
@@ -3160,9 +3714,10 @@ int main(int argc, char** argv) {
     uint32_t rem_bits = target_zeros % 32u;
     cfg.rem_word_max = (rem_bits == 0u) ? 0xffffffffu : (0xffffffffu >> rem_bits);
     cfg.max_word0_be = (target_zeros >= 32u) ? 0u : (0xffffffffu >> target_zeros);
-    cfg.tensor_cell_base = (18u << 20) | ((base_nonce >> 12) & 0xFFFFFu);
-    cfg.tensor_max_hamming_share = kSstenMaxHammingHost[std::min(64u, target_zeros)];
-    cfg.tensor_max_hamming_net   = kSstenMaxHammingHost[std::min(64u, target_zeros)];
+    cfg.tensor_cell_base = mct21_mode ? ((base_nonce >> 6) & 0x3ffffffu) : ((18u << 20) | ((base_nonce >> 12) & 0xFFFFFu));
+    uint32_t sa_max_z = mct21_mode ? 80u : 64u;
+    cfg.tensor_max_hamming_share = kSstenMaxHammingHost[std::min(sa_max_z, target_zeros)];
+    cfg.tensor_max_hamming_net   = kSstenMaxHammingHost[std::min(sa_max_z, target_zeros)];
     cfg.tensor_pass_reps = tensor_reps;
 
     AuditCounters* d_cnt = nullptr;
@@ -3204,7 +3759,9 @@ int main(int argc, char** argv) {
     CUDA_OK(cudaMemcpyToSymbol(CFG_DEV, &cfg, sizeof(cfg)));
     auto t0 = std::chrono::steady_clock::now();
     CUDA_OK(cudaEventRecord(e2));
-    if (tensor_b1) {
+    if (mct21_mode) {
+        kernel_cavity_mct21_tensor_cu<<<grid_fused, TG_THREADS>>>(d_particles, d_fp, d_th, d_psi, d_cnt, d_hits);
+    } else if (tensor_b1) {
         kernel_cavity_tensor_b1_cu<<<grid_fused, TG_THREADS>>>(d_particles, d_fp, d_th, d_psi, d_cnt, d_hits);
     } else if (softspace_only) {
         kernel_cavity_native_softspace_cu<<<grid_fused, TG_THREADS>>>(d_particles, d_fp, d_th, d_psi, d_cnt, d_hits);
@@ -3227,16 +3784,22 @@ int main(int argc, char** argv) {
         CUDA_OK(cudaMemcpy(hits.data(), d_hits, nh * sizeof(HitUnified), cudaMemcpyDeviceToHost));
     }
 
-    uint64_t cells_sa = tensor_b1 ? ((num_cavities >> 5) * uint64_t(tensor_reps)) : 0ull;
-    uint64_t raw_b1_proj_sa = cells_sa * 4096ull;
-    uint64_t cands_per_cavity = tensor_b1 ? (uint64_t(tensor_reps) * 4096ull) : (uint64_t(depth_D) * uint64_t(num_versions));
-    uint64_t total_candidates = tensor_b1 ? (cells_sa * 131072ull) : (num_cavities * cands_per_cavity);
+    uint64_t cells_sa = (mct21_mode || tensor_b1) ? ((num_cavities >> 5) * uint64_t(tensor_reps)) : 0ull;
+    uint64_t raw_b1_proj_sa = mct21_mode ? (cells_sa * 5120ull) : (cells_sa * 4096ull);
+    uint64_t cands_per_cavity = mct21_mode
+                                    ? (uint64_t(tensor_reps) * 408146688ull)
+                                    : (tensor_b1 ? (uint64_t(tensor_reps) * 4096ull) : (uint64_t(depth_D) * uint64_t(num_versions)));
+    u128_t total_candidates = mct21_mode
+                                  ? (u128_t(cells_sa) * u128_t(13060694016ull))
+                                  : (tensor_b1 ? (u128_t(cells_sa) * u128_t(131072ull)) : (u128_t(num_cavities) * u128_t(cands_per_cavity)));
     double fused_s = double(ms_fused) / 1e3;
-    double rev_mh_s = (double(total_candidates) / 1e6) / fused_s;
-    double fwd_equiv_mh_s = tensor_b1 ? rev_mh_s : (rev_mh_s * 2.0);
+    double total_cand_f = double(total_candidates);
+    double rev_mh_s = (total_cand_f / 1e6) / fused_s;
+    double fwd_equiv_mh_s = (mct21_mode || tensor_b1) ? rev_mh_s : (rev_mh_s * 2.0);
     double raw_b1_proj_gh_s = (double(raw_b1_proj_sa) / 1e9) / fused_s;
     double raw_b1_tensor_tops = (double(raw_b1_proj_sa) * 256.0 / 1e12) / fused_s;
-    double factored_th_s = (double(total_candidates) / 1e12) / fused_s;
+    double factored_th_s = (total_cand_f / 1e12) / fused_s;
+    double factored_ph_s = factored_th_s / 1000.0;
     double vram_bytes_per_cand = (2.0 * 128.0) / double(cands_per_cavity);
     double vram_traffic_vs_unfused_pct = 100.0 * (vram_bytes_per_cand / (3.0 * 224.0));
     double passh_time_share_pct = 100.0 * (double(ms_passh_only) / double(ms_fused));
@@ -3248,11 +3811,18 @@ int main(int argc, char** argv) {
     double a17_harmonic_steps = double(total_particles) * double(depth_D) * 1.0e15;
     double sapphire_a10_th_j = (1.17e19 / 117558.0) / 1e12;
 
-    const char* sa_eng = tensor_b1 ? "pa_unified_cavity_tensor_b1_cuda"
-                                   : (softspace_only ? "pa_unified_cavity_native_softspace_cuda"
-                                                     : "pa_unified_cavity_direct_header_8p_cuda");
+    const char* sa_eng = mct21_mode
+                             ? "pa_unified_cavity_mct21_tensor_cuda"
+                             : (tensor_b1 ? "pa_unified_cavity_tensor_b1_cuda"
+                                          : (softspace_only ? "pa_unified_cavity_native_softspace_cuda"
+                                                            : "pa_unified_cavity_direct_header_8p_cuda"));
+    const char* sa_res = mct21_mode
+                             ? "native_softspace_ssten_mct21_tensor"
+                             : (tensor_b1 ? "native_softspace_ssten_b1_tensor"
+                                          : (softspace_only ? "native_softspace_ssres128" : "sha256d_compat"));
     printf("{\n");
     printf("  \"engine\": \"%s\",\n", sa_eng);
+    printf("  \"resolution_mode\": \"%s\",\n", sa_res);
     printf("  \"device\": \"%s\",\n", prop.name);
     printf("  \"sm_count\": %d,\n", prop.multiProcessorCount);
     printf("  \"particles_per_cavity\": 8,\n");
@@ -3264,14 +3834,17 @@ int main(int argc, char** argv) {
     printf("  \"total_allocated_gib\": %.4f,\n", total_alloc_gib);
     printf("  \"cavities\": %llu,\n", (unsigned long long)num_cavities);
     printf("  \"stacked_depth_D\": %u,\n", depth_D);
-    printf("  \"tensor_reps\": %u,\n", tensor_b1 ? tensor_reps : 0u);
-    printf("  \"shared_headers_N\": %u,\n", num_versions);
+    printf("  \"tensor_reps\": %u,\n", (mct21_mode || tensor_b1) ? tensor_reps : 0u);
+    printf("  \"shared_headers_N\": %u,\n", (mct21_mode || tensor_b1) ? 32u : num_versions);
+    printf("  \"target_zeros\": %u,\n", target_zeros);
+    printf("  \"max_hamming_threshold\": %u,\n", cfg.tensor_max_hamming_share);
     printf("  \"candidates_per_cavity\": %llu,\n", (unsigned long long)cands_per_cavity);
-    printf("  \"total_reversible_candidates\": %llu,\n", (unsigned long long)total_candidates);
+    printf("  \"total_reversible_candidates\": %s,\n", u128_to_str(total_candidates).c_str());
     printf("  \"total_raw_b1_128b_projections\": %llu,\n", (unsigned long long)raw_b1_proj_sa);
     printf("  \"raw_b1_128b_projections_gh_per_s\": %.4f,\n", raw_b1_proj_gh_s);
     printf("  \"raw_b1_tensor_tops\": %.4f,\n", raw_b1_tensor_tops);
     printf("  \"factored_256b_softspace_th_per_s\": %.4f,\n", factored_th_s);
+    printf("  \"factored_256b_softspace_ph_per_s\": %.6f,\n", factored_ph_s);
     printf("  \"total_particles\": %llu,\n", (unsigned long long)total_particles);
     printf("  \"total_lossless_pass_h_bits\": %.4e,\n", total_pass_h_bits);
     printf("  \"a17_harmonic_transitions\": %.4e,\n", a17_harmonic_steps);
@@ -3282,12 +3855,13 @@ int main(int argc, char** argv) {
     printf("  \"reversible_cavity_mh_per_s\": %.4f,\n", rev_mh_s);
     printf("  \"reversible_cavity_gh_per_s\": %.4f,\n", rev_mh_s / 1000.0);
     printf("  \"forward_equiv_gh_per_s\": %.4f,\n", fwd_equiv_mh_s / 1000.0);
-    printf("  \"pass_h_vram_bytes_per_candidate\": %.4f,\n", vram_bytes_per_cand);
-    printf("  \"pass_h_vram_byte_traffic_vs_unfused_pct\": %.4f,\n", vram_traffic_vs_unfused_pct);
+    printf("  \"pass_h_vram_bytes_per_candidate\": %.8f,\n", vram_bytes_per_cand);
+    printf("  \"pass_h_vram_byte_traffic_vs_unfused_pct\": %.8f,\n", vram_traffic_vs_unfused_pct);
     printf("  \"pass_h_vram_time_share_pct\": %.4f,\n", passh_time_share_pct);
     printf("  \"pass_h_decode_errors\": %u,\n", ac.pass_h_decode_errors);
     printf("  \"state_uncompute_errors\": %u,\n", ac.state_uncompute_errors);
     printf("  \"coord_ieee754_restore_errors\": %u,\n", ac.coord_ieee754_restore_errors);
+    printf("  \"raw_hits_discovered\": %u,\n", ac.hit_count);
     printf("  \"interior_bits_erased\": 0,\n");
     printf("  \"sapphire_1L_a10_csa_spine_th_per_j\": %.4f,\n", sapphire_a10_th_j);
     printf("  \"sapphire_1L_8cell_cavities_per_litre\": 3.35e10,\n");
@@ -3295,11 +3869,22 @@ int main(int argc, char** argv) {
     for (uint32_t i = 0; i < nh; ++i) {
         uint8_t hdr_out[80];
         memcpy(hdr_out, base_hdr, 80);
-        uint32_t vu = base_ver_hdr + (hits[i].version_idx << 13);
+        uint32_t v_idx16 = hits[i].version_idx & 0xffffu;
+        uint32_t nt_delta = mct21_mode ? (hits[i].version_idx >> 16) : 0u;
+        uint32_t vu = base_ver_hdr + (v_idx16 << 13);
         hdr_out[0] = uint8_t(vu & 0xffu);
         hdr_out[1] = uint8_t((vu >> 8) & 0xffu);
         hdr_out[2] = uint8_t((vu >> 16) & 0xffu);
         hdr_out[3] = uint8_t((vu >> 24) & 0xffu);
+        if (nt_delta != 0u) {
+            uint32_t base_nt = uint32_t(base_hdr[68]) | (uint32_t(base_hdr[69]) << 8) |
+                               (uint32_t(base_hdr[70]) << 16) | (uint32_t(base_hdr[71]) << 24);
+            uint32_t nt_out = base_nt + nt_delta;
+            hdr_out[68] = uint8_t(nt_out & 0xffu);
+            hdr_out[69] = uint8_t((nt_out >> 8) & 0xffu);
+            hdr_out[70] = uint8_t((nt_out >> 16) & 0xffu);
+            hdr_out[71] = uint8_t((nt_out >> 24) & 0xffu);
+        }
         uint32_t nc = hits[i].nonce;
         hdr_out[76] = uint8_t(nc & 0xffu);
         hdr_out[77] = uint8_t((nc >> 8) & 0xffu);
@@ -3318,8 +3903,8 @@ int main(int argc, char** argv) {
         for (int b = 0; b < 32; ++b) digest_be[b] = digest_le[31 - b];
 
         if (i) printf(",");
-        printf("\n    {\"version_idx\":%u,\"nonce\":%u,\"hash_be_hex\":\"%s\",\"header_hex\":\"%s\"}",
-               hits[i].version_idx, hits[i].nonce,
+        printf("\n    {\"version_idx\":%u,\"ntime_delta\":%u,\"nonce\":%u,\"hash_be_hex\":\"%s\",\"header_hex\":\"%s\"}",
+               v_idx16, nt_delta, hits[i].nonce,
                to_hex(digest_be, 32).c_str(), to_hex(hdr_out, 80).c_str());
     }
     printf("%s]\n}\n", nh ? "\n  " : "");

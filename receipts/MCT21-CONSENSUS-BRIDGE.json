@@ -1,0 +1,55 @@
+{
+  "schema": "mct21.consensus-bridge.v1",
+  "fixture_block1_sha256d": "00000000839a8e6886ab5951d76f411475428afc90947ee320161bbf18eb6048",
+  "exact_header_domain": 69984,
+  "duplicate_headers": 0,
+  "native_threshold": 129,
+  "native_positive_witnesses": 5464,
+  "native_exact_coverage": true,
+  "native_dfs_nodes": 20215,
+  "branch_projections": 66,
+  "sha256d_wall_s": 0.17974149999999997,
+  "sha256d_reference_headers_per_s": 389359.16302022635,
+  "mixed_second_difference_nonzero": 289,
+  "mixed_second_difference_total": 289,
+  "target_comparison": [
+    {
+      "target_bits": 4,
+      "bitcoin_hits": 4364,
+      "native_hits": 5464,
+      "intersection": 344,
+      "false_negatives": 4020,
+      "false_positives": 5120,
+      "recall": 0.07882676443629698
+    },
+    {
+      "target_bits": 6,
+      "bitcoin_hits": 1080,
+      "native_hits": 5464,
+      "intersection": 85,
+      "false_negatives": 995,
+      "false_positives": 5379,
+      "recall": 0.0787037037037037
+    },
+    {
+      "target_bits": 8,
+      "bitcoin_hits": 279,
+      "native_hits": 5464,
+      "intersection": 16,
+      "false_negatives": 263,
+      "false_positives": 5448,
+      "recall": 0.05734767025089606
+    },
+    {
+      "target_bits": 10,
+      "bitcoin_hits": 78,
+      "native_hits": 5464,
+      "intersection": 5,
+      "false_negatives": 73,
+      "false_positives": 5459,
+      "recall": 0.0641025641025641
+    }
+  ],
+  "consensus_equivalence": false,
+  "notes": "Native additive predicate tested independently. Exact Bitcoin target uses little-endian digest integer. Synthetic targets are diagnostic, not mainnet blocks. No projected coverage counted as hash rate."
+}

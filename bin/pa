@@ -172,7 +172,13 @@ def cmd_bench(args: argparse.Namespace) -> int:
     print(f"Device:                {device}")
     print(f"Resident Cavities:     {int(data.get('cavities', 0)):,} ({int(data.get('total_particles', 0)):,} Pass H particles)")
     print(f"Candidates Swept:      {int(data.get('total_reversible_candidates', 0)):,} in {float(data.get('fused_onchip_pass_ms', 0.0)):.2f} ms")
-    if float(data.get("factored_256b_softspace_th_per_s", 0.0)) > 0.0 and "tensor_b1" in engine:
+    if "mct21" in engine and float(data.get("factored_256b_softspace_th_per_s", 0.0)) > 0.0:
+        th_s = float(data["factored_256b_softspace_th_per_s"])
+        ph_s = float(data.get("factored_256b_softspace_ph_per_s", th_s / 1000.0))
+        tops = float(data.get("raw_b1_tensor_tops", 0.0))
+        extra = f" ({tops:.2f} b1 TOPS)" if tops > 0.0 else ""
+        print(f"Softspace Throughput:  {ph_s:,.4f} PH/s ({th_s:,.2f} TH/s){extra}")
+    elif float(data.get("factored_256b_softspace_th_per_s", 0.0)) > 0.0 and "tensor_b1" in engine:
         print(f"Softspace Throughput:  {float(data['factored_256b_softspace_th_per_s']):.4f} TH/s ({float(data.get('raw_b1_128b_projections_gh_per_s', 0.0)):.2f} GProj/s, {float(data.get('raw_b1_tensor_tops', 0.0)):.2f} b1 TOPS)")
     else:
         print(f"Softspace Throughput:  {float(data.get('forward_equiv_gh_per_s', 0.0)):.4f} GH/s fwd-equiv ({float(data.get('reversible_cavity_gh_per_s', 0.0)):.4f} GH/s full-reversible)")

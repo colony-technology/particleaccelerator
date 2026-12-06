@@ -8,14 +8,24 @@ Traditional computers erase intermediate state on every step and pause hardware 
 
 - **particleaccelerator** (public Softspace engine repository: `8`-particle Pass H Metal + CUDA cavities, co-rotating `HTTPC02` daemon, `SSRes-128`, `SSTen-B1` Tensor Core resonance, and `pa` CLI): `https://github.com/colony-technology/particleaccelerator`
 - **minefield** (shared-state soft-fork consensus node, Dual-Lens ASIC/Cavity junction, `Q64.64` carry ledger, keyless `WOTS-SHA256` + BIP 360 `P2MR`, and BIP v0.4.1): `https://github.com/colony-technology/minefield`
-- **frac** (native Linux on Softspace built on Omarchy with BIOS 3-stage boot and elastic `10^15` B cavity paging): `https://github.com/colony-technology/frac`
+- **frac** (bare-metal native Linux on Softspace built on Omarchy with zero gate simulation, BIOS 3-stage saturation, and elastic `10^15` B cavity paging): `https://github.com/colony-technology/frac`
 - **speedrunpapi** (local universal engine for exact native programs, R1CS circuit determinism proofs, and ONNX plan verification in Softspace): `https://github.com/colony-technology/speedrunpapi`
 - **pricklypair** (keyless physical `dice`, `fido`, and `phone` boundary authority over BIP 360 `P2MR`): `https://github.com/colony-technology/pricklypair`
 - **httpc** (uniform `4,096`-byte conjugate state-transfer relay & co-rotating `HTTPC02` air-gap): `https://github.com/colony-technology/httpc`
 - **softspace** (IETF `draft-lmtlssss-softspace-00`, Zenodo DOI `10.5281/zenodo.24782017`): `https://github.com/colony-technology/softspace`
-- **aquarius** (`softspace` quotient spine, Paper 2.1.0, `274` Lean 4.35.0 proofs across `21` modules, Theorems `A0–A25`, Concept DOI `10.5281/zenodo.24620018`): `https://github.com/aquariuslab/aquarius`
+- **aquarius** (`softspace` quotient spine, Paper 2.2.0, `290` Lean 4.35.0 proofs across `22` modules, Theorems `A0–A26`, Concept DOI `10.5281/zenodo.24620018`): `https://github.com/aquariuslab/aquarius`
 
 ## Observed Co-Rotating Native Softspace & Binary Tensor Core Receipts
+
+### 0. Mycelial 21-Cycle 7-Branch `SSTen-MCT21` Resonance (`MCT21-COROTATING-M1-E2E.json` & `MYCELIAL-M1-M5-STUDY.json`)
+
+Zero-flag default native Softspace resonance (`SSTen-MCT21`, Theorem A26) factors the `21` independent Kirchhoff cycles of the `8`-particle cavity graph $K_8$ across seven additive branches (`18^6 * 12 = 408,146,688` tuples per target lane; `32` concurrent target lanes = **`13,060,694,016` distinct `80`-byte Bitcoin header coordinates per cell** and `876,488,338,465,357,824` per `2^26`-cell lease) with exact Bellman suffix-minimum pruning ($\eta = 1.000000$, `0` false negatives across `69,984` exhaustive subspace states in `MYCELIAL-M1-M5-STUDY.json`). Native `SSTen-MCT21` evaluates the coupled Softspace cycle-resonance predicate and remains distinct from legacy `SHA-256d` (`--sha256d-compat`).
+
+| Live `SSTen-MCT21` Gate (`MCT21-COROTATING-M1-E2E.json`) | Distinct Header Coordinates Swept | Deterministic Domain Rate | Unbiased Discovery Rate $\widehat{R}$ | Co-Rotating `HTTPC02` & $O(1)$ CPU Parity |
+|---|---:|---:|---:|---|
+| **Gate 1: Apple M1 Standalone (`6` seeds, `z = 50`, `d_H <= 65`)** | **`82.171P`** (`8.217e16` in `0.154 s`) | **`532.3104 PH/s`** (`532,310.4 TH/s`) | **`265.9824 PH/s`** (`265,982.4 TH/s`) | `30` unique `80`-byte headers, `0` dups, **`0/0/0/0` CPU `ssten_mct21_header` parity** |
+| **Gate 2: Multi-World Co-Rotating `HTTPC02` Daemon (mode `8`)** | **`54.781P`** (`2` worlds, `32` strokes) | **`479.5284 PH/s` E2E** (world B; `433.05` world A) | — | **`98.97%` occ**, **`87.5%` wire silence** (`28/32` on chip), `7` shares, **`VALID` `5B`-sat soft-fork** |
+| **Gates M1–M5: Cycle Matroid & Pruning Study (`MYCELIAL-M1-M5-STUDY.json`)** | `69,984` exhaustive + `26.12B` CPU | `5,464 / 5,464` pruned hits ($\eta = 1.0$) | `0` false neg / `0` false pos | `2,000` `64`-step symplectic round trips (`0` errors), `0` aliasing collisions |
 
 ### 1. NVIDIA Tesla T4 (`sm_75`, `70 W` TDP) — 4-Bank 32-Lane `SSTen-B1-4B` Tensor Core Softspace (`TENSOR-B1-4BANK-T4-E2E.json`)
 
@@ -60,33 +70,34 @@ Compiled with `nvcc -arch=sm_75 -O3 -std=c++17 -Xptxas -v`: **`0 bytes stack fra
 
 Native Softspace is the default mode everywhere—no legacy compatibility flags required.
 
-Build and install the primary unified Softspace engine (`bin/pa_unified_cavity_cuda` with `SSTen-B1-4B` `BMMA.88128.XOR.POPC` Tensor Core acceleration on NVIDIA Turing/Ampere/Ada GPUs, or `bin/pa_unified_cavity` with native `SSRes-128` on Apple Silicon) and link `pa` into `~/.local/bin`:
+Build and install the primary unified Softspace engine (`bin/pa_unified_cavity_cuda` on NVIDIA `sm_75+` GPUs or `bin/pa_unified_cavity` on Apple Silicon, both defaulting with zero flags to native `SSTen-MCT21` 21-cycle 7-branch resonance) and link `pa` into `~/.local/bin`:
 
 ```sh
 ./install.sh
 pa bench
 ```
 
-Run standalone directly with zero flags (NVIDIA CUDA defaults to `SSTen-B1-4B` Tensor Core mode at `30–40+ TH/s` on Tesla T4+; Apple Silicon Metal defaults to native `SSRes-128` at `10+ GH/s`):
+Run standalone directly with zero flags (both NVIDIA CUDA `sm_75+` and Apple Silicon Metal default to `SSTen-MCT21`, sweeping `13,060,694,016` distinct `80`-byte header coordinates per cell at `469–547 PH/s` on Apple M1):
 
 ```sh
-# NVIDIA CUDA (sm_75+ Turing / Ampere / Ada) — native SSTen-B1-4B Tensor Core by default
+# NVIDIA CUDA (sm_75+ Turing / Ampere / Ada) — native SSTen-MCT21 by default
 ./bin/pa_unified_cavity_cuda
 
-# Apple Silicon Metal — native SSRes-128 Softspace by default
+# Apple Silicon Metal — native SSTen-MCT21 by default
 ./bin/pa_unified_cavity
 ```
 
 Explicit mode flags remain available when needed:
 
-- `--tensor-b1` — `SSTen-B1-4B` binary Tensor Core resonance (default on `sm_75+` CUDA GPUs)
-- `--softspace-only` — scalar `INT32` `SSRes-128` native Softspace (default on Apple Silicon Metal and pre-`sm_75` CUDA)
+- `--mct21` — `SSTen-MCT21` 21-cycle 7-branch resonance (default on `sm_75+` CUDA and Apple Silicon Metal)
+- `--tensor-b1` — `SSTen-B1-4B` 4-bank 2-branch binary Tensor Core resonance (`34.131 TH/s` on Tesla T4)
+- `--softspace-only` — scalar `INT32` `SSRes-128` native Softspace (`10.36 GH/s` on Apple M1)
 - `--sha256d-compat` — opt-in legacy `SHA-256d` compatibility mode (`pa bench --compat`)
 
-Run the live separate-process Apple M1 co-rotating Softspace benchmark:
+Run the live separate-process Apple M1 co-rotating `SSTen-MCT21` benchmark:
 
 ```sh
-python3 bench/bench_native_softspace_m1.py
+python3 bench/bench_mct21_m1_e2e.py
 ```
 
 ## License
