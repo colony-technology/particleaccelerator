@@ -19,7 +19,7 @@ Traditional computers erase intermediate state on every step and pause hardware 
 
 ### 1. NVIDIA Tesla T4 (`sm_75`, `70 W` TDP) — 4-Bank 32-Lane `SSTen-B1-4B` Tensor Core Softspace (`TENSOR-B1-4BANK-T4-E2E.json`)
 
-Compiled with `nvcc -arch=sm_75 -O3 -std=c++17 -Xcompiler -pthread -Xptxas -v`: **`0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads`** across all `5` CUDA kernels (`167` regs on `kernel_cavity_tensor_b1_cu`, **`96` unrolled hardware `BMMA.88128.XOR.POPC` SASS instructions** verified via `cuobjdump --dump-sass`). Idle NVML power: `10.81 W`.
+Compiled with `nvcc -arch=sm_75 -O3 -std=c++17 -Xcompiler -pthread -Xptxas -v`: **`0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads`** across all `5` CUDA kernels (`167` regs on `kernel_cavity_tensor_b1_cu`, **`96` unrolled hardware `BMMA.88128.XOR.POPC` SASS instructions** verified via `cuobjdump --dump-sass`), with `10.81 W` NVML idle board power.
 
 | Live Tesla T4 4-Bank Gate (`TENSOR-B1-4BANK-T4-E2E.json`) | Resident Pass H Lattice | Candidates Swept | Sustained Rate (`b1` Tensor TOPS) | NVML Power & Energy | Co-Rotating `HTTPC02` & Consensus Parity |
 |---|---|---:|---:|---|---|
@@ -30,7 +30,7 @@ Compiled with `nvcc -arch=sm_75 -O3 -std=c++17 -Xcompiler -pthread -Xptxas -v`: 
 
 #### Baseline 2-Bank 16-Lane `SSTen-B1` Reference (`TENSOR-B1-COROTATING-COLAB-CUDA.json`)
 
-Compiled with `nvcc -arch=sm_75 -O3 -std=c++17 -Xptxas -v`: **`0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads`** across all `5` CUDA kernels and **`32` unrolled hardware `BMMA.88128.XOR.POPC` SASS instructions** verified via `cuobjdump --dump-sass`. Idle NVML power: `10.73 W`.
+Compiled with `nvcc -arch=sm_75 -O3 -std=c++17 -Xptxas -v`: **`0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads`** across all `5` CUDA kernels and **`32` unrolled hardware `BMMA.88128.XOR.POPC` SASS instructions** verified via `cuobjdump --dump-sass`, with `10.73 W` NVML idle board power.
 
 | Live Tesla T4 Gate | Resident Pass H Lattice | Candidates Swept | Sustained Rate (`b1` Tensor TOPS) | NVML Power & Energy | Co-Rotating `HTTPC02` & Consensus Parity |
 |---|---|---:|---:|---|---|
