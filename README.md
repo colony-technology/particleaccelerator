@@ -12,11 +12,22 @@ Traditional computers erase intermediate state on every step and pause hardware 
 - **pricklypair** (keyless physical `dice`, `fido`, and `phone` boundary authority over BIP 360 `P2MR`): `https://github.com/colony-technology/pricklypair`
 - **httpc** (uniform `4,096`-byte conjugate state-transfer relay & co-rotating `HTTPC02` air-gap): `https://github.com/colony-technology/httpc`
 - **softspace** (IETF `draft-lmtlssss-softspace-00`, Zenodo DOI `10.5281/zenodo.24782017`): `https://github.com/colony-technology/softspace`
-- **aquarius** (`softspace` quotient spine, Paper 1.9.0, `159` Lean 4.35.0 proofs across `19` modules, DOI `10.5281/zenodo.24807975`): `https://github.com/aquariuslab/aquarius`
+- **aquarius** (`softspace` quotient spine, Paper 2.1.0, `274` Lean 4.35.0 proofs across `21` modules, Theorems `A0–A25`, Concept DOI `10.5281/zenodo.24620018`): `https://github.com/aquariuslab/aquarius`
 
 ## Observed Co-Rotating Native Softspace & Binary Tensor Core Receipts
 
-### 1. NVIDIA Tesla T4 (`sm_75`, `70 W` TDP) — `BMMA.88128.XOR.POPC` Tensor Core Softspace (`TENSOR-B1-COROTATING-COLAB-CUDA.json`)
+### 1. NVIDIA Tesla T4 (`sm_75`, `70 W` TDP) — 4-Bank 32-Lane `SSTen-B1-4B` Tensor Core Softspace (`TENSOR-B1-4BANK-T4-E2E.json`)
+
+Compiled with `nvcc -arch=sm_75 -O3 -std=c++17 -Xcompiler -pthread -Xptxas -v`: **`0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads`** across all `5` CUDA kernels (`167` regs on `kernel_cavity_tensor_b1_cu`, **`96` unrolled hardware `BMMA.88128.XOR.POPC` SASS instructions** verified via `cuobjdump --dump-sass`). Idle NVML power: `10.81 W`.
+
+| Live Tesla T4 4-Bank Gate (`TENSOR-B1-4BANK-T4-E2E.json`) | Resident Pass H Lattice | Candidates Swept | Sustained Rate (`b1` Tensor TOPS) | NVML Power & Energy | Co-Rotating `HTTPC02` & Consensus Parity |
+|---|---|---:|---:|---|---|
+| **Gate 1: Single-T4 4-Bank Peak** (`--tensor-b1`, zero flags) | `4,194,304` cavs (`33.55M` particles, `0.50 GiB`) | **`70.369T`** (`2.062 s`) | **`34.131 TH/s`** (`1,066.58 GProj/s`, **`273.04 TOPS`**) | `58.45 W` avg (**`1.7125 J/TH`**) | `0.472%` Pass H time; `6` hits, **`0/0/0/0` CPU parity** |
+| **Gate 2: Single-T4 `88%` Full-VRAM** (`4-Bank`) | **`100,462,592` cavs (`803.70M` particles, `11.98 GiB`)** | **`210.685T`** (`6.194 s`) | **`34.015 TH/s`** (`272.12 TOPS`) | `68.12 W` avg (**`2.0026 J/TH`**) | `3.284%` Pass H time; `6` hits, **`0/0/0/0` CPU parity** |
+| **Gate 3: Single-T4 Co-Rotating `HTTPC02` Daemon E2E** | `262,144` cavs (`2.10M` particles) | **`140.737T`** | **`33.251 TH/s` E2E** (`33.306` GPU) | `66.44 W` avg (**`1.9981 J/TH`**) | **`99.88%` occ**, **`99.84%` util**, **`37.64 µs` wake→wire**, `56.25%` silent, `19` shares, `5` blocks, **`VALID` `5B`-sat soft-fork** |
+| **Gate 4: Dual-T4 + `3` Legacy Stratum V1 ASIC Coalition** | `2x` Tesla T4 + `S9` / `Avalon 841` / `M20` | **`140.737T`** | **`56.693 TH/s` sum daemon** (`57.101` GPU, `35.043` wall) | `119.8 W` combined | `19` shares (`0` mm), `5` blocks, `3/3` ASICs `HTTPC02 200 OK`, **`Q64.64` exact**, **`VALID` soft-fork** |
+
+#### Baseline 2-Bank 16-Lane `SSTen-B1` Reference (`TENSOR-B1-COROTATING-COLAB-CUDA.json`)
 
 Compiled with `nvcc -arch=sm_75 -O3 -std=c++17 -Xptxas -v`: **`0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads`** across all `5` CUDA kernels and **`32` unrolled hardware `BMMA.88128.XOR.POPC` SASS instructions** verified via `cuobjdump --dump-sass`. Idle NVML power: `10.73 W`.
 
