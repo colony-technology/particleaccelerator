@@ -6,8 +6,9 @@ Traditional computers erase intermediate state on every step and pause hardware 
 
 ## Connected Protocol Stack
 
-- **particleaccelerator** (private engine repository: `8`-particle Pass H Metal + CUDA cavities, co-rotating `HTTPC02` daemon, `SSRes-128`, `SSTen-B1` Tensor Core resonance, and `pa` CLI): `https://github.com/colony-technology/particleaccelerator`
+- **particleaccelerator** (public Softspace engine repository: `8`-particle Pass H Metal + CUDA cavities, co-rotating `HTTPC02` daemon, `SSRes-128`, `SSTen-B1` Tensor Core resonance, and `pa` CLI): `https://github.com/colony-technology/particleaccelerator`
 - **minefield** (shared-state soft-fork consensus node, Dual-Lens ASIC/Cavity junction, `Q64.64` carry ledger, keyless `WOTS-SHA256` + BIP 360 `P2MR`, and BIP v0.4.1): `https://github.com/colony-technology/minefield`
+- **frac** (native Linux on Softspace built on Omarchy with BIOS 3-stage boot and elastic `10^15` B cavity paging): `https://github.com/colony-technology/frac`
 - **pricklypair** (keyless physical `dice`, `fido`, and `phone` boundary authority over BIP 360 `P2MR`): `https://github.com/colony-technology/pricklypair`
 - **httpc** (uniform `4,096`-byte conjugate state-transfer relay & co-rotating `HTTPC02` air-gap): `https://github.com/colony-technology/httpc`
 - **softspace** (IETF `draft-lmtlssss-softspace-00`, Zenodo DOI `10.5281/zenodo.24782017`): `https://github.com/colony-technology/softspace`
